@@ -14,8 +14,7 @@ forums as text, HTML or Word files. It is a .NET 11.0
 ## Download
 
 Download `PostExporter.exe` from the [latest release](https://github.com/maximilian-hammerl/post-exporter/releases/latest)
-and run it. It runs on 64-bit Windows and needs no installation. The [code signing policy](#code-signing-policy)
-describes how releases are signed.
+and run it. It runs on 64-bit Windows and needs no installation.
 
 To remove the program, delete `PostExporter.exe`. If you let it remember your login, also delete the `PostExporter`
 entry in Windows Credential Manager, or log in once without "Remember your username?" ticked.
@@ -39,18 +38,10 @@ entry in Windows Credential Manager, or log in once without "Remember your usern
   Windows Credential Manager
 - [Sentry](https://sentry.io/for/csharp/): Error and performance monitoring
 
-## Code signing policy
+## Privacy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org)
-
-Team roles:
-
-- Committers and reviewers: [Maximilian Hammerl](https://github.com/maximilian-hammerl)
-- Approvers: [Maximilian Hammerl](https://github.com/maximilian-hammerl)
-
-Privacy: the program sends data to other systems only as described in the [privacy policy](PRIVACY.md). It checks
-GitHub for new releases, and it reports errors to [Sentry](https://sentry.io/privacy/) only if you agree.
+The program sends data to other systems only as described in the [privacy policy](PRIVACY.md). It checks GitHub for
+new releases, and it reports errors to [Sentry](https://sentry.io/privacy/) only if you agree.
 
 ## Publish
 
