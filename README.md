@@ -8,7 +8,7 @@
 ![GitHub Downloads](https://img.shields.io/github/downloads/maximilian-hammerl/post-exporter/total)
 
 **Yooco Post Exporter** is a Windows program to export groups, threads and posts of [Yooco](https://www.yooco.de)
-forums as text, HTML or Word files. It is a .NET 10.0
+forums as text, HTML or Word files. It is a .NET 11.0
 [WPF](https://learn.microsoft.com/en-us/visualstudio/designers/getting-started-with-wpf) application.
 
 ## Download
@@ -66,5 +66,5 @@ ready_to_run="true"
 runtime="win-x64"
 self_contained="true"
 target_folder="$PROJECT_DIR$/PATH/TO/TARGET_FOLDER"
-target_framework="net10.0-windows"
+target_framework="net11.0-windows"
 ```
