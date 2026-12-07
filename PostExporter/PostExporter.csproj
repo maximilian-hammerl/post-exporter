@@ -11,6 +11,8 @@
         <PublishTrimmed>false</PublishTrimmed>
         <Nullable>enable</Nullable>
         <UseWPF>true</UseWPF>
+        <!-- Product name SignPath checks on the signed exe; must match the name in the SignPath application -->
+        <Product>Yooco Post Exporter</Product>
         <VersionPrefix>2.25.0.0</VersionPrefix>
         <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
         <LangVersion>default</LangVersion>
