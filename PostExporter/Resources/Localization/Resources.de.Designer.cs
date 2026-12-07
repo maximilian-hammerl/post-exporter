@@ -909,7 +909,7 @@ namespace PostExporter.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Klicke hier, um mehr über Sentry zu erfahren.
+        ///   Looks up a localized string similar to Klicke hier, um die Datenschutzerklärung zu lesen.
         /// </summary>
         public static string LoginOpenSentry {
             get {

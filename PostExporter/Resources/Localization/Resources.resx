@@ -242,7 +242,7 @@
         <value>You have to accept the applicable notices and license terms before you can login</value>
     </data>
     <data name="LoginOpenSentry" xml:space="preserve">
-        <value>Click here to learn more out Sentry</value>
+        <value>Click here to read the privacy policy</value>
     </data>
     <data name="LoginAcceptSentry" xml:space="preserve">
         <value>I allow data to be collected for application monitoring and error tracking using Sentry.</value>

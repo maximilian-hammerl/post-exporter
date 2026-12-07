@@ -152,7 +152,7 @@
                         </CheckBox>
                         <TextBlock FontSize="14">
                             (
-                            <Hyperlink NavigateUri="https://sentry.io/about/"
+                            <Hyperlink NavigateUri="https://github.com/maximilian-hammerl/post-exporter/blob/main/PRIVACY.md"
                                        RequestNavigate="Hyperlink_OnRequestNavigate">
                                 <TextBlock Text="{x:Static l:Resources.LoginOpenSentry}" />
                             </Hyperlink>

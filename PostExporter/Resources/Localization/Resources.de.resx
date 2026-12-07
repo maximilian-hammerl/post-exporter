@@ -245,7 +245,7 @@
         <value>Ich erlaube, dass Daten zum Monitoring und Fehlerverfolgung mittels Sentry gesammelt werden.</value>
     </data>
     <data name="LoginOpenSentry" xml:space="preserve">
-        <value>Klicke hier, um mehr über Sentry zu erfahren</value>
+        <value>Klicke hier, um die Datenschutzerklärung zu lesen</value>
     </data>
     <data name="ErrorNoSentry" xml:space="preserve">
         <value>Sentry wird verwendet, um dein Feedback zu senden. Da du der Verwendung von Sentry nicht zugestimmt hast, kann dein Feedback leider nicht erfasst werden.</value>
