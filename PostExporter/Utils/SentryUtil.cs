@@ -11,6 +11,9 @@ public static class SentryUtil
 {
     private static bool _collectDataAccepted;
 
+    // Disposing it shuts Sentry down, including the crash and session reporting the SDK does on its own
+    private static IDisposable? _sentry;
+
     public static bool CollectDataAccepted
     {
         get => _collectDataAccepted;
@@ -20,14 +23,19 @@ public static class SentryUtil
 
             if (_collectDataAccepted)
             {
-                InitializeSentry();
+                _sentry ??= InitializeSentry();
+            }
+            else
+            {
+                _sentry?.Dispose();
+                _sentry = null;
             }
         }
     }
 
-    private static void InitializeSentry()
+    private static IDisposable InitializeSentry()
     {
-        SentrySdk.Init(o =>
+        return SentrySdk.Init(o =>
         {
             o.Dsn = "https://57c119ee365d4707b7f99e2b36c8782d@o1430708.ingest.sentry.io/6781778";
             o.TracesSampleRate = 1.0;
