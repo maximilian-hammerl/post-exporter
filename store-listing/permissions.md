@@ -16,7 +16,7 @@ After the user clicks the extension's icon, the extension injects one script, wh
 
 ## `storage`
 
-Remembers the language and the export options the user chose, such as the file format. Nothing else is stored, and it stays in the user's browser.
+Remembers the language, the export options the user chose, such as the file format, and that they agreed to the privacy notice. Nothing else is stored, and it stays in the user's browser.
 
 ## Optional access to `https://*.yooco.de/*`
 

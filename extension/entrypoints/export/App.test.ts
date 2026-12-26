@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { agreementStorage } from '@/utils/agreement';
 import { type ExportResult, exportThreads } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
 import { saveFile } from '@/utils/save';
@@ -25,6 +26,8 @@ const CAKE = { id: 12, title: 'Kuchen', ...INFO };
 const CHESS = { id: 21, title: 'Schach', ...INFO };
 const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: FORUM_URL };
 
+const requestPermission = vi.fn<() => Promise<boolean>>();
+
 async function open() {
   const page = mount(App);
   await flushPromises();
@@ -46,6 +49,8 @@ beforeEach(async () => {
   vi.resetAllMocks();
   fakeBrowser.reset();
   await languageStorage.setValue('de');
+  await agreementStorage.setValue(true);
+  Object.assign(fakeBrowser, { permissions: { request: requestPermission } });
   vi.stubGlobal('scrollTo', vi.fn<() => void>());
   history.replaceState(undefined, '', `?tab=1&url=${FORUM_URL}`);
   vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [] });
@@ -54,6 +59,20 @@ beforeEach(async () => {
       ? { items: [SOUP, CAKE], warnings: [WARNING] }
       : { items: [CHESS], warnings: [] },
   );
+});
+
+describe('privacy notice', () => {
+  it('must be accepted once before anything is read', async () => {
+    await agreementStorage.setValue(false);
+    const page = await open();
+    expect(loadGroups).not.toHaveBeenCalled();
+
+    await findButton(page, 'Zustimmen und fortfahren').trigger('click');
+    await flushPromises();
+
+    expect(page.text()).toContain('Kochen');
+    expect(await agreementStorage.getValue()).toBe(true);
+  });
 });
 
 describe('list', () => {
@@ -196,6 +215,17 @@ describe('export', () => {
   function isClosingPrevented(): boolean {
     return !dispatchEvent(new Event('beforeunload', { cancelable: true }));
   }
+
+  it.each([true, false])('asks for access to images if they are exported: %s', async (images) => {
+    const page = await open();
+    await page.findAll('input[type=checkbox]')[2]!.setValue(images);
+    await findButton(page, 'Alle auswählen').trigger('click');
+
+    // Without waiting, because browsers only ask right after the click
+    findButton(page, 'Export starten').element.click();
+
+    expect(requestPermission).toHaveBeenCalledTimes(images ? 1 : 0);
+  });
 
   it('shows the progress, and locks the list', async () => {
     const { page, onProgress } = await start();

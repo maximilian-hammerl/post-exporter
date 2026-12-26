@@ -2,6 +2,8 @@
 import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
+import PrivacyNotice from '@/components/PrivacyNotice.vue';
+import { agreementStorage } from '@/utils/agreement';
 import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
 import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
@@ -35,6 +37,8 @@ const FIXED_OPTIONS: Omit<ExportOptions, keyof typeof optionStorage.fallback> = 
 
 const parameters = new URLSearchParams(location.search);
 
+/** Unknown until it is loaded */
+const hasAgreed = ref<boolean>();
 const areGroupsLoading = ref(true);
 const entries = shallowRef<GroupEntry[]>([]);
 const groupWarnings = shallowRef<Warning[]>([]);
@@ -132,6 +136,11 @@ async function startExport() {
   window.onbeforeunload = (event) => event.preventDefault();
 
   try {
+    // Before anything else, because browsers only ask right after a click. If the user refuses, the result says so
+    if (options.value.images) {
+      await browser.permissions.request({ origins: ['https://*.yooco.de/*'] });
+    }
+
     const { zip, ...rest } = await exportThreads(
       createSelections(entries.value, selectedIds.value),
       findUnreadable(entries.value, groupWarnings.value, selectedIds.value, labels.value),
@@ -163,11 +172,21 @@ async function startExport() {
   }
 }
 
-onMounted(loadList);
+async function agree() {
+  hasAgreed.value = true;
+  await agreementStorage.setValue(true);
+  await loadList();
+}
+
 onMounted(async () => {
   // Options that are newer than the saved ones get their default
   options.value = { ...optionStorage.fallback, ...(await optionStorage.getValue()) };
   language.value = await languageStorage.getValue();
+  hasAgreed.value = await agreementStorage.getValue();
+
+  if (hasAgreed.value) {
+    await loadList();
+  }
 });
 watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
 watch(language, (value) => languageStorage.setValue(value));
@@ -212,7 +231,8 @@ watchEffect(() => {
       </ul>
     </details>
 
-    <p v-if="areGroupsLoading" role="status">{{ uiText.loadingGroups }}</p>
+    <PrivacyNotice v-if="hasAgreed === false" @agree="agree" />
+    <p v-else-if="areGroupsLoading" role="status">{{ uiText.loadingGroups }}</p>
     <p v-else-if="entries.length === 0 && groupWarnings.length === 0 && !error">
       {{ uiText.noGroups }}
     </p>

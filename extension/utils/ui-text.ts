@@ -3,6 +3,16 @@ import type { Language } from './language';
 const EN = {
   language: 'Language',
   keepTabOpen: 'Keep the tab with your forum open until the export is finished.',
+  privacy: {
+    title: 'Privacy',
+    data: 'The Post Exporter reads your groups and their threads in this forum. For an export, it also reads the posts and images of the threads you selected, including names and dates.',
+    use: 'It only uses this data for your export, and only saves it on your computer. Nobody else receives it, not even the developer.',
+    images:
+      'When you export images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without it, they are not saved.',
+    agree: 'Agree and continue',
+    policy: 'Privacy policy',
+    policyUrl: 'https://github.com/maximilian-hammerl/post-exporter/blob/main/PRIVACY.md',
+  },
   loadingGroups: 'Loading your groups …',
   loadingThreads: (finished: number, total: number) =>
     `Loading threads: ${finished} of ${total} groups finished`,
@@ -48,6 +58,16 @@ type UiText = typeof EN;
 const DE: UiText = {
   language: 'Sprache',
   keepTabOpen: 'Lass den Tab mit deinem Forum geöffnet, bis der Export fertig ist.',
+  privacy: {
+    title: 'Datenschutz',
+    data: 'Der Post Exporter liest deine Gruppen und deren Beiträge in diesem Forum. Für einen Export liest er auch die Antworten und Bilder der ausgewählten Beiträge, einschließlich Namen und Datum.',
+    use: 'Er nutzt diese Daten nur für deinen Export und speichert sie nur auf deinem Computer. Niemand sonst erhält sie, auch nicht der Entwickler.',
+    images:
+      'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne ihn werden sie nicht gespeichert.',
+    agree: 'Zustimmen und fortfahren',
+    policy: 'Datenschutzerklärung',
+    policyUrl: 'https://github.com/maximilian-hammerl/post-exporter/blob/main/PRIVACY.de.md',
+  },
   loadingGroups: 'Deine Gruppen werden geladen …',
   loadingThreads: (finished, total) =>
     `Beiträge werden geladen: ${finished} von ${total} Gruppen fertig`,

@@ -57,7 +57,8 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 
 1. The user logs in to their forum as usual and clicks the extension icon.
 2. The extension injects a script into the forum tab and opens its own page in a new tab.
-3. The user selects groups, threads and options there.
+3. The first time, the user has to agree to a privacy notice there. Chrome's rules require this before anything is read.
+   Then they select groups, threads and options.
 4. The forum tab fetches pages and images from the forum. The extension tab parses them, fetches images from Yooco,
    builds the files and saves the ZIP.
 
@@ -74,7 +75,7 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 | Decision                          | Reason                                                                        |
 |-----------------------------------|-------------------------------------------------------------------------------|
 | `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
-| `storage`                         | Remembers the options and the language                                        |
+| `storage`                         | Remembers the options, the language and the agreement to the privacy notice    |
 | Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |
