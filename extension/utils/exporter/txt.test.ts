@@ -64,7 +64,7 @@ describe('createTxt', () => {
       '',
       '',
       '(3/4) von Anna Beispiel am 20.08.2026 20:30',
-      'Darin wohnte niemand.',
+      '> Darin wohnte niemand.',
       'Doch, ein Gespenst!',
       '[Bild unter https://forum.example/images/gespenst.png]',
       'Und was nun?',
@@ -79,7 +79,7 @@ describe('createTxt', () => {
     expect(create(NOTHING).filter((line) => line !== '')).toEqual([
       'Es war einmal ein altes Haus.',
       'Darin wohnte niemand.',
-      'Darin wohnte niemand.',
+      '> Darin wohnte niemand.',
       'Doch, ein Gespenst!',
       'Und was nun?',
     ]);

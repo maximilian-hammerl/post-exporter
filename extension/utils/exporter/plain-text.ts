@@ -1,4 +1,13 @@
 import { normalizeSpaces } from '../scraper/text';
+import { findHiddenAddress, resolveAddress } from './address';
+import {
+  describeSmiley,
+  findMediaAddress,
+  getMediaName,
+  isInvisible,
+  isMedia,
+  isSmiley,
+} from './element';
 import type { Labels } from './label';
 
 /** Elements that start on a new line. All others are part of the surrounding line, for example bold text */
@@ -8,10 +17,6 @@ const BLOCKS = new Set(
     'h1 h2 h3 h4 h5 h6 header li main nav ol p pre section summary table tbody td tfoot th thead tr ul'
   ).split(' '),
 );
-
-const IGNORED = new Set(['script', 'style', 'template']);
-
-const VIDEOS = new Set(['iframe', 'video']);
 
 const DIVIDING_LINE = '---';
 
@@ -90,7 +95,7 @@ export function convertToLines(content: Element, options: Options): string[] {
   function visitElement(element: Element, isPreformatted: boolean): void {
     const name = element.localName;
 
-    if (IGNORED.has(name)) {
+    if (isInvisible(element)) {
       return;
     }
 
@@ -106,11 +111,14 @@ export function convertToLines(content: Element, options: Options): string[] {
     } else if (name === 'hr') {
       appendBlock(DIVIDING_LINE);
       breakLine();
-    } else if (VIDEOS.has(name)) {
-      appendBlock(describe(options.labels.video, findVideoSource(element), options));
+    } else if (isMedia(element)) {
+      const address = findMediaAddress(element, options.baseUrl) ?? '';
+      appendBlock(describe(getMediaName(element, options.labels), address, options));
       breakLine();
     } else if (name === 'li') {
       visitListItem(element, isPreformatted);
+    } else if (element.classList.contains('quote')) {
+      visitQuote(element, isPreformatted);
     } else {
       const isBlock = BLOCKS.has(name);
 
@@ -152,6 +160,20 @@ export function convertToLines(content: Element, options: Options): string[] {
     startBlock();
   }
 
+  /** Starts every line of a quote with `> `, like in emails */
+  function visitQuote(element: Element, isPreformatted: boolean): void {
+    startBlock();
+    const start = lines.length - 1;
+
+    visitChildren(element, isPreformatted);
+
+    for (const line of cleanLines(lines.splice(start))) {
+      lines.push(`> ${line}`);
+    }
+
+    breakLine();
+  }
+
   /** Adds the address of a link after its text, for example `hier (https://…)` */
   function appendAddress(link: Element): void {
     const address = findHiddenAddress(link, options.baseUrl);
@@ -164,16 +186,17 @@ export function convertToLines(content: Element, options: Options): string[] {
 
   visitElement(content, false);
 
-  return removeEmptyLines(lines.map((line) => line.replaceAll('\u00A0', ' ').trimEnd()));
+  return cleanLines(lines);
 }
 
-/** Removes empty lines at the beginning and end, and all but one in a row */
-function removeEmptyLines(lines: string[]): string[] {
-  const end = lines.findLastIndex((line) => line !== '') + 1;
+/** Removes spaces at the end of lines, empty lines at the beginning and end, and all but one empty line in a row */
+function cleanLines(lines: string[]): string[] {
+  const trimmedLines = lines.map((line) => line.replaceAll('\u00A0', ' ').trimEnd());
+  const end = trimmedLines.findLastIndex((line) => line !== '') + 1;
 
-  return lines
+  return trimmedLines
     .slice(0, end)
-    .filter((line, index) => line !== '' || (index > 0 && lines[index - 1] !== ''));
+    .filter((line, index) => line !== '' || (index > 0 && trimmedLines[index - 1] !== ''));
 }
 
 /** Creates for example `2. ` or `- ` */
@@ -189,60 +212,6 @@ function createListMarker(item: Element): string {
   return `${(list as HTMLOListElement).start + items.indexOf(item)}. `;
 }
 
-/** Finds the address of a link if its text and images do not already show it */
-function findHiddenAddress(link: Element, baseUrl: URL): string | undefined {
-  const target = link.getAttribute('href')?.trim() ?? '';
-  const text = link.textContent.trim();
-  const image = link.querySelector('img');
-
-  // Links within the same page lead nowhere in a file, and nobody can see links without content
-  if (target === '' || target.startsWith('#') || (text === '' && !image)) {
-    return undefined;
-  }
-
-  const address = resolve(target, baseUrl);
-
-  if (!/^(https?|mailto):/.test(address)) {
-    return undefined;
-  }
-
-  const isImageAddress = image && resolve(image.getAttribute('src') ?? '', baseUrl) === address;
-  // The original can contain special characters such as "ü", which are encoded in the address
-  const isInText = [target, address].some(
-    (shown) => URL.canParse(shown) && text.includes(shorten(shown)),
-  );
-
-  return isImageAddress || isInText ? undefined : address;
-}
-
-/** Removes what people often leave out, for example `https://www.` */
-function shorten(address: string): string {
-  return address.replace(/^(https?:\/\/(www\.)?|mailto:)/, '').replace(/\/$/, '');
-}
-
-/** All smileys of Yooco are in this folder. Uploaded images are not */
-function isSmiley(element: Element): boolean {
-  return (
-    element.localName === 'img' && (element.getAttribute('src') ?? '').includes('/images/smilies/')
-  );
-}
-
-/** Creates for example `[Smiley: biggrin]`, or `[Smiley]` because the forum's own smileys only have random names */
-function describeSmiley(smiley: Element, labels: Labels): string {
-  const fileName = /\/([a-z_-]+)\.\w+$/i.exec(smiley.getAttribute('src') ?? '')?.[1];
-  const name = normalizeSpaces(smiley.getAttribute('alt') ?? '') || fileName;
-
-  return name ? `[${labels.smiley}: ${name}]` : `[${labels.smiley}]`;
-}
-
-function findVideoSource(video: Element): string {
-  return (
-    video.getAttribute('src') ??
-    video.querySelector('source')?.getAttribute('src') ??
-    ''
-  ).trim();
-}
-
 function describeImage(image: Element, options: Options): string {
   const name = normalizeSpaces(image.getAttribute('alt') ?? '') || options.labels.image;
 
@@ -256,10 +225,5 @@ function describe(name: string, source: string, { baseUrl, labels }: Options): s
     return `[${name}]`;
   }
 
-  return `[${name} ${labels.at} ${resolve(source, baseUrl)}]`;
-}
-
-/** Makes an address complete, so that it also works outside the forum */
-function resolve(address: string, baseUrl: URL): string {
-  return URL.canParse(address, baseUrl) ? new URL(address, baseUrl).href : address;
+  return `[${name} ${labels.at} ${resolveAddress(source, baseUrl)}]`;
 }

@@ -52,6 +52,17 @@ describe('convertToLines', () => {
     ],
     ['images in lists', '<ul><li><img alt="A"></li><li>Eins</li></ul>', ['- [A]', '- Eins']],
     ['nothing for empty list items', '<ul><li></li></ul>Eins', ['Eins']],
+    [
+      'quotes',
+      'Vorher<div class="quote">Eins<br><br>Zwei<br></div>Nachher',
+      ['Vorher', '> Eins', '>', '> Zwei', 'Nachher'],
+    ],
+    [
+      'quotes in quotes',
+      '<div class="quote"><div class="quote">Eins</div>Zwei</div>',
+      ['> > Eins', '> Zwei'],
+    ],
+    ['nothing for empty quotes', '<div class="quote"><br></div>Eins', ['Eins']],
     ['dividing lines', '<p>Eins</p><hr><p>Zwei</p>', ['Eins', '---', 'Zwei']],
     ['spaces like a browser', '<p>\n  Eins \n <b> und</b> \t zwei&nbsp;\n</p>', ['Eins und zwei']],
     ['special characters', '<p>&lt;b&gt; &amp; „Grüße“ 😀</p>', ['<b> & „Grüße“ 😀']],
@@ -114,7 +125,7 @@ describe('convertToLines', () => {
   it.each([
     [
       '<iframe src="//www.youtube.com/embed/x"><p>Alt</p></iframe>',
-      'https://www.youtube.com/embed/x',
+      'https://www.youtube.com/watch?v=x',
     ],
     ['<video src="/a.mp4">Alt</video>', 'https://forum.example/a.mp4'],
     ['<video><source src="/a.mp4"></video>', 'https://forum.example/a.mp4'],
@@ -124,6 +135,14 @@ describe('convertToLines', () => {
       `[Video unter ${url}]`,
       'nachher',
     ]);
+  });
+
+  it.each([
+    ['<audio src="/a.mp3"></audio>', '[Audio unter https://forum.example/a.mp3]'],
+    ['<object data="/a.pdf">Alt</object>', '[Datei unter https://forum.example/a.pdf]'],
+    ['<object><embed src="/a.swf"></object>', '[Datei unter https://forum.example/a.swf]'],
+  ])('mentions the file in %s', (html, text) => {
+    expect(convert(html)).toEqual([text]);
   });
 
   it.each([

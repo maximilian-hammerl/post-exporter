@@ -10,6 +10,8 @@ const EN = {
   image: 'Image',
   smiley: 'Smiley',
   video: 'Video',
+  audio: 'Audio',
+  file: 'File',
   /** As in "Image at https://…" */
   at: 'at',
   missingPosts: (count: number) =>
@@ -26,6 +28,8 @@ const DE: Labels = {
   image: 'Bild',
   smiley: 'Smiley',
   video: 'Video',
+  audio: 'Audio',
+  file: 'Datei',
   at: 'unter',
   missingPosts: (count) =>
     count === 1

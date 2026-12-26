@@ -5,6 +5,7 @@ import type { Thread } from '../scraper/thread';
 import type { Labels } from './label';
 import type { ContentOptions, HeadOptions } from './option';
 import { convertToLines } from './plain-text';
+import { createSections } from './section';
 import { createSubtitle } from './subtitle';
 
 /** Old Windows programs only recognise this one */
@@ -22,14 +23,8 @@ export function createTxt(
   options: ContentOptions,
   labels: Labels,
 ): string {
-  const postLines = posts.map((post, index) => {
-    const number = options.post.number ? `(${index + 1}/${posts.length})` : undefined;
-    const subtitle = createSubtitle(post, options.post, labels, number);
-    const text = convertToLines(post.content, {
-      baseUrl: thread.url,
-      images: options.images,
-      labels,
-    });
+  const postLines = createSections(posts, options, labels).map(({ subtitle, content }) => {
+    const text = convertToLines(content, { baseUrl: thread.url, images: options.images, labels });
 
     // Two empty lines separate the posts
     return [...(subtitle ? [subtitle] : []), ...text, '', ''];
@@ -39,7 +34,7 @@ export function createTxt(
     ...(warnings.length > 0 ? [labels.missingPosts(warnings.length), ''] : []),
     ...createHead(group, options.group, labels),
     ...createHead(thread, options.thread, labels),
-    ...(options.newestFirst ? postLines.toReversed() : postLines).flat(),
+    ...postLines.flat(),
   ];
 
   return lines.join(LINE_BREAK).trimEnd() + LINE_BREAK;
