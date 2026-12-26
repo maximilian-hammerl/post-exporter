@@ -23,6 +23,9 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: {
     name: 'Post Exporter',
+    // In the language of the browser, from `public/_locales`
+    description: '__MSG_description__',
+    default_locale: 'en',
     // Without a popup, a click on the icon reaches the background script
     action: { default_title: 'Post Exporter' },
     // The first two only allow access to the forum tab, and only after a click on the icon. The last one saves settings
