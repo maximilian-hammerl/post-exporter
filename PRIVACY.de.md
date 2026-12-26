@@ -1,0 +1,58 @@
+# Datenschutzerklärung
+
+Post Exporter ist eine Browser-Erweiterung, die Inhalte aus deinem Yooco-Forum auf deinem Computer
+speichert. Der Entwickler erhält keine dieser Daten.
+
+Verantwortlich für die Erweiterung und diese Erklärung: Maximilian Hammerl
+([hammerl.dev](https://hammerl.dev)).
+
+## Was die Erweiterung liest
+
+Wenn du in deinem Forum auf ihr Symbol klickst, liest die Erweiterung deine Gruppen und Beiträge. Wenn
+du einen Export startest, liest sie auch die Antworten und Bilder in den ausgewählten Beiträgen. Dazu
+können Benutzernamen, Datumsangaben und private Inhalte gehören, die du im Forum sehen kannst.
+
+Die Erweiterung verwendet diese Daten nur, um deinen Export zu erstellen. Sie nutzt deine bestehende
+Anmeldung im Forum und sieht dein Passwort nie und fragt auch nicht danach.
+
+## Wohin die Daten gehen
+
+Dein Export wird nur auf deinem Computer gespeichert. Die Erweiterung sendet seinen Inhalt weder an den
+Entwickler noch an andere. Sie enthält keine Werbung, kein Tracking und keine automatischen
+Fehlerberichte.
+
+Um Seiten und Bilder zu laden, verbindet sich die Erweiterung nur mit deinem Forum und den Servern von
+Yooco (`yooco.de`). Wie bei jedem Besuch des Forums erhalten sie deine IP-Adresse, und dein Forum erhält
+deine Login-Cookies. Es gilt die Datenschutzerklärung deines Forums.
+
+## Was in deinem Browser gespeichert wird
+
+Die Erweiterung speichert deine Einstellungen, zum Beispiel die Sprache, und dass du ihrem
+Datenschutzhinweis zugestimmt hast. Diese Daten werden gelöscht, wenn du die Erweiterung entfernst.
+Exportierte Dateien bleiben auf deinem Computer, bis du sie löschst.
+
+## Bilder von anderen Websites
+
+Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen. Wenn du eine exportierte Datei
+öffnest, kann dein Browser sie von diesen Websites laden. Diese erhalten dann deine IP-Adresse.
+
+## Wenn du den Entwickler kontaktierst
+
+Wenn du dem Entwickler schreibst, werden deine Nachricht und deine Kontaktdaten nur verwendet, um dir zu
+antworten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO), und gelöscht, wenn sie nicht mehr
+benötigt werden.
+
+## Browser-Stores
+
+Du installierst und aktualisierst die Erweiterung über den Store deines Browsers. Es gilt die
+Datenschutzerklärung dieses Stores.
+
+Die Nutzung von Informationen, die über Google-APIs empfangen werden, entspricht der Chrome Web Store
+User Data Policy, einschließlich der Anforderungen zur eingeschränkten Nutzung („Limited Use“).
+
+## Deine Rechte
+
+Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner personenbezogenen Daten, auf
+Einschränkung der Verarbeitung, auf Widerspruch und auf Datenübertragbarkeit. Wende dich dafür über
+[hammerl.dev](https://hammerl.dev) an Maximilian Hammerl. Du kannst dich auch bei einer
+Datenschutz-Aufsichtsbehörde beschweren.

@@ -1,66 +1,54 @@
 # Privacy Policy
 
-Post Exporter runs on your computer. This policy describes which data the program sends to other
-systems, where it goes, and how you can prevent it.
+Post Exporter is a browser extension that saves content from your Yooco forum on your computer. The
+developer does not receive any of this data.
 
-Responsible for the program and this policy: Maximilian Hammerl ([hammerl.dev](https://hammerl.dev)).
+Responsible for the extension and this policy: Maximilian Hammerl ([hammerl.dev](https://hammerl.dev)).
 
-## Yooco forum
+## What the extension reads
 
-The program connects to the Yooco forum address you enter and logs in with the username and password
-you enter, to read the groups, threads and posts you select. Exported files are saved only in the
-folder you choose. The privacy policy of your Yooco forum applies to this connection.
+When you click its icon in your forum, the extension reads your groups and threads. When you start an
+export, it also reads the posts and images in the threads you selected. This can include usernames,
+dates and private content that you can see in the forum.
 
-## Saved login
+The extension uses this data only to create your export. It uses your existing forum login and never
+sees or asks for your password.
 
-Only if you tick "Remember your username?", the program stores the forum address and your username in
-Windows Credential Manager on your computer, under the name `PostExporter`. If you also tick "Remember
-your password?", it stores your password there as well. This data is not sent anywhere. If you log in
-without these boxes ticked, the program deletes the entry. You can also delete it yourself in Windows
-Credential Manager.
+## Where the data goes
 
-## Update check
+Your export is saved only on your computer. The extension does not send its content to the developer or
+anyone else. It contains no ads, tracking or automatic error reports.
 
-When you continue from the welcome page, the program asks GitHub for the latest release of Post
-Exporter. The request contains the name and version of the program. Like every request over the
-internet, it reveals your IP address to GitHub. No other data is sent. If a newer version is available,
-the program tells you and opens the download page in your browser only if you click the download button.
+To load pages and images, the extension connects only to your forum and to Yooco's servers (`yooco.de`).
+As with any visit to the forum, they receive your IP address, and your forum receives your login
+cookies. The privacy policy of your forum applies.
 
-The update check informs you about new versions with bug fixes (legitimate interest, Art. 6(1)(f) GDPR).
-See the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+## What is stored in your browser
 
-## Error reporting with Sentry (only with your consent)
+The extension stores your settings, such as the language, and that you agreed to its privacy notice.
+This is deleted when you remove the extension. Exported files stay on your computer until you delete
+them.
 
-The program can report errors to [Sentry](https://sentry.io), a service of Functional Software, Inc.
-that processes data in the United States. The program uses Sentry only if you agree: on every start,
-the welcome page asks you, either through the checkbox "I allow data to be collected for application
-monitoring and error tracking using Sentry" or through a question when you continue. If you do not
-agree, nothing is sent to Sentry. Your choice is not saved; the program asks again at the next start.
+## Images from other websites
 
-If you agree, the program sends the following to Sentry while it is running:
+Images hosted on other websites are not downloaded. When you open an exported file, your browser may
+load them from those websites, which then receive your IP address.
 
-- Errors: error messages and technical details such as stack traces, the program version, and
-  information about your computer that the Sentry SDK collects, such as the Windows and .NET version.
-- After you log in: your Yooco username, the forum address and the language of the program.
-- A log of the steps you take in the program, such as logging in or starting an export, with the
-  forum address.
-- If a group, thread or post cannot be read: its title and address, and the part of the forum page
-  that could not be read. This part can contain forum content such as names of groups, threads and
-  members.
-- Information about the program session (start, end, and whether it ended with an error) and
-  performance measurements of the program's operations.
-- Feedback you send through the feedback dialog: your message and, if you enter them, your username
-  and email address.
+## If you contact the developer
 
-Sentry also receives your IP address as part of the connection.
+If you write to the developer, your message and contact details are used only to answer you (legitimate
+interest, Art. 6(1)(f) GDPR) and are deleted when they are no longer needed.
 
-The data is used only to find and fix errors in the program (consent, Art. 6(1)(a) GDPR). It is deleted
-automatically at the end of Sentry's retention period, or earlier on request. See the
-[Sentry Privacy Policy](https://sentry.io/privacy/).
+## Browser stores
+
+You install and update the extension through the store of your browser. The privacy policy of that store
+applies.
+
+The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy,
+including the Limited Use requirements.
 
 ## Your rights
 
-You have the right to access, correct and delete your data, to restrict or object to its processing,
-to receive it in a portable format, and to withdraw your consent for future starts of the program. To
-use these rights, contact Maximilian Hammerl through [hammerl.dev](https://hammerl.dev). You also have
-the right to complain to a data protection supervisory authority.
+You have the right to access, correct and delete your personal data, to restrict or object to its
+processing, and to receive it in a portable format. Contact Maximilian Hammerl through
+[hammerl.dev](https://hammerl.dev). You can also complain to a data protection supervisory authority.
