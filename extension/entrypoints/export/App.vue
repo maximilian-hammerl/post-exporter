@@ -1,16 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref, shallowRef } from 'vue';
+import { computed, onMounted, ref, shallowRef } from 'vue';
+import ExportSummary from '@/components/ExportSummary.vue';
+import GroupItem from '@/components/GroupItem.vue';
 import { connect } from '@/utils/connection/connection';
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
 import type { ExportOptions } from '@/utils/exporter/option';
-import type { Selection } from '@/utils/exporter/path';
 import { saveFile } from '@/utils/save';
-import { type Group, loadGroups } from '@/utils/scraper/group';
-import { loadThreads } from '@/utils/scraper/thread';
+import { loadGroups } from '@/utils/scraper/group';
+import type { LoadPage, Warning } from '@/utils/scraper/page';
+import { loadThreads, type Thread } from '@/utils/scraper/thread';
+import {
+  concernsAllGroups,
+  createSelections,
+  findUnreadable,
+  type GroupEntry,
+  searchThreads,
+} from '@/utils/thread-list';
+import { describeError, UI_TEXT } from '@/utils/ui-text';
 
-// Only a placeholder to try the export, until there is a real UI
+// Until there are settings
 const HEAD = { author: true, postedAt: true, url: true };
 const OPTIONS: ExportOptions = {
   group: HEAD,
@@ -26,10 +36,32 @@ const OPTIONS: ExportOptions = {
 };
 
 const parameters = new URLSearchParams(location.search);
-const status = ref('Loading your groups…');
-const groups = shallowRef<Group[]>([]);
-const result = shallowRef<ExportResult>();
+
+const areGroupsLoading = ref(true);
+const entries = shallowRef<GroupEntry[]>([]);
+const groupWarnings = shallowRef<Warning[]>([]);
+const query = ref('');
+const selectedIds = ref(new Set<number>());
+/** Something that concerns the whole page */
+const error = shallowRef<unknown>();
+
 const controller = shallowRef<AbortController>();
+const progress = shallowRef<Progress>();
+const result = shallowRef<Omit<ExportResult, 'zip'>>();
+const isCancelled = ref(false);
+
+const foundEntries = computed(() => searchThreads(entries.value, query.value));
+const isSearching = computed(() => query.value.trim() !== '');
+const threadCount = computed(() => countThreads(entries.value));
+const loadedCount = computed(() => entries.value.filter(({ isLoading }) => !isLoading).length);
+// Otherwise, "select all" and the export would leave out threads that appear later
+const isLoading = computed(
+  () => areGroupsLoading.value || loadedCount.value < entries.value.length,
+);
+
+function countThreads(list: GroupEntry[]): number {
+  return list.reduce((count, { threads }) => count + threads.length, 0);
+}
 
 function openConnection(signal?: AbortSignal) {
   const forumUrl = parseForumUrl(parameters.get('url') ?? '');
@@ -37,102 +69,204 @@ function openConnection(signal?: AbortSignal) {
   return { forumUrl, ...connect(Number(parameters.get('tab')), forumUrl, signal) };
 }
 
-function showProgress({ finished, total, current, page }: Progress) {
-  status.value = `${finished} of ${total} threads finished. ${current ? `Exporting "${current.title}", page ${page}…` : 'Creating the ZIP file…'}`;
+async function loadList() {
+  try {
+    const { forumUrl, loadPage } = openConnection();
+    const { items, warnings } = await loadGroups(forumUrl, loadPage);
+    groupWarnings.value = warnings;
+    entries.value = items.map((group) => ({ group, threads: [], warnings: [], isLoading: true }));
+    areGroupsLoading.value = false;
+    await Promise.all(entries.value.map((entry) => loadEntry(entry, loadPage)));
+  } catch (cause) {
+    error.value = cause;
+  } finally {
+    areGroupsLoading.value = false;
+  }
 }
 
-async function exportAll() {
-  const { signal } = (controller.value = new AbortController());
-  result.value = undefined;
+/** A group that cannot be loaded does not affect the others */
+async function loadEntry(entry: GroupEntry, loadPage: LoadPage) {
+  const loadedEntry: GroupEntry = { ...entry, isLoading: false };
 
   try {
-    const connection = openConnection(signal);
-    const selections: Selection[] = [];
-    let unreadableCount = 0;
+    const { items, warnings } = await loadThreads(entry.group, loadPage);
+    loadedEntry.threads = items;
+    loadedEntry.warnings = warnings;
+  } catch (cause) {
+    loadedEntry.error = cause;
 
-    for (const group of groups.value) {
-      status.value = `Loading the threads of "${group.title}"…`;
-      const { items, warnings } = await loadThreads(group, connection.loadPage);
-      unreadableCount += warnings.length;
-      selections.push({ group, threads: items });
+    if (concernsAllGroups(cause)) {
+      error.value = cause;
     }
+  }
 
+  entries.value = entries.value.map((other) =>
+    other.group.id === entry.group.id ? loadedEntry : other,
+  );
+}
+
+function select(threads: Thread[], isSelected: boolean) {
+  for (const { id } of threads) {
+    if (isSelected) {
+      selectedIds.value.add(id);
+    } else {
+      selectedIds.value.delete(id);
+    }
+  }
+}
+
+function selectFound(isSelected: boolean) {
+  select(
+    foundEntries.value.flatMap(({ threads }) => threads),
+    isSelected,
+  );
+}
+
+async function startExport() {
+  const { signal } = (controller.value = new AbortController());
+  error.value = undefined;
+  result.value = undefined;
+  isCancelled.value = false;
+
+  try {
     const { zip, ...rest } = await exportThreads(
-      selections,
+      createSelections(entries.value, selectedIds.value),
+      findUnreadable(entries.value, groupWarnings.value, selectedIds.value),
       OPTIONS,
       LABELS.de,
-      connection,
-      showProgress,
+      openConnection(signal),
+      (value) => {
+        progress.value = value;
+      },
       signal,
     );
     result.value = rest;
-    status.value = `${rest.exportedCount} threads exported, ${unreadableCount} could not be read`;
 
     if (zip) {
       saveFile(zip, `Post Exporter ${new Date().toLocaleDateString('sv')}.zip`);
     }
-  } catch (error) {
-    status.value = signal.aborted ? 'Cancelled' : String(error);
+  } catch (cause) {
+    if (signal.aborted) {
+      isCancelled.value = true;
+    } else {
+      error.value = cause;
+    }
   } finally {
     controller.value = undefined;
+    progress.value = undefined;
+    // The result is above the list, which can be very long
+    scrollTo({ top: 0 });
   }
 }
 
-onMounted(async () => {
-  try {
-    const { forumUrl, loadPage } = openConnection();
-    const { items, warnings } = await loadGroups(forumUrl, loadPage);
-    groups.value = items;
-    status.value = `${forumUrl.hostname}: ${items.length} groups found, ${warnings.length} could not be read`;
-  } catch (error) {
-    status.value = String(error);
-  }
-});
+onMounted(loadList);
 </script>
 
 <template>
-  <h1>Post Exporter</h1>
-  <p>Keep the forum tab open.</p>
-  <p id="status">{{ status }}</p>
-  <button v-if="controller" id="cancel" type="button" @click="controller.abort()">Cancel</button>
-  <button v-else id="export" type="button" :disabled="groups.length === 0" @click="exportAll">
-    Export all threads
-  </button>
-  <div v-if="result" id="result">
-    <template v-if="result.stop">
-      <h2>Stopped early: {{ result.stop.error.message }}</h2>
-      <ul>
-        <li v-for="{ group, thread } in result.stop.threads" :key="thread.id">
-          {{ group.title }}: {{ thread.title }}
+  <main class="mx-auto max-w-3xl space-y-4 px-4 pt-8">
+    <header>
+      <h1 class="text-2xl font-semibold">Post Exporter</h1>
+      <p class="text-neutral-600 dark:text-neutral-400">{{ UI_TEXT.keepTabOpen }}</p>
+    </header>
+
+    <p
+      v-if="error"
+      role="alert"
+      class="rounded-lg border border-red-700 p-4 text-red-700 dark:border-red-400 dark:text-red-400"
+    >
+      {{ describeError(error) }}
+    </p>
+    <p v-if="isCancelled" role="status">{{ UI_TEXT.cancelled }}</p>
+    <ExportSummary v-if="result" :result="result" />
+
+    <details v-if="groupWarnings.length > 0" open class="text-red-700 dark:text-red-400">
+      <summary>{{ UI_TEXT.unreadableGroups(groupWarnings.length) }}</summary>
+      <ul class="list-disc pl-5 text-sm">
+        <li v-for="(warning, index) in groupWarnings" :key="index">
+          {{ warning.excerpt }} ({{ warning.reason }})
         </li>
       </ul>
-    </template>
-    <template v-if="result.failed.length > 0">
-      <h2>Failed</h2>
-      <ul>
-        <li v-for="{ group, thread, reason } in result.failed" :key="thread.id">
-          {{ group.title }}: {{ thread.title }}: {{ reason }}
-        </li>
+    </details>
+
+    <p v-if="areGroupsLoading" role="status">{{ UI_TEXT.loadingGroups }}</p>
+    <p v-else-if="entries.length === 0 && groupWarnings.length === 0 && !error">
+      {{ UI_TEXT.noGroups }}
+    </p>
+
+    <!-- Changes during an export would have no effect -->
+    <fieldset v-if="entries.length > 0" :disabled="controller !== undefined" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          v-model="query"
+          type="search"
+          class="min-w-60 grow rounded-md border border-neutral-400 px-3 py-2 dark:border-neutral-600"
+          :placeholder="UI_TEXT.search"
+          :aria-label="UI_TEXT.search"
+        />
+        <button type="button" class="button" :disabled="isLoading" @click="selectFound(true)">
+          {{ isSearching ? UI_TEXT.selectFound : UI_TEXT.selectAll }}
+        </button>
+        <button type="button" class="button" :disabled="isLoading" @click="selectFound(false)">
+          {{ isSearching ? UI_TEXT.unselectFound : UI_TEXT.unselectAll }}
+        </button>
+      </div>
+      <p v-if="foundEntries.length === 0">{{ UI_TEXT.nothingFound }}</p>
+      <ul v-else class="rounded-lg border border-neutral-300 dark:border-neutral-700">
+        <GroupItem
+          v-for="entry in foundEntries"
+          :key="entry.group.id"
+          :entry="entry"
+          :selected-ids="selectedIds"
+          :is-searching="isSearching"
+          @select="select"
+        />
       </ul>
-    </template>
-    <template v-if="result.incomplete.length > 0">
-      <h2>Incomplete</h2>
-      <ul>
-        <li
-          v-for="{ group, thread, warnings, missingImages } in result.incomplete"
-          :key="thread.id"
+    </fieldset>
+
+    <footer
+      v-if="entries.length > 0"
+      class="sticky bottom-0 flex items-center gap-4 border-t border-neutral-300 bg-white py-4 dark:border-neutral-700 dark:bg-neutral-900"
+    >
+      <template v-if="controller">
+        <div class="min-w-0 grow">
+          <progress
+            v-if="progress"
+            class="progress"
+            :value="progress.finished"
+            :max="progress.total"
+          />
+          <template v-if="progress">
+            <p role="status">{{ UI_TEXT.progress(progress.finished, progress.total) }}</p>
+            <p class="truncate text-sm text-neutral-600 dark:text-neutral-400">
+              {{
+                progress.current
+                  ? UI_TEXT.currentThread(progress.current.title, progress.page ?? 1)
+                  : UI_TEXT.creatingZip
+              }}
+            </p>
+          </template>
+        </div>
+        <button type="button" class="button" @click="controller.abort()">
+          {{ UI_TEXT.cancel }}
+        </button>
+      </template>
+      <template v-else>
+        <p class="grow" role="status">
+          {{
+            isLoading
+              ? UI_TEXT.loadingThreads(loadedCount, entries.length)
+              : UI_TEXT.selected(selectedIds.size, threadCount)
+          }}
+        </p>
+        <button
+          type="button"
+          class="button button-primary"
+          :disabled="isLoading || selectedIds.size === 0"
+          @click="startExport"
         >
-          {{ group.title }}: {{ thread.title }}
-          <ul>
-            <li v-for="(warning, index) in warnings" :key="index">
-              Post "{{ warning.excerpt }}": {{ warning.reason }}
-            </li>
-            <li v-for="{ url, reason } in missingImages" :key="url.href">
-              {{ url.href }}: {{ reason }}
-            </li>
-          </ul>
-        </li>
-      </ul>
-    </template>
-  </div>
+          {{ UI_TEXT.startExport }}
+        </button>
+      </template>
+    </footer>
+  </main>
 </template>

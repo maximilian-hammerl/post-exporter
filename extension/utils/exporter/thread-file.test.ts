@@ -128,7 +128,7 @@ describe('createThreadFiles', () => {
     expect(files).toHaveLength(2);
 
     for (const { content } of files) {
-      expect(content).toContain('Hinweis: 1 Beitrag konnte nicht gelesen werden');
+      expect(content).toContain('Hinweis: 1 Antwort konnte nicht gelesen werden');
     }
   });
 });

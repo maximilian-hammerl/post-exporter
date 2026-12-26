@@ -21,6 +21,7 @@ const EN = {
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
   stopped: (reason: string) => `Threads that are missing because the export stopped (${reason}):`,
+  unreadable: 'Groups and threads that could not be read, and could therefore not be selected:',
   failedThreads: 'Threads that could not be exported:',
   incompleteThreads: 'Threads that were exported, but not completely:',
   post: 'Post',
@@ -28,7 +29,7 @@ const EN = {
     count === 1 ? 'Note: 1 post could not be read' : `Note: ${count} posts could not be read`,
 };
 
-/** Words that the extension adds to exported files */
+/** Words that the extension adds to exported files. In German, threads are "Beiträge" and posts are "Antworten" */
 export type Labels = typeof EN;
 
 const DE: Labels = {
@@ -45,14 +46,16 @@ const DE: Labels = {
   at: 'unter',
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
-  stopped: (reason) => `Themen, die fehlen, weil der Export abgebrochen ist (${reason}):`,
-  failedThreads: 'Themen, die nicht exportiert werden konnten:',
-  incompleteThreads: 'Themen, die exportiert wurden, aber nicht vollständig:',
-  post: 'Beitrag',
+  stopped: (reason) => `Beiträge, die fehlen, weil der Export abgebrochen ist (${reason}):`,
+  unreadable:
+    'Gruppen und Beiträge, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
+  failedThreads: 'Beiträge, die nicht exportiert werden konnten:',
+  incompleteThreads: 'Beiträge, die exportiert wurden, aber nicht vollständig:',
+  post: 'Antwort',
   missingPosts: (count) =>
     count === 1
-      ? 'Hinweis: 1 Beitrag konnte nicht gelesen werden'
-      : `Hinweis: ${count} Beiträge konnten nicht gelesen werden`,
+      ? 'Hinweis: 1 Antwort konnte nicht gelesen werden'
+      : `Hinweis: ${count} Antworten konnten nicht gelesen werden`,
 };
 
 export const LABELS: Record<Language, Labels> = { en: EN, de: DE };

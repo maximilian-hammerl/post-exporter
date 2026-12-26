@@ -107,7 +107,7 @@ describe('createHtml', () => {
     const page = create(EVERYTHING, [{ reason: 'Test', excerpt: 'Test', pageUrl: THREAD.url }]);
 
     expect(page.body.firstElementChild?.textContent).toBe(
-      'Hinweis: 1 Beitrag konnte nicht gelesen werden',
+      'Hinweis: 1 Antwort konnte nicht gelesen werden',
     );
   });
 

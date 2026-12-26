@@ -8,7 +8,7 @@ import type { Thread } from '../scraper/thread';
 import type { Labels } from './label';
 import type { ExportOptions } from './option';
 import { createPaths, type Selection } from './path';
-import { createReport } from './report';
+import { createReport, type Unreadable } from './report';
 import { createThreadFiles, type MissingImage, type ThreadFiles } from './thread-file';
 import { createZip, type ExportFile } from './zip';
 
@@ -54,13 +54,16 @@ export type ExportResult = {
 /**
  * Exports threads one after another into a ZIP file.
  *
- * If something is missing, the ZIP file contains a list of it. A thread that fails does not stop the others. If all further ones would fail as well, for example because the user is
- * no longer logged in, the export ends early, but keeps what it has.
+ * If something is missing, the ZIP file contains a list of it. A thread that fails does not stop the others. If all
+ * further ones would fail as well, for example because the user is no longer logged in, the export ends early, but keeps
+ * what it has.
  *
+ * @param unreadable What is missing as well, although nobody could select it
  * @param signal Cancels the export, which then fails with the reason of the signal
  */
 export async function exportThreads(
   selections: Selection[],
+  unreadable: Unreadable[],
   options: ExportOptions,
   labels: Labels,
   { loadPage, loadImage }: Connection,
@@ -112,7 +115,7 @@ export async function exportThreads(
       onProgress({ finished: paths.length, total: paths.length });
     }
 
-    const report = createReport(result, labels);
+    const report = createReport(result, unreadable, labels);
 
     if (report) {
       yield { path: `${labels.reportName}.txt`, content: report };

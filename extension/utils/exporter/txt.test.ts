@@ -98,8 +98,8 @@ describe('createTxt', () => {
   });
 
   it.each([
-    [1, 'Hinweis: 1 Beitrag konnte nicht gelesen werden'],
-    [2, 'Hinweis: 2 Beiträge konnten nicht gelesen werden'],
+    [1, 'Hinweis: 1 Antwort konnte nicht gelesen werden'],
+    [2, 'Hinweis: 2 Antworten konnten nicht gelesen werden'],
   ])('starts with a note if %i posts are missing', (count, note) => {
     const warning = { reason: 'Test', excerpt: 'Test', pageUrl: THREAD.url };
 

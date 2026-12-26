@@ -1,8 +1,10 @@
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
+  vite: () => ({ plugins: [tailwindcss()] }),
   // Firefox would otherwise use Manifest V2
   manifestVersion: 3,
   manifest: {

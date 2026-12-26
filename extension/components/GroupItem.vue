@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { LABELS } from '@/utils/exporter/label';
+import { createSubtitle } from '@/utils/exporter/subtitle';
+import type { Thread } from '@/utils/scraper/thread';
+import { concernsAllGroups, type GroupEntry } from '@/utils/thread-list';
+import { describeError, UI_TEXT } from '@/utils/ui-text';
+
+const props = defineProps<{
+  /** While searching, only contains the threads that were found */
+  entry: GroupEntry;
+  selectedIds: ReadonlySet<number>;
+  isSearching: boolean;
+}>();
+
+const emit = defineEmits<{ select: [threads: Thread[], isSelected: boolean] }>();
+
+const isOpen = ref(props.isSearching);
+const selectedCount = computed(
+  () => props.entry.threads.filter(({ id }) => props.selectedIds.has(id)).length,
+);
+const isComplete = computed(
+  () => selectedCount.value > 0 && selectedCount.value === props.entry.threads.length,
+);
+
+// Shows what was found right away
+watch(
+  () => props.isSearching,
+  (isSearching) => {
+    isOpen.value = isSearching;
+  },
+);
+
+function isChecked(event: Event): boolean {
+  return (event.target as HTMLInputElement).checked;
+}
+</script>
+
+<template>
+  <li class="border-b border-neutral-200 last:border-b-0 dark:border-neutral-700">
+    <div class="flex items-center gap-3 px-4">
+      <input
+        type="checkbox"
+        class="size-4 shrink-0 accent-green-700"
+        :aria-label="entry.group.title"
+        :checked="isComplete"
+        :indeterminate="selectedCount > 0 && !isComplete"
+        :disabled="entry.threads.length === 0"
+        @change="emit('select', entry.threads, isChecked($event))"
+      />
+      <button
+        type="button"
+        class="flex min-w-0 grow items-center gap-3 py-3 text-left"
+        :aria-expanded="isOpen"
+        @click="isOpen = !isOpen"
+      >
+        <span class="min-w-0 grow font-medium wrap-anywhere">{{ entry.group.title }}</span>
+        <span class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400">
+          <template v-if="entry.isLoading">{{ UI_TEXT.loading }}</template>
+          <template v-else-if="entry.threads.length > 0">
+            {{ UI_TEXT.selectedInGroup(selectedCount, entry.threads.length) }}
+          </template>
+          <template v-else-if="!entry.error && entry.warnings.length === 0">
+            {{ UI_TEXT.noThreads }}
+          </template>
+        </span>
+        <span aria-hidden="true" class="transition-transform" :class="{ 'rotate-90': isOpen }"
+          >›</span
+        >
+      </button>
+      <a
+        :href="entry.group.url.href"
+        target="_blank"
+        rel="noreferrer"
+        :title="UI_TEXT.openInForum"
+        :aria-label="`${entry.group.title}: ${UI_TEXT.openInForum}`"
+        >↗</a
+      >
+    </div>
+    <p v-if="entry.error" class="px-11 pb-3 text-sm text-red-700 dark:text-red-400">
+      {{ UI_TEXT.failedGroup }}
+      <!-- Otherwise, the page already explains it at the top -->
+      <template v-if="!concernsAllGroups(entry.error)">({{ describeError(entry.error) }})</template>
+    </p>
+    <details
+      v-if="entry.warnings.length > 0"
+      class="px-11 pb-3 text-sm text-red-700 dark:text-red-400"
+    >
+      <summary>{{ UI_TEXT.unreadableThreads(entry.warnings.length) }}</summary>
+      <ul class="list-disc pl-5">
+        <li v-for="(warning, index) in entry.warnings" :key="index">
+          {{ warning.excerpt }} ({{ warning.reason }})
+        </li>
+      </ul>
+    </details>
+    <ul v-if="isOpen && entry.threads.length > 0" class="pb-3">
+      <!-- Browsers skip rows outside the visible area, because a group can have thousands of threads -->
+      <li
+        v-for="thread in entry.threads"
+        :key="thread.id"
+        class="flex items-center gap-3 pr-4 pl-11 [contain-intrinsic-size:auto_3rem] [content-visibility:auto]"
+      >
+        <label class="flex min-w-0 grow items-center gap-3 py-1">
+          <input
+            type="checkbox"
+            class="size-4 shrink-0 accent-green-700"
+            :checked="selectedIds.has(thread.id)"
+            @change="emit('select', [thread], isChecked($event))"
+          />
+          <span class="min-w-0 wrap-anywhere">
+            {{ thread.title }}
+            <span class="block text-sm text-neutral-600 dark:text-neutral-400">
+              {{ createSubtitle(thread, { author: true, postedAt: true }, LABELS.de) }}
+            </span>
+          </span>
+        </label>
+        <a
+          :href="thread.url.href"
+          target="_blank"
+          rel="noreferrer"
+          :title="UI_TEXT.openInForum"
+          :aria-label="`${thread.title}: ${UI_TEXT.openInForum}`"
+          >↗</a
+        >
+      </li>
+    </ul>
+  </li>
+</template>

@@ -58,6 +58,7 @@ async function run(
   const loaded: number[] = [];
   const result = await exportThreads(
     SELECTIONS,
+    [],
     { ...OPTIONS, ...options },
     LABELS.de,
     {
@@ -177,6 +178,27 @@ describe('exportThreads', () => {
     expect(loaded).toEqual([11, 12]);
   });
 
+  it('lists what could not be selected', async () => {
+    const { zip, incomplete } = await exportThreads(
+      SELECTIONS,
+      [{ excerpt: 'Kuchen', url: new URL(FORUM_URL), reason: 'Ohne Autor' }],
+      OPTIONS,
+      LABELS.de,
+      {
+        loadPage: async (url) => ({
+          document: new DOMParser().parseFromString(createPost('Hallo'), 'text/html'),
+          url,
+        }),
+        loadImage: () => Promise.reject(new Error('Not found')),
+      },
+      () => {},
+      new AbortController().signal,
+    );
+
+    expect(incomplete).toEqual([]);
+    expect(await getPaths(zip)).toContain('Unvollständig.txt');
+  });
+
   it('creates no ZIP file if no thread was exported', async () => {
     const error = new Error('Broken');
     const { zip, failed } = await run({ 11: error, 12: error, 21: error });
@@ -208,6 +230,7 @@ describe('exportThreads', () => {
     };
     const promise = exportThreads(
       SELECTIONS,
+      [],
       OPTIONS,
       LABELS.de,
       { loadPage, loadImage: loadPage },
@@ -224,6 +247,7 @@ describe('exportThreads', () => {
     const controller = new AbortController();
     const promise = exportThreads(
       SELECTIONS,
+      [],
       OPTIONS,
       LABELS.de,
       { loadPage: () => new Promise(() => {}), loadImage: () => new Promise(() => {}) },

@@ -44,7 +44,8 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 ## Stack
 
 - TypeScript, [WXT](https://wxt.dev) and Vue
-- Optional: [shadcn-vue](https://www.shadcn-vue.com), which brings Tailwind CSS. Decided when UI work starts
+- [Tailwind CSS](https://tailwindcss.com) with the browser's own controls. No component library, because the UI is small.
+  Single components of [shadcn-vue](https://www.shadcn-vue.com) can be added later
 - pnpm as package manager. No npm, no Yarn
 - Vite with Rolldown (Vite 8, which WXT supports), Vitest, Oxlint and Oxfmt. No ESLint, no Prettier
 - `vue-tsc` for type checking, including Vue templates, which Oxlint does not cover
