@@ -7,7 +7,7 @@
 [![GitHub top language](https://img.shields.io/github/languages/top/maximilian-hammerl/post-exporter)](https://github.com/maximilian-hammerl/post-exporter/search?l=c%23)
 ![GitHub Downloads](https://img.shields.io/github/downloads/maximilian-hammerl/post-exporter/total)
 
-**Yooco Post Exporter** is a Windows program to export groups, threads and posts of [Yooco](https://www.yooco.de)
+**Post Exporter** is a Windows program to export groups, threads and posts of [Yooco](https://www.yooco.de)
 forums as text, HTML or Word files. It is a .NET 11.0
 [WPF](https://learn.microsoft.com/en-us/visualstudio/designers/getting-started-with-wpf) application.
 

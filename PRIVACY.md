@@ -1,7 +1,7 @@
 # Privacy Policy
 
-Yooco Post Exporter runs on your computer. This policy describes which data the program sends to
-other systems, where it goes, and how you can prevent it.
+Post Exporter runs on your computer. This policy describes which data the program sends to other
+systems, where it goes, and how you can prevent it.
 
 Responsible for the program and this policy: Maximilian Hammerl ([hammerl.dev](https://hammerl.dev)).
 
@@ -21,7 +21,7 @@ Credential Manager.
 
 ## Update check
 
-When you continue from the welcome page, the program asks GitHub for the latest release of Yooco Post
+When you continue from the welcome page, the program asks GitHub for the latest release of Post
 Exporter. The request contains the name and version of the program. Like every request over the
 internet, it reveals your IP address to GitHub. No other data is sent. If a newer version is available,
 the program tells you and opens the download page in your browser only if you click the download button.
