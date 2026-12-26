@@ -198,7 +198,7 @@ ZIP file, so one ZIP file is enough.
 
 An export of the English test forum was complete, including an image from Yooco's servers.
 
-An export from a real forum with 7 threads and 1,021 posts, 599 of them in one thread, reported no problems. Larger exports
+An export from a real forum with 7 threads and 1,021 posts, 599 of them in one thread, matched the forum. Larger exports
 follow in the beta.
 
 **Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
