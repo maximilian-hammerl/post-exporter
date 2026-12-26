@@ -71,7 +71,7 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 | Decision                          | Reason                                                                        |
 |-----------------------------------|-------------------------------------------------------------------------------|
 | `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
-| Optional access to `*.yooco.de` **(proposed)** | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
+| Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |
 | One ZIP file                      | Works in every supported browser; writing to a folder does not work in Firefox |
