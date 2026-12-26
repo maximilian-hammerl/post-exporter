@@ -207,8 +207,7 @@ follow in the beta.
 
 The licences of all packages that the extension contains are in its `licenses/` folder. The build creates them.
 
-Build workflow, store listings, privacy policy, README and a small beta
-with a few users.
+Build workflow, store listings, privacy policy, links to the stores in the README, and a small beta with a few users.
 
 - **Chrome, Edge, Opera:** Chrome Web Store and Edge Add-ons
 - **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is

@@ -17,6 +17,13 @@ Requires Node.js and pnpm in the versions from [package.json](package.json).
 | `pnpm build`         | Builds the extension for Chrome in `.output/`              |
 | `pnpm build:firefox` | The same for Firefox                                       |
 
+To try a build:
+
+- **Chrome and Edge:** open `chrome://extensions`, turn on developer mode, click "Load unpacked" and select
+  `.output/chrome-mv3`
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and select `manifest.json` in
+  `.output/firefox-mv3`. Firefox removes it when it is closed
+
 ## Structure
 
 - `entrypoints/`: the parts of the extension that the browser starts

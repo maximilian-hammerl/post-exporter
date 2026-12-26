@@ -1,61 +1,51 @@
 <p align="center">
-  <img alt="Post Exporter Logo" width="60%" src="archive/PostExporter/Resources/splash-screen-logo.png">
+  <img alt="Post Exporter" width="60%" src="archive/PostExporter/Resources/splash-screen-logo.png">
 </p>
 
-[![GitHub](https://img.shields.io/github/license/maximilian-hammerl/post-exporter)](https://choosealicense.com/licenses/mit/)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/maximilian-hammerl/post-exporter)](https://github.com/maximilian-hammerl/post-exporter/releases)
-[![GitHub top language](https://img.shields.io/github/languages/top/maximilian-hammerl/post-exporter)](https://github.com/maximilian-hammerl/post-exporter/search?l=c%23)
-![GitHub Downloads](https://img.shields.io/github/downloads/maximilian-hammerl/post-exporter/total)
+**Post Exporter** is a browser extension that saves groups, threads and posts of your [Yooco](https://www.yooco.de) forum
+on your computer. You can then read them at any time, even without the forum.
 
-**Post Exporter** is a Windows program to export groups, threads and posts of [Yooco](https://www.yooco.de)
-forums as text, HTML or Word files. It is a .NET 11.0
-[WPF](https://learn.microsoft.com/en-us/visualstudio/designers/getting-started-with-wpf) application.
+<p align="center">
+  <img alt="Selecting groups and threads in the Post Exporter" width="80%" src="screenshots/selection.png">
+</p>
 
-## Download
+## Installation
 
-Download `PostExporter.exe` from the [latest release](https://github.com/maximilian-hammerl/post-exporter/releases/latest)
-and run it. It runs on 64-bit Windows and needs no installation.
+The extension is not available yet. It will be published in the stores of Chrome, Edge and Firefox. Until then, you can
+[build it yourself](extension/README.md).
 
-To remove the program, delete `PostExporter.exe`. If you let it remember your login, also delete the `PostExporter`
-entry in Windows Credential Manager, or log in once without "Remember your username?" ticked.
+Phones and Safari are not supported.
 
-## Screenshots
+## How to use it
 
-|                              Page |                                     Screenshot                                      |
-|----------------------------------:|:-----------------------------------------------------------------------------------:|
-|                        Login Page |  <img alt="Post Exporter Login Page" width="60%" src="screenshots/page-login.png">  |
-| Groups and Threads Selecting Page | <img alt="Post Exporter Select Page" width="60%" src="screenshots/page-select.png"> |
-|                    Exporting Page | <img alt="Post Exporter Export Page" width="60%" src="screenshots/page-export.png"> |
+1. Log in to your forum as usual.
+2. Click the icon of the Post Exporter.
+3. Select the groups and threads that you want to export.
+4. Start the export, and keep the tab with your forum open until it is finished.
 
-## Dependencies
+You get a ZIP file. Extract it, and open the HTML files in your browser.
 
-- [FontAwesome 6 Svg](https://github.com/MartinTopfstedt/FontAwesome6): WPF integration of [Font Awesome](https://fontawesome.com/)
-- [Html Agility Pack](https://html-agility-pack.net): Parsing HTML
-- [Open XML SDK](https://github.com/OfficeDev/Open-XML-SDK): Generating Word documents
-- [Html2OpenXml](https://github.com/onizet/html2openxml): Converting HTML to OpenXml components for Word documents
-- [JetBrains Code Annotation Attributes](https://www.jetbrains.com/help/resharper/Code_Analysis__Code_Annotations.html)
-- [Meziantou.Framework.Win32.CredentialManager](https://github.com/meziantou/Meziantou.Framework): Saving the login in
-  Windows Credential Manager
-- [Sentry](https://sentry.io/for/csharp/): Error and performance monitoring
+## Good to know
+
+- **Formats:** HTML files, which keep the formatting of posts, and plain text files.
+- **Images:** Those of the forum and of Yooco are downloaded. Images on other websites are only linked.
+- **Missing content:** If something could not be exported, the ZIP file contains a list of it.
+- **Limits:** You can only export what you can see in your forum yourself. Exports cannot be imported into a forum.
+- **Languages:** The extension speaks English and German, and supports forums in both languages.
 
 ## Privacy
 
-The program sends data to other systems only as described in the [privacy policy](PRIVACY.md). It checks GitHub for
-new releases, and it reports errors to [Sentry](https://sentry.io/privacy/) only if you agree.
+The extension uses your existing login and never asks for your password. Your posts are only saved on your computer.
+There are no ads and no tracking. Details are in the privacy policy, in [English](PRIVACY.md) and
+[German](PRIVACY.de.md).
 
-## Publish
+## Desktop app
 
-Build a single executable with these settings:
+The extension replaces the Windows program `PostExporter.exe`, which is no longer maintained. Its
+[README](archive/README.md) explains how to remove it, including a saved login.
 
-```
-configuration="Release"
-delete_existing_files="true"
-include_native_libs_for_self_extract="true"
-platform="Any CPU"
-produce_single_file="true"
-ready_to_run="true"
-runtime="win-x64"
-self_contained="true"
-target_folder="$PROJECT_DIR$/PATH/TO/TARGET_FOLDER"
-target_framework="net11.0-windows"
-```
+## Development
+
+The code and all commands are in [extension/](extension/README.md), and the next steps are in the [plan](PLAN.md).
+
+Post Exporter is a free hobby project under the [MIT License](LICENSE.md). It is not a product of Yooco.
