@@ -28,3 +28,9 @@ export type FileOptions = {
   /** Whether the images of a thread get their own folder. Otherwise, they are next to its file */
   useImageFolder: boolean;
 };
+
+export type ExportOptions = ContentOptions &
+  FileOptions & {
+    /** Whether every group gets its own folder. Otherwise, the file names start with the group */
+    useGroupFolders: boolean;
+  };

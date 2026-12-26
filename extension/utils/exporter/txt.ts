@@ -9,7 +9,7 @@ import { createSections } from './section';
 import { createSubtitle } from './subtitle';
 
 /** Old Windows programs only recognise this one */
-const LINE_BREAK = '\r\n';
+export const LINE_BREAK = '\r\n';
 
 /**
  * Creates the content of a TXT file.

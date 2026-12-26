@@ -1,13 +1,38 @@
+import { TemporaryError } from './error';
+
 /** In milliseconds. Long enough for large images with a slow connection */
 export const TIMEOUT = 120_000;
 
-/** Loads a file. Fails if the server reports an error or takes too long */
-export async function load(url: URL | string, options: RequestInit): Promise<Response> {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT) });
+type LoadedFile = {
+  /** Address after redirects */
+  url: string;
+  contentType: string;
+  content: Blob;
+};
 
-  if (!response.ok) {
-    throw new Error(`The server answered with status ${response.status}`);
+/** Loads a file. Fails if the server reports an error or takes too long */
+export async function load(url: URL | string, options: RequestInit): Promise<LoadedFile> {
+  let response: Response;
+  let content: Blob;
+
+  try {
+    response = await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT) });
+    content = await response.blob();
+  } catch (error) {
+    throw new TemporaryError(error instanceof Error ? error.message : String(error));
   }
 
-  return response;
+  if (!response.ok) {
+    const message = `The server answered with status ${response.status}`;
+    // The server is overloaded or has a problem. Others, such as 404, would not change
+    const isTemporary = response.status === 429 || response.status >= 500;
+
+    throw isTemporary ? new TemporaryError(message) : new Error(message);
+  }
+
+  return {
+    url: response.url,
+    contentType: response.headers.get('content-type') ?? '',
+    content,
+  };
 }

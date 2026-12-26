@@ -1,3 +1,4 @@
+import { TemporaryError } from './error';
 import { load } from './load';
 import type { LoadRequest, LoadResponse } from './message';
 
@@ -8,21 +9,20 @@ const MAX_SIZE = 45 * 1024 * 1024;
 export async function answer({ url }: LoadRequest): Promise<LoadResponse> {
   try {
     // Without `same-origin`, a redirect could lead to another website
-    const response = await load(url, { cache: 'no-store', mode: 'same-origin' });
-    const content = await response.blob();
+    const file = await load(url, { cache: 'no-store', mode: 'same-origin' });
+    const { size } = file.content;
 
-    if (content.size > MAX_SIZE) {
-      throw new Error(`The file is too large (${Math.round(content.size / 1024 / 1024)} MB)`);
+    if (size > MAX_SIZE) {
+      throw new Error(`The file is too large (${Math.round(size / 1024 / 1024)} MB)`);
     }
 
-    return {
-      isLoaded: true,
-      url: response.url,
-      contentType: response.headers.get('content-type') ?? '',
-      content: await encode(content),
-    };
+    return { ...file, isLoaded: true, content: await encode(file.content) };
   } catch (error) {
-    return { isLoaded: false, reason: error instanceof Error ? error.message : String(error) };
+    return {
+      isLoaded: false,
+      reason: error instanceof Error ? error.message : String(error),
+      isTemporary: error instanceof TemporaryError,
+    };
   }
 }
 

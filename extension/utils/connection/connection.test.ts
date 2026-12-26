@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
 import { connect } from './connection';
-import { ForumTabError, ImagePermissionError } from './error';
+import { ForumTabError, ForumUnreachableError, ImagePermissionError } from './error';
 import { answer } from './forum-tab';
 import { TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
@@ -63,9 +63,10 @@ describe('loadPage', () => {
   });
 
   it('reports errors of the server', async () => {
-    fetchFile.mockResolvedValue(createResponse(new Blob(), 503));
+    fetchFile.mockResolvedValue(createResponse(new Blob(), 404));
 
-    await expect(connect(7, FORUM_URL).loadPage(PAGE_URL)).rejects.toThrow('status 503');
+    await expect(connect(7, FORUM_URL).loadPage(PAGE_URL)).rejects.toThrow('status 404');
+    expect(fetchFile).toHaveBeenCalledOnce();
   });
 
   it('reports files that are too large for a message', async () => {
@@ -104,12 +105,23 @@ describe('loadPage', () => {
     expect(sendMessage).toHaveBeenCalledTimes(4);
   });
 
+  it('sends no more requests after cancelling', async () => {
+    const controller = new AbortController();
+    const { loadPage, loadImage } = connect(7, FORUM_URL, controller.signal);
+    controller.abort();
+
+    await expect(loadPage(PAGE_URL)).rejects.toBe(controller.signal.reason);
+    await expect(loadImage(YOOCO_IMAGE_URL)).rejects.toBe(controller.signal.reason);
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(fetchFile).not.toHaveBeenCalled();
+  });
+
   it('continues after a page that cannot be loaded', async () => {
     const { loadPage } = connect(7, FORUM_URL);
-    fetchFile.mockResolvedValueOnce(createResponse(new Blob(), 503));
+    fetchFile.mockResolvedValueOnce(createResponse(new Blob(), 404));
     fetchFile.mockResolvedValueOnce(createResponse(new Blob(['Suppe']), 200, PAGE_URL.href));
 
-    await expect(loadPage(PAGE_URL)).rejects.toThrow('status 503');
+    await expect(loadPage(PAGE_URL)).rejects.toThrow('status 404');
     await expect(loadPage(PAGE_URL)).resolves.toBeDefined();
   });
 });
@@ -163,5 +175,109 @@ describe('loadImage', () => {
     }
 
     await vi.waitFor(() => expect(fetchFile).toHaveBeenCalledTimes(4));
+  });
+});
+
+describe('outages', () => {
+  const offline = new TypeError('Failed to fetch');
+  const page = createResponse(new Blob(['Suppe'], { type: 'text/html' }), 200, PAGE_URL.href);
+  const image = createResponse(new Blob(['PNG'], { type: 'image/png' }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  it('waits until the forum can be reached again', async () => {
+    fetchFile.mockRejectedValueOnce(offline);
+    fetchFile.mockResolvedValueOnce(createResponse(new Blob(), 503));
+    fetchFile.mockResolvedValue(page);
+    const request = connect(7, FORUM_URL).loadPage(PAGE_URL);
+
+    // Two attempts to reach the forum. The rest is for encoding the files
+    await vi.advanceTimersByTimeAsync(13_000);
+
+    expect((await request).document.body.textContent).toBe('Suppe');
+  });
+
+  it('only checks the forum once for several requests', async () => {
+    const { loadImage } = connect(7, FORUM_URL);
+    fetchFile.mockRejectedValueOnce(offline).mockRejectedValueOnce(offline);
+    fetchFile.mockResolvedValue(image);
+    sendMessage.mockResolvedValue({
+      isLoaded: true,
+      url: PAGE_URL.href,
+      contentType: '',
+      content: '',
+    });
+    const requests = [loadImage(YOOCO_IMAGE_URL), loadImage(YOOCO_IMAGE_URL)];
+
+    await vi.advanceTimersByTimeAsync(2000);
+
+    await expect(Promise.all(requests)).resolves.toHaveLength(2);
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it('gives up on a single file if the forum itself can be reached', async () => {
+    const { loadImage, loadPage } = connect(7, FORUM_URL);
+    fetchFile.mockImplementation(async (url) => {
+      if (String(url) === YOOCO_IMAGE_URL.href) {
+        throw offline;
+      }
+
+      return page;
+    });
+    const onError = vi.fn<(error: unknown) => void>();
+    const request = loadImage(YOOCO_IMAGE_URL).catch(onError);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    await request;
+    vi.useRealTimers();
+
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: offline.message }));
+    await expect(loadPage(PAGE_URL)).resolves.toBeDefined();
+  });
+
+  it('reports that the forum cannot be reached, and then sends no more requests', async () => {
+    const { loadImage, loadPage } = connect(7, FORUM_URL);
+    fetchFile.mockRejectedValue(offline);
+    const onError = vi.fn<(error: unknown) => void>();
+    const request = loadPage(PAGE_URL).catch(onError);
+
+    await vi.advanceTimersByTimeAsync(42_000);
+    await request;
+
+    expect(onError).toHaveBeenCalledWith(expect.any(ForumUnreachableError));
+    fetchFile.mockClear();
+    await expect(loadPage(PAGE_URL)).rejects.toThrow(ForumUnreachableError);
+    await expect(loadImage(YOOCO_IMAGE_URL)).rejects.toThrow(ForumUnreachableError);
+    expect(fetchFile).not.toHaveBeenCalled();
+  });
+
+  it('notices if the forum tab is lost while waiting', async () => {
+    fetchFile.mockRejectedValue(offline);
+    const onError = vi.fn<(error: unknown) => void>();
+    const request = connect(7, FORUM_URL).loadPage(PAGE_URL).catch(onError);
+    await vi.advanceTimersByTimeAsync(1000);
+    sendMessage.mockRejectedValue(new Error('Receiving end does not exist'));
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await request;
+
+    expect(onError).toHaveBeenCalledWith(expect.any(ForumTabError));
+  });
+
+  it('stops waiting after cancelling', async () => {
+    const controller = new AbortController();
+    fetchFile.mockRejectedValue(offline);
+    const onError = vi.fn<(error: unknown) => void>();
+    const request = connect(7, FORUM_URL, controller.signal).loadPage(PAGE_URL).catch(onError);
+    await vi.advanceTimersByTimeAsync(1000);
+    controller.abort();
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await request;
+
+    expect(onError).toHaveBeenCalledWith(controller.signal.reason);
+    expect(fetchFile).toHaveBeenCalledOnce();
   });
 });

@@ -17,6 +17,13 @@ const EN = {
   file: 'File',
   /** As in "Image at https://…" */
   at: 'at',
+  /** Name of the file that lists what is missing */
+  reportName: 'Incomplete',
+  incompleteExport: 'This export is incomplete.',
+  stopped: (reason: string) => `Threads that are missing because the export stopped (${reason}):`,
+  failedThreads: 'Threads that could not be exported:',
+  incompleteThreads: 'Threads that were exported, but not completely:',
+  post: 'Post',
   missingPosts: (count: number) =>
     count === 1 ? 'Note: 1 post could not be read' : `Note: ${count} posts could not be read`,
 };
@@ -36,6 +43,12 @@ const DE: Labels = {
   audio: 'Audio',
   file: 'Datei',
   at: 'unter',
+  reportName: 'Unvollständig',
+  incompleteExport: 'Dieser Export ist unvollständig.',
+  stopped: (reason) => `Themen, die fehlen, weil der Export abgebrochen ist (${reason}):`,
+  failedThreads: 'Themen, die nicht exportiert werden konnten:',
+  incompleteThreads: 'Themen, die exportiert wurden, aber nicht vollständig:',
+  post: 'Beitrag',
   missingPosts: (count) =>
     count === 1
       ? 'Hinweis: 1 Beitrag konnte nicht gelesen werden'

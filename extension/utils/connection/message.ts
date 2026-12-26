@@ -13,4 +13,9 @@ export type LoadResponse =
       /** Base64, because messages cannot contain binary data in Chrome */
       content: string;
     }
-  | { isLoaded: false; reason: string };
+  | {
+      isLoaded: false;
+      reason: string;
+      /** Whether it could work later */
+      isTemporary: boolean;
+    };

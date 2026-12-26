@@ -2,10 +2,11 @@ import { browser } from 'wxt/browser';
 import type { LoadImage } from '../exporter/thread-file';
 import type { LoadPage } from '../scraper/page';
 import { decodeHtml } from './decode';
-import { ForumTabError, ImagePermissionError } from './error';
+import { ConnectionLostError, ForumTabError, ImagePermissionError, TemporaryError } from './error';
 import { createLimit } from './limit';
 import { load, TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
+import { createRetry } from './retry';
 
 export type Connection = {
   loadPage: LoadPage;
@@ -27,50 +28,59 @@ const MAX_REQUESTS = 4;
  */
 const ANSWER_TIMEOUT = TIMEOUT + 30_000;
 
+/** Every forum has it. Loaded to check whether the forum can be reached */
+const CHECK_PATH = '/groups/mygroups.html';
+
 /**
- * Connects the extension's page to a forum. Once the forum tab is lost, all further requests to it fail. The user then has
- * to click the icon again.
+ * Connects the extension's page to a forum. Short outages only cause a delay. Once the forum tab or the forum is lost, all
+ * further requests fail. The user then has to start again.
  *
  * @param tabId Tab in which the script for the forum is running
  * @param forumUrl Any address of the forum, because only its domain is used
+ * @param signal Stops all requests that are still waiting
  */
-export function connect(tabId: number, forumUrl: URL): Connection {
+export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Connection {
   const limit = createLimit(MAX_REQUESTS);
-  let lostError: ForumTabError | undefined;
+  const retry = createRetry(() => loadInTab(tabId, new URL(CHECK_PATH, forumUrl)), signal);
+  let lostError: ConnectionLostError | undefined;
 
-  async function loadFromForum(url: URL): Promise<File> {
-    // Otherwise, every waiting request would have to reach the time limit as well
-    if (lostError) {
-      throw lostError;
-    }
+  function request<Value>(run: () => Promise<Value>): Promise<Value> {
+    return limit(async () => {
+      signal?.throwIfAborted();
 
-    try {
-      return await loadInTab(tabId, url);
-    } catch (error) {
-      if (error instanceof ForumTabError) {
-        lostError = error;
+      // Otherwise, every waiting request would have to find out on its own
+      if (lostError) {
+        throw lostError;
       }
 
-      throw error;
-    }
+      try {
+        return await retry(run);
+      } catch (error) {
+        if (error instanceof ConnectionLostError) {
+          lostError = error;
+        }
+
+        throw error;
+      }
+    });
   }
 
   return {
     loadPage: (url) =>
-      limit(async () => {
-        const file = await loadFromForum(url);
+      request(async () => {
+        const file = await loadInTab(tabId, url);
         const html = decodeHtml(file.bytes, file.contentType);
 
         // Does not run scripts or load images
         return { document: new DOMParser().parseFromString(html, 'text/html'), url: file.url };
       }),
     loadImage: (url) =>
-      limit(async () => {
+      request(async () => {
         if (url.origin !== forumUrl.origin) {
           return loadDirectly(url);
         }
 
-        const { bytes, contentType } = await loadFromForum(url);
+        const { bytes, contentType } = await loadInTab(tabId, url);
 
         return new Blob([bytes], { type: contentType });
       }),
@@ -92,7 +102,7 @@ async function loadInTab(tabId: number, url: URL): Promise<File> {
   }
 
   if (!response.isLoaded) {
-    throw new Error(response.reason);
+    throw response.isTemporary ? new TemporaryError(response.reason) : new Error(response.reason);
   }
 
   return {
@@ -123,7 +133,7 @@ async function loadDirectly(url: URL): Promise<Blob> {
     throw new ImagePermissionError(url);
   }
 
-  const response = await load(url, { credentials: 'omit' });
+  const { content } = await load(url, { credentials: 'omit' });
 
-  return response.blob();
+  return content;
 }

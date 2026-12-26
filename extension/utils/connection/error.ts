@@ -7,12 +7,29 @@ export class NoForumError extends Error {
   }
 }
 
+/** Loading a file failed, but could work later, for example because the internet connection was lost for a moment */
+export class TemporaryError extends Error {
+  override name = 'TemporaryError';
+}
+
+/** Nothing more can be loaded from the forum */
+export abstract class ConnectionLostError extends Error {}
+
 /** The forum tab was closed, reloaded, frozen or left the forum, or the browser does not allow access to it */
-export class ForumTabError extends Error {
+export class ForumTabError extends ConnectionLostError {
   override name = 'ForumTabError';
 
   constructor(options?: ErrorOptions) {
     super('No connection to the forum tab', options);
+  }
+}
+
+/** The forum did not answer for a while, although the forum tab works */
+export class ForumUnreachableError extends ConnectionLostError {
+  override name = 'ForumUnreachableError';
+
+  constructor() {
+    super('The forum cannot be reached');
   }
 }
 

@@ -1,4 +1,4 @@
-import { ForumTabError } from '../connection/error';
+import { ConnectionLostError } from '../connection/error';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createHtml } from './html';
@@ -31,7 +31,7 @@ export type ThreadFiles = {
 /**
  * Creates all files of one thread: HTML, TXT and images.
  *
- * A missing image does not stop it, but a lost forum tab does. Otherwise, all remaining images would be missing.
+ * A missing image does not stop it, but a lost connection does. Otherwise, all remaining images would be missing.
  */
 export async function createThreadFiles(
   { group, thread, path }: ThreadPath,
@@ -75,7 +75,7 @@ export async function createThreadFiles(
 
 type Download = { content: Blob; extension: string } | { reason: string };
 
-/** Downloads an image, or tells why it cannot be saved. Only fails if the forum tab is lost */
+/** Downloads an image, or tells why it cannot be saved. Only fails if the connection is lost */
 async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> {
   try {
     const content = await loadImage(url);
@@ -91,7 +91,7 @@ async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> 
 
     return { content, extension };
   } catch (error) {
-    if (error instanceof ForumTabError) {
+    if (error instanceof ConnectionLostError) {
       throw error;
     }
 
