@@ -16,7 +16,8 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [ ] Check descriptions, permission reasons, reviewer notes and privacy policy against the finished extension
 - [ ] Merge to `main`, because the extension links to the privacy policy there
 - [ ] Log in to the demo forum as the reviewer and run one full export in Chrome and Firefox
-- [ ] Build both ZIP files, ideally on Linux, and pack the source code for Mozilla
+- [ ] Download the three ZIP files from the last run of the "Extension" workflow on `main`. The one with the sources is
+      for Mozilla
 
 ## Chrome
 

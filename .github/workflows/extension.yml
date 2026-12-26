@@ -42,6 +42,15 @@ jobs:
 
       - run: pnpm check
 
-      - run: pnpm build
+      - run: pnpm run zip
 
-      - run: pnpm build:firefox
+      - run: pnpm run zip:firefox
+
+      # The files for the stores
+      - uses: actions/upload-artifact@v7
+        with:
+          name: post-exporter
+          path: extension/.output/*.zip
+          # `.output` counts as hidden
+          include-hidden-files: true
+          if-no-files-found: error
