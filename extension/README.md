@@ -1,7 +1,26 @@
-# WXT + Vue 3
+# Post Exporter browser extension
 
-This template should help get you started developing with Vue 3 in WXT.
+Exports groups, threads and posts of [Yooco](https://www.yooco.de) forums. Still in development, see the
+[plan](../PLAN.md).
 
-## Recommended IDE Setup
+## Development
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
+Requires Node.js and pnpm in the versions from [package.json](package.json).
+
+| Command              | Purpose                                                    |
+| -------------------- | ---------------------------------------------------------- |
+| `pnpm install`       | Installs all packages                                      |
+| `pnpm dev`           | Starts Chrome with the extension and reloads it on changes |
+| `pnpm dev:firefox`   | The same for Firefox                                       |
+| `pnpm check`         | Checks formatting, lint rules and types, and runs tests    |
+| `pnpm check:fix`     | The same, but fixes formatting and lint errors if possible |
+| `pnpm build`         | Builds the extension for Chrome in `.output/`              |
+| `pnpm build:firefox` | The same for Firefox                                       |
+
+## Structure
+
+- `entrypoints/`: the parts of the extension that the browser starts
+- `utils/scraper/`: reads groups, threads and posts from pages of the forum
+- `utils/exporter/`: creates HTML and TXT files, their names and those of images
+
+Test pages in `utils/scraper/fixtures/` must not contain real names, IDs or texts.

@@ -100,6 +100,20 @@ The C# code is the reference for behaviour, except where it has gaps:
 - Images that are not downloaded keep their original address. If it is relative, it does not work in the exported
   file. Make it absolute
 
+These changes are intended:
+
+- **Safety:** only known formatting is copied to HTML files, so scripts, forms and unusual styles are left out. Text
+  that is moved over an image appears below it
+- **Videos and other embedded files** become links
+- **Smileys** become text in TXT files, and in HTML files without images
+- **TXT:** formatted text stays on one line, empty lines are kept, links show their address, quotes start with `>`, and
+  dividing lines and list numbers are kept
+- **Missing information:** files say how many posts could not be read, and unknown authors are called "Unknown"
+- **File names:** forbidden characters become spaces, dots are kept, titles are cut after 60 characters, and names that
+  only differ in upper and lower case get an ID
+- **Images:** each is saved once per thread, numbers start at 1, and descriptions are cut after 30 characters. SVG images
+  stay links, because they can contain code. So do addresses of Yooco's pages and actions, such as `/logout.do`
+
 Exported HTML contains posts written by other people. The extension page must never render it as live HTML.
 
 ## Repository
@@ -167,7 +181,8 @@ Selection, options, progress, errors, German and English.
 
 ### 5. Release
 
-Build workflow, store listings, privacy policy, README, and a small beta with a few users.
+Build workflow, store listings, privacy policy, README, an icon of its own instead of the template's, and a small beta
+with a few users.
 
 - **Chrome, Edge, Opera:** Chrome Web Store and Edge Add-ons
 - **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is
