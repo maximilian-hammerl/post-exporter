@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import threadPage from '../scraper/fixtures/thread.html?raw';
+import type { Warning } from '../scraper/page';
 import { parsePosts } from '../scraper/post';
 import { LABELS } from './label';
 import type { ContentOptions } from './option';
@@ -35,11 +36,11 @@ const NOTHING: ContentOptions = {
   newestFirst: false,
 };
 
-function create(options: ContentOptions): string[] {
+function create(options: ContentOptions, warnings: Warning[] = []): string[] {
   const page = new DOMParser().parseFromString(threadPage, 'text/html');
   const { items } = parsePosts(page, THREAD.url);
 
-  return createTxt(GROUP, THREAD, items, options, LABELS.de).split('\r\n');
+  return createTxt(GROUP, THREAD, { items, warnings }, options, LABELS.de).split('\r\n');
 }
 
 describe('createTxt', () => {
@@ -82,6 +83,40 @@ describe('createTxt', () => {
       'Doch, ein Gespenst!',
       'Und was nun?',
     ]);
+  });
+
+  it('can leave out author, date and address of group and thread', () => {
+    const head = { author: false, postedAt: false, url: false };
+
+    expect(create({ ...NOTHING, group: head, thread: head }).slice(0, 5)).toEqual([
+      'Beispiel',
+      '',
+      'Das alte Haus',
+      '',
+      'Es war einmal ein altes Haus.',
+    ]);
+  });
+
+  it.each([
+    [1, 'Hinweis: 1 Beitrag konnte nicht gelesen werden'],
+    [2, 'Hinweis: 2 Beiträge konnten nicht gelesen werden'],
+  ])('starts with a note if %i posts are missing', (count, note) => {
+    const warning = { reason: 'Test', excerpt: 'Test', pageUrl: THREAD.url };
+
+    expect(create(EVERYTHING, Array(count).fill(warning)).slice(0, 3)).toEqual([
+      note,
+      '',
+      'Beispiel',
+    ]);
+  });
+
+  it('supports extremely long threads', () => {
+    const content = document.createElement('div');
+    content.innerHTML = `<pre>${'Zeile\n'.repeat(200_000)}</pre>`;
+    const post = { id: 1, author: 'Anna', postedAt: '2026-08-18T16:03', content };
+    const txt = createTxt(GROUP, THREAD, { items: [post], warnings: [] }, NOTHING, LABELS.de);
+
+    expect(txt.split('Zeile')).toHaveLength(200_001);
   });
 
   it('can start with the newest post, which keeps its number', () => {
