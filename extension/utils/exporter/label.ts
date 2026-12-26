@@ -1,6 +1,9 @@
 import type { Language } from '../language';
 
 const EN = {
+  /** Ends the names of folders and files, as in "Test Group" */
+  group: 'Group',
+  thread: 'Thread',
   /** As in "from Anna" */
   from: 'from',
   /** As in "on 18.08.2026" */
@@ -22,6 +25,8 @@ const EN = {
 export type Labels = typeof EN;
 
 const DE: Labels = {
+  group: 'Gruppe',
+  thread: 'Beitrag',
   from: 'von',
   on: 'am',
   unknownAuthor: 'Unbekannt',
