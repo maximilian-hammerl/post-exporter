@@ -35,7 +35,7 @@ export default defineConfig({
     browser_specific_settings: {
       gecko: {
         // Cannot be changed after publishing
-        id: 'post-exporter@hammerl.dev',
+        id: 'post-exporter-extension@hammerl.dev',
         // Older versions do not know `data_collection_permissions`, or even `optional_host_permissions`
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },

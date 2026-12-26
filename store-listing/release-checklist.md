@@ -32,7 +32,7 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [ ] Check what the public profile shows
 - [ ] Upload the ZIP file, for desktop only, and the source code with the build instructions
 - [ ] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and
-      `post-exporter@hammerl.dev` as support contact
+      `post-exporter-extension@hammerl.dev` as support contact
 - [ ] Enter the test instructions with the reviewer login and submit
 
 ## Afterwards
