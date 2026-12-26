@@ -229,6 +229,7 @@ describe('export', () => {
 
   it('shows the progress, and locks the list', async () => {
     const { page, onProgress } = await start();
+    expect(isDisabled(page, 'Export starten')).toBe(true);
 
     onProgress({ finished: 1, total: 3, current: CAKE, page: 4 });
     await flushPromises();
@@ -261,7 +262,9 @@ describe('export', () => {
   });
 
   it('can be cancelled, but asks first', async () => {
-    const { page, reject, signal } = await start();
+    const { page, reject, onProgress, signal } = await start();
+    onProgress({ finished: 1, total: 3 });
+    await flushPromises();
 
     await findButton(page, 'Abbrechen').trigger('click');
     expect(signal.aborted).toBe(false);

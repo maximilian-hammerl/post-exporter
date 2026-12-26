@@ -284,34 +284,30 @@ watchEffect(() => {
 
     <footer
       v-if="entries.length > 0"
-      class="sticky bottom-0 flex items-center gap-4 border-t border-neutral-300 bg-white py-4 dark:border-neutral-700 dark:bg-neutral-900"
+      class="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-neutral-300 bg-white py-4 dark:border-neutral-700 dark:bg-neutral-900"
     >
-      <template v-if="controller">
-        <div class="min-w-0 grow">
-          <progress
-            v-if="progress"
-            class="progress"
-            :value="progress.finished"
-            :max="progress.total"
-          />
-          <template v-if="progress">
-            <p role="status">{{ uiText.progress(progress.finished, progress.total) }}</p>
-            <p v-if="isCancelling" role="alert">{{ uiText.confirmCancel }}</p>
-            <p v-else class="truncate text-sm text-neutral-600 dark:text-neutral-400">
-              {{
-                progress.current
-                  ? uiText.currentThread(progress.current.title, progress.page ?? 1)
-                  : uiText.creatingZip
-              }}
-            </p>
-          </template>
+      <!-- Not before the export is running, because the browser may ask for access to images first -->
+      <template v-if="progress">
+        <div class="min-w-0 grow basis-60">
+          <progress class="progress" :value="progress.finished" :max="progress.total" />
+          <p role="status">{{ uiText.progress(progress.finished, progress.total) }}</p>
+          <p v-if="isCancelling" role="alert">{{ uiText.confirmCancel }}</p>
+          <p v-else class="truncate text-sm text-neutral-600 dark:text-neutral-400">
+            {{
+              progress.current
+                ? uiText.currentThread(progress.current.title, progress.page ?? 1)
+                : uiText.creatingZip
+            }}
+          </p>
         </div>
-        <button v-if="isCancelling" type="button" class="button" @click="controller.abort()">
-          {{ uiText.discardExport }}
-        </button>
-        <button type="button" class="button" @click="isCancelling = !isCancelling">
-          {{ isCancelling ? uiText.continueExport : uiText.cancel }}
-        </button>
+        <div class="flex gap-4">
+          <button v-if="isCancelling" type="button" class="button" @click="controller?.abort()">
+            {{ uiText.discardExport }}
+          </button>
+          <button type="button" class="button" @click="isCancelling = !isCancelling">
+            {{ isCancelling ? uiText.continueExport : uiText.cancel }}
+          </button>
+        </div>
       </template>
       <template v-else>
         <p class="grow" role="status">
@@ -326,7 +322,7 @@ watchEffect(() => {
         <button
           type="button"
           class="button button-primary"
-          :disabled="isLoading || hasNoFormat || selectedIds.size === 0"
+          :disabled="controller !== undefined || isLoading || hasNoFormat || selectedIds.size === 0"
           @click="startExport"
         >
           {{ uiText.startExport }}
