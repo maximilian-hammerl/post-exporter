@@ -22,8 +22,13 @@ Only report. Do not change, stage or commit anything until the user has decided 
 - **Untrusted content:** posts are written by other people and can contain any HTML, links and addresses.
 - **Unusual input:** empty, missing, very long, deeply nested, broken markup, special characters.
 - **Browsers:** differences between Chrome, Edge and Firefox.
-- **Tests:** behaviour that could break without a test failing.
-- **Clarity:** misleading names or comments, and code that is more complicated than needed.
+- **Simplicity (KISS):** we want few lines of simple code.
+  - Code that could be shorter, simpler or left out, including options and special cases that nobody needs.
+  - Own code for something that a well maintained, modern dependency already does.
+- **Tests:** we want as few and as simple tests as possible.
+  - Realistic bugs that no test would catch.
+  - Tests that catch no realistic bug, repeat another test, or are more complicated than what they test.
+- **Clarity:** misleading names or comments.
 
 Leave out style that Oxfmt and Oxlint already check, and personal taste.
 
