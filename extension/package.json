@@ -4,10 +4,6 @@
   "private": true,
   "description": "Export threads and posts of Yooco forums",
   "type": "module",
-  "packageManager": "pnpm@12.31.0",
-  "engines": {
-    "node": ">=26"
-  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -22,7 +18,11 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "verify": "pnpm fmt:check && pnpm lint && pnpm compile",
+    "verify:fix": "pnpm fmt && pnpm lint:fix && pnpm compile",
+    "check": "pnpm verify && pnpm test",
+    "check:fix": "pnpm verify:fix && pnpm test"
   },
   "dependencies": {
     "vue": "3.5.48"
@@ -38,5 +38,9 @@
     "vue-tsc": "3.4.4",
     "web-ext": "10.10.0",
     "wxt": "0.21.5"
-  }
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.31.0"
 }
