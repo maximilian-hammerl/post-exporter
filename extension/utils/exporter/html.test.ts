@@ -77,7 +77,7 @@ describe('createHtml', () => {
       '(3/4) von Anna Beispiel am 20.08.2026 20:30',
       '(4/4) von Ben am Meer am 21.08.2026 07:00',
     ]);
-    expect(getTexts(page, 'em')).toEqual(['niemand']);
+    expect(getTexts(page, '.post > .content em')).toEqual(['niemand']);
     expect(getTexts(page, '.quote')).toEqual(['Darin wohnte niemand.']);
     expect([...page.images].map((image) => image.getAttribute('src'))).toEqual([
       'http://static2.yooco.de/n/1/1/u/1/102/storage/Haus.jpg',
@@ -111,10 +111,12 @@ describe('createHtml', () => {
     );
   });
 
-  it('has styles that keep posts apart and show code boxes', () => {
+  it('has styles that keep posts apart, fit images and show code boxes', () => {
     const styles = create(NOTHING).querySelector('style')?.textContent;
 
-    expect(styles).toMatch(/\.post \{[^}]*flow-root[^}]*border:/);
+    expect(styles).toMatch(/\.post \{[^}]*border:/);
+    expect(styles).toMatch(/\.content \{[^}]*overflow: auto hidden/);
+    expect(styles).toMatch(/img \{[^}]*max-width: 100%[^}]*object-fit: contain/);
     expect(styles).toMatch(/\.code \{[^}]*monospace/);
   });
 

@@ -9,6 +9,10 @@ function copy(html: string, images = true): string {
     copySafely(source.body, page, {
       baseUrl: new URL('https://forum.example/forum/titel-1-t.html'),
       images,
+      savedImages: new Map([
+        ['https://static2.yooco.de/Topf.jpg', './Suppe/001-001.jpg'],
+        ['https://forum.example/images/smilies/cry.gif', './Suppe/001-002.gif'],
+      ]),
       labels: LABELS.de,
     }),
   );
@@ -17,6 +21,23 @@ function copy(html: string, images = true): string {
 }
 
 describe('copySafely', () => {
+  it.each([
+    ['http://static2.yooco.de/Topf.jpg', './Suppe/001-001.jpg'],
+    ['/images/smilies/cry.gif', './Suppe/001-002.gif'],
+    ['/images/other.gif', 'https://forum.example/images/other.gif'],
+    ['https://a.example/Topf.jpg', 'https://a.example/Topf.jpg'],
+  ])('loads the image %s from %s', (address, source) => {
+    expect(copy(`<img src="${address}">`)).toBe(`<img src="${source}">`);
+  });
+
+  it('keeps links to the original of a saved image', () => {
+    const address = 'https://static2.yooco.de/Topf.jpg';
+
+    expect(copy(`<a href="${address}"><img src="${address}"></a>`)).toBe(
+      `<a href="${address}"><img src="./Suppe/001-001.jpg"></a>`,
+    );
+  });
+
   it.each([
     '<p>Er sagte <em>nie</em>, <b>wirklich <i>nie</i></b>.</p>',
     '<p>&lt;b&gt; &amp; „Grüße“ 😀&nbsp;</p>',

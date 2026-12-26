@@ -7,6 +7,7 @@ import {
   isMedia,
   isSmiley,
 } from './element';
+import { findForumImageUrl } from './image';
 import type { Labels } from './label';
 
 /** Of all other elements, only the content is kept */
@@ -40,11 +41,15 @@ const STYLES = new RegExp(
 /** Lines that are closer together than this would overlap */
 const SAFE_LINE_HEIGHT = /^(normal|[1-9][\d.]*|[1-9]\d{2,}(\.\d+)?%)$/;
 
+/** Leads from the original address of an image to its saved copy */
+export type SavedImages = ReadonlyMap<string, string>;
+
 type Options = {
   /** Address of the page with the content, because links and images can be relative to it */
   baseUrl: URL;
   /** Whether to keep images. Smileys are replaced by text, because they are part of a sentence */
   images: boolean;
+  savedImages: SavedImages;
   labels: Labels;
 };
 
@@ -56,7 +61,7 @@ type Options = {
  * @param page The page that the copy is for. Must not be a page that is open, as it would load the images
  */
 export function copySafely(content: Element, page: Document, options: Options): DocumentFragment {
-  const { baseUrl, images, labels } = options;
+  const { baseUrl, images, savedImages, labels } = options;
 
   function copyChildren(source: Node, target: Node): void {
     for (const child of source.childNodes) {
@@ -110,7 +115,9 @@ export function copySafely(content: Element, page: Document, options: Options): 
     }
 
     const address =
-      copy.localName === 'a' ? findLinkAddress(source, baseUrl) : findImageAddress(source, baseUrl);
+      copy.localName === 'a'
+        ? findLinkAddress(source, baseUrl)
+        : findImageAddress(source, baseUrl, savedImages);
 
     if (address) {
       copy.setAttribute(copy.localName === 'a' ? 'href' : 'src', address);
@@ -141,11 +148,22 @@ export function copySafely(content: Element, page: Document, options: Options): 
   return fragment;
 }
 
-function findImageAddress(image: Element, baseUrl: URL): string | undefined {
+/** Images without a saved copy keep their original address */
+function findImageAddress(
+  image: Element,
+  baseUrl: URL,
+  savedImages: SavedImages,
+): string | undefined {
   const source = image.getAttribute('src')?.trim();
 
   if (image.localName !== 'img' || !source) {
     return undefined;
+  }
+
+  const savedImage = savedImages.get(findForumImageUrl(image, baseUrl)?.href ?? '');
+
+  if (savedImage) {
+    return savedImage;
   }
 
   const address = resolveAddress(source, baseUrl);

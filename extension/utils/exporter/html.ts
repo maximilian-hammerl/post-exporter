@@ -4,7 +4,7 @@ import type { Post } from '../scraper/post';
 import type { Thread } from '../scraper/thread';
 import type { Labels } from './label';
 import type { ContentOptions, HeadOptions } from './option';
-import { copySafely } from './safe-html';
+import { copySafely, type SavedImages } from './safe-html';
 import { createSections } from './section';
 import { createSubtitle } from './subtitle';
 
@@ -14,20 +14,22 @@ const SECURITY_POLICY =
 
 /**
  * The frame shows where a post ends, even if someone imitates the beginning of another one.
- * `flow-root` keeps images that are next to text within their post.
+ * `overflow` cuts off what would cover other posts, for example text with a huge border. Wide tables can be scrolled.
  */
 const STYLES = `
 img { max-width: 100%; object-fit: contain; }
-.post { display: flow-root; margin-bottom: 1em; padding: 1em; border: 1px solid #ccc; }
+.post { margin-bottom: 1em; padding: 1em; border: 1px solid #ccc; }
 .post > h4 { margin-top: 0; }
+.content { overflow: auto hidden; }
 .quote, .code { margin: 0.5em 0; padding: 0.5em 1em; border-left: 3px solid #ccc; background: #f5f5f5; }
 .code { font-family: monospace; white-space: pre-wrap; }
 `;
 
 /**
- * Creates the content of an HTML file. Images keep their original address.
+ * Creates the content of an HTML file.
  *
  * @param posts Oldest first, with a warning for every post that could not be read
+ * @param savedImages All other images keep their original address
  */
 export function createHtml(
   group: Group,
@@ -35,6 +37,7 @@ export function createHtml(
   { items: posts, warnings }: Result<Post>,
   options: ContentOptions,
   labels: Labels,
+  savedImages: SavedImages = new Map(),
 ): string {
   // Is never shown, so it neither loads images nor runs anything
   const page = document.implementation.createHTMLDocument(thread.title);
@@ -96,7 +99,17 @@ export function createHtml(
       post.append(createElement('h4', subtitle));
     }
 
-    post.append(copySafely(content, page, { baseUrl: thread.url, images: options.images, labels }));
+    const safeContent = createElement('div');
+    safeContent.className = 'content';
+    safeContent.append(
+      copySafely(content, page, {
+        baseUrl: thread.url,
+        images: options.images,
+        savedImages,
+        labels,
+      }),
+    );
+    post.append(safeContent);
     elements.push(post);
   }
 

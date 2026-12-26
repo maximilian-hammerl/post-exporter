@@ -82,9 +82,10 @@ function createNames(
   }
 }
 
-function cleanTitle(title: string): string {
+/** Removes what file names must not contain */
+export function cleanTitle(title: string, maxLength = MAX_TITLE_LENGTH): string {
   const allowedTitle = normalizeSpaces(title.replaceAll(FORBIDDEN, ' '));
 
   // Names that start with a dot are hidden on macOS and Linux. Counts characters, so that emojis are not cut in half
-  return [...allowedTitle.replace(/^[. ]+/, '')].slice(0, MAX_TITLE_LENGTH).join('').trim();
+  return [...allowedTitle.replace(/^[. ]+/, '')].slice(0, maxLength).join('').trim();
 }
