@@ -1,10 +1,21 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
+import { type LoadPage, loadItems } from './page';
+import type { Thread } from './thread';
 
 export type Post = AuthorAndDate & {
   id: number;
   /** Contains what the author wrote, without the signature. Written by other people, so never add it to a live page */
   content: HTMLElement;
 };
+
+const NAVIGATION = 'div.pagesBar > a';
+
+/** Loads all posts of a thread, oldest first. Forums can be set to show the newest first instead */
+export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Post[]> {
+  const posts = await loadItems(thread.url, loadPage, parsePosts, NAVIGATION);
+
+  return posts.toSorted((first, second) => first.id - second.id);
+}
 
 /** Reads the posts of one page of a thread, in the order of the page */
 export function parsePosts(page: Document): Post[] {

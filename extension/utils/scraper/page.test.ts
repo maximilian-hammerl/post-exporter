@@ -1,0 +1,200 @@
+import { describe, expect, it } from 'vitest';
+import { type LoadPage, loadItems } from './page';
+import { loadGroups } from './group';
+import { loadPosts } from './post';
+import { loadThreads } from './thread';
+
+const FORUM_URL = new URL('https://forum.example');
+
+/** Loads the given pages instead of real ones. Other addresses cause an error */
+function createLoadPage(pages: Record<string, string>): LoadPage {
+  return async (url) => {
+    const html = pages[url.pathname + url.search];
+
+    if (html === undefined) {
+      throw new Error(`Unexpected address "${url}"`);
+    }
+
+    return { document: new DOMParser().parseFromString(html, 'text/html'), url };
+  };
+}
+
+function getIds(items: { id: number }[]): number[] {
+  return items.map(({ id }) => id);
+}
+
+describe('loadItems', () => {
+  function load(pages: Record<string, string>): Promise<{ id: number }[]> {
+    const parse = (page: Document) =>
+      Array.from(page.querySelectorAll('li'), (item) => ({ id: Number(item.textContent) }));
+
+    return loadItems(new URL('/list/1.html', FORUM_URL), createLoadPage(pages), parse, 'nav > a');
+  }
+
+  it('loads a single page', async () => {
+    const items = await load({ '/list/1.html': '<li>1</li><li>2</li>' });
+
+    expect(getIds(items)).toEqual([1, 2]);
+  });
+
+  it('follows the links to all pages', async () => {
+    const items = await load({
+      '/list/1.html': '<li>1</li><nav><a href="2.html">2</a><a href="2.html">»</a></nav>',
+      '/list/2.html': '<li>2</li><nav><a href="1.html">«</a><a href="/list/3.html">»</a></nav>',
+      '/list/3.html': '<li>3</li><nav><a href="2.html">«</a><a href="1.html">1</a></nav>',
+    });
+
+    expect(getIds(items)).toEqual([1, 2, 3]);
+  });
+
+  it('ignores "»" outside the navigation', async () => {
+    const items = await load({ '/list/1.html': '<li>1</li><p><a href="other.html">»</a></p>' });
+
+    expect(getIds(items)).toEqual([1]);
+  });
+
+  it('returns an item only once if it moved to the next page', async () => {
+    const items = await load({
+      '/list/1.html': '<li>1</li><li>2</li><nav><a href="2.html">»</a></nav>',
+      '/list/2.html': '<li>2</li><li>3</li>',
+    });
+
+    expect(getIds(items)).toEqual([1, 2, 3]);
+  });
+
+  it('stops with an error if the links lead back', async () => {
+    const pages = {
+      '/list/1.html': '<li>1</li><nav><a href="2.html">»</a></nav>',
+      '/list/2.html': '<li>2</li><nav><a href="1.html">»</a></nav>',
+    };
+
+    await expect(load(pages)).rejects.toThrow('Page links lead back');
+  });
+});
+
+describe('loadGroups', () => {
+  function createGroupList(id: number, links: string): string {
+    return `
+      <div id="tab-pane-1"><div class="tab-page">
+        <table class="table"><tr><th>Infos</th></tr><tr><td>
+          <table class="profileTable"><tbody>
+            <tr><td class="label">Titel:</td><td><a href="/groups/group.html?id=${id}">Gruppe</a></td></tr>
+            <tr><td class="label">Gründer:</td><td>Anna</td></tr>
+            <tr><td class="label">Gegründet am:</td><td>01.08.2026</td></tr>
+          </tbody></table>
+        </td></tr></table>
+        <div class="pagesBar">
+          <span class="pagesBarCount">Insgesamt<strong> 2</strong> Gruppe(n).</span>
+          <span><strong>Seiten: </strong>${links}</span>
+        </div>
+      </div></div>`;
+  }
+
+  it('loads the groups of all pages', async () => {
+    const loadPage = createLoadPage({
+      '/groups/mygroups.html': createGroupList(
+        5,
+        '1 | <a href="mygroups.html?p=2">2</a> | <a href="mygroups.html?p=2">»</a>',
+      ),
+      '/groups/mygroups.html?p=2': createGroupList(17, '<a href="mygroups.html?p=1">1</a> | 2'),
+    });
+
+    expect(getIds(await loadGroups(FORUM_URL, loadPage))).toEqual([5, 17]);
+  });
+});
+
+describe('loadThreads', () => {
+  const group = {
+    id: 5,
+    title: 'Gruppe',
+    url: new URL('/groups/group.html?id=5', FORUM_URL),
+    author: 'Anna',
+    postedAt: '2026-08-01',
+  };
+
+  function createThreadList(id: number, links: string): string {
+    return `
+      <div id="content">
+        <table class="sortable tableForums"><tbody><tr>
+          <td>
+            <h2 class="thread"><a href="titel-${id}-t.html">Titel</a></h2>
+            <span class="small">von Anna am 18.08.2026 16:03</span>
+          </td>
+          <td>18.08.2026 16:03<br />von Anna <a href="t.${id}-titel.html#${id}">»</a></td>
+        </tr></tbody></table>
+        <form action="add_thread.html"><p><span>${links}</span><span><button>Neu</button></span></p></form>
+      </div>`;
+  }
+
+  it('finds the thread list of the group and loads all its pages', async () => {
+    const loadPage = createLoadPage({
+      '/groups/group.html?id=5': '<a class="icon topics" href="/forum/f.10-gruppe.html">Themen</a>',
+      '/forum/f.10-gruppe.html': createThreadList(
+        1001,
+        '1 | <a href="show_forum.html?id=10&amp;p=2">»</a>',
+      ),
+      '/forum/show_forum.html?id=10&p=2': createThreadList(
+        980,
+        '<a href="show_forum.html?id=10&amp;p=1">«</a> | 2',
+      ),
+    });
+
+    expect(getIds(await loadThreads(group, loadPage))).toEqual([1001, 980]);
+  });
+
+  it('rejects a group page without thread list', async () => {
+    const loadPage = createLoadPage({ '/groups/group.html?id=5': '<h1>Gruppe</h1>' });
+
+    await expect(loadThreads(group, loadPage)).rejects.toThrow('Cannot find the threads');
+  });
+});
+
+describe('loadPosts', () => {
+  const thread = {
+    id: 1001,
+    title: 'Titel',
+    url: new URL('/forum/titel-1001-t.html', FORUM_URL),
+    author: 'Anna',
+    postedAt: '2026-08-18T16:03',
+  };
+
+  function createThreadPage(ids: number[], links: string): string {
+    const posts = ids.map(
+      (id) => `
+        <div class="forum_postbody"><div class="forum_postbody_content">
+          <h2><a href="titel-1001-t.html#${id}">Titel</a></h2>
+          <span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span>
+          <p>Weiter <a href="https://other.example">»</a></p>
+        </div></div>`,
+    );
+
+    return `<div id="content">${posts.join('')}<div class="pagesBar">${links}</div></div>`;
+  }
+
+  it('loads the posts of all pages', async () => {
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1001, 1005],
+        '1 | <a href="show_thread.html?id=1001&amp;p=2">»</a>',
+      ),
+      '/forum/show_thread.html?id=1001&p=2': createThreadPage(
+        [1009],
+        '<a href="show_thread.html?id=1001&amp;p=1">«</a> | 2',
+      ),
+    });
+
+    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005, 1009]);
+  });
+
+  it('returns the oldest post first, even if the forum shows the newest first', async () => {
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1009, 1005],
+        '1 | <a href="show_thread.html?id=1001&amp;p=2">»</a>',
+      ),
+      '/forum/show_thread.html?id=1001&p=2': createThreadPage([1001], '2'),
+    });
+
+    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005, 1009]);
+  });
+});

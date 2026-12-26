@@ -1,17 +1,39 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
+import type { Group } from './group';
+import { type LoadPage, loadItems, type Page } from './page';
 
 export type Thread = AuthorAndDate & {
   id: number;
   title: string;
-  url: string;
+  url: URL;
 };
+
+const NAVIGATION = '#content > form > p > span > a';
+
+/** Loads all threads of a group */
+export async function loadThreads(group: Group, loadPage: LoadPage): Promise<Thread[]> {
+  const listUrl = findListUrl(await loadPage(group.url));
+
+  return loadItems(listUrl, loadPage, parseThreads, NAVIGATION);
+}
+
+/** The thread list has an ID of its own, which only the page of the group contains */
+function findListUrl(groupPage: Page): URL {
+  const path = groupPage.document.querySelector('a.icon.topics')?.getAttribute('href');
+
+  if (!path) {
+    throw new Error(`Cannot find the threads of the group "${groupPage.url}"`);
+  }
+
+  return new URL(path, groupPage.url);
+}
 
 /**
  * Reads the threads of one page of a thread list, in the order of the page.
  *
  * @param pageUrl Address of the page, because its links are relative
  */
-export function parseThreads(page: Document, pageUrl: string): Thread[] {
+export function parseThreads(page: Document, pageUrl: URL): Thread[] {
   const rows = [...page.querySelectorAll('table.tableForums > tbody > tr')];
 
   if (rows.length === 1 && isEmptyMessage(rows[0]!)) {
@@ -26,7 +48,7 @@ function isEmptyMessage(row: Element): boolean {
   return row.querySelector(':scope > td *') === null;
 }
 
-function parseThread(row: Element, pageUrl: string): Thread {
+function parseThread(row: Element, pageUrl: URL): Thread {
   // Sticky and unread threads have different classes, but the same structure
   const link = row.querySelector(':scope > td:first-child > h2 > a');
   const info = row.querySelector(':scope > td:first-child > span.small');
@@ -40,7 +62,7 @@ function parseThread(row: Element, pageUrl: string): Thread {
   return {
     id: parseId(path),
     title: link.textContent.trim(),
-    url: new URL(path, pageUrl).href,
+    url: new URL(path, pageUrl),
     ...parseAuthorAndDate(info.textContent),
   };
 }

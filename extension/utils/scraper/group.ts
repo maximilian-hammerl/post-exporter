@@ -1,20 +1,32 @@
 import type { AuthorAndDate } from './author-and-date';
 import { parseDate } from './date';
+import { type LoadPage, loadItems } from './page';
 import { normalizeSpaces } from './text';
 
 /** The author is the founder of the group, and empty if the forum no longer shows one */
 export type Group = AuthorAndDate & {
   id: number;
   title: string;
-  url: string;
+  url: URL;
 };
+
+const NAVIGATION = '#tab-pane-1 > .tab-page > .pagesBar > span > a';
+
+/**
+ * Loads all groups of the user.
+ *
+ * @param forumUrl Any address of the forum, because only its domain is used
+ */
+export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Group[]> {
+  return loadItems(new URL('/groups/mygroups.html', forumUrl), loadPage, parseGroups, NAVIGATION);
+}
 
 /**
  * Reads the groups of one page of "my groups", in the order of the page.
  *
  * @param pageUrl Address of the page, because its links are relative
  */
-export function parseGroups(page: Document, pageUrl: string): Group[] {
+export function parseGroups(page: Document, pageUrl: URL): Group[] {
   const rows = page.querySelectorAll('#tab-pane-1 > .tab-page > table.table > tbody > tr');
   // The first row contains the column titles
   const groups = [...rows].filter((row) => !row.querySelector(':scope > th'));
@@ -22,7 +34,7 @@ export function parseGroups(page: Document, pageUrl: string): Group[] {
   return groups.map((row) => parseGroup(row, pageUrl));
 }
 
-function parseGroup(row: Element, pageUrl: string): Group {
+function parseGroup(row: Element, pageUrl: URL): Group {
   const link = findValue(row, 'Titel:')?.querySelector('a');
   const founder = findValue(row, 'Gründer:');
   const foundedAt = findValue(row, 'Gegründet am:');
@@ -36,7 +48,7 @@ function parseGroup(row: Element, pageUrl: string): Group {
   return {
     id: parseId(url),
     title: link.textContent.trim(),
-    url: url.href,
+    url,
     author: normalizeSpaces(founder.textContent),
     postedAt: parseDate(foundedAt.textContent),
   };

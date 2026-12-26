@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import groupListPage from './fixtures/group-list.html?raw';
 import { parseGroups } from './group';
 
-const PAGE_URL = 'https://forum.example/groups/mygroups.html';
+const PAGE_URL = new URL('https://forum.example/groups/mygroups.html');
 
 const TITLE = ['Titel:', '<a href="/groups/group.html?id=5"><strong>Beispiel</strong></a>'];
 const FOUNDER = ['Gründer:', '<a href="/profile/Anna.html">Anna</a>'];
@@ -28,14 +28,14 @@ describe('parseGroups', () => {
       {
         id: 5,
         title: 'Beispiel',
-        url: 'https://forum.example/groups/group.html?id=5',
+        url: new URL('https://forum.example/groups/group.html?id=5'),
         author: 'Anna Beispiel',
         postedAt: '2026-08-01',
       },
       {
         id: 17,
         title: 'Licht & Schatten',
-        url: 'https://forum.example/groups/group.html?id=17',
+        url: new URL('https://forum.example/groups/group.html?id=17'),
         author: '',
         postedAt: '2024-02-29',
       },

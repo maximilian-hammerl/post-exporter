@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import threadListPage from './fixtures/thread-list.html?raw';
 import { parseThreads } from './thread';
 
-const PAGE_URL = 'https://forum.example/forum/gruppe_beispiel-10-f.html';
+const PAGE_URL = new URL('https://forum.example/forum/gruppe_beispiel-10-f.html');
 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
@@ -18,28 +18,28 @@ describe('parseThreads', () => {
       {
         id: 900,
         title: 'Regeln',
-        url: 'https://forum.example/forum/regeln-900-t.html',
+        url: new URL('https://forum.example/forum/regeln-900-t.html'),
         author: 'Anna Beispiel',
         postedAt: '2026-08-01T12:00',
       },
       {
         id: 910,
         title: 'Steckbriefe',
-        url: 'https://forum.example/forum/steckbriefe-910-t.html',
+        url: new URL('https://forum.example/forum/steckbriefe-910-t.html'),
         author: 'Ben am Meer',
         postedAt: '2026-08-02T08:30',
       },
       {
         id: 1001,
         title: 'Das alte Haus',
-        url: 'https://forum.example/forum/das_alte_haus-1001-t.html',
+        url: new URL('https://forum.example/forum/das_alte_haus-1001-t.html'),
         author: 'Anna Beispiel',
         postedAt: '2026-08-18T16:03',
       },
       {
         id: 980,
         title: 'Kapitel 2: Licht & Schatten',
-        url: 'https://forum.example/forum/kapitel_2_licht_schatten-980-t.html',
+        url: new URL('https://forum.example/forum/kapitel_2_licht_schatten-980-t.html'),
         author: 'Gelöschtes Mitglied',
         postedAt: '2026-08-10T19:45',
       },
