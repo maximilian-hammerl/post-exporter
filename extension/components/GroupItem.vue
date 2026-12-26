@@ -42,7 +42,7 @@ function isChecked(event: Event): boolean {
     <div class="flex items-center gap-3 px-4">
       <input
         type="checkbox"
-        class="size-4 shrink-0 accent-green-700"
+        class="size-4 shrink-0 accent-turquoise"
         :aria-label="entry.group.title"
         :checked="isComplete"
         :indeterminate="selectedCount > 0 && !isComplete"
@@ -106,7 +106,7 @@ function isChecked(event: Event): boolean {
         <label class="flex min-w-0 grow items-center gap-3 py-1">
           <input
             type="checkbox"
-            class="size-4 shrink-0 accent-green-700"
+            class="size-4 shrink-0 accent-turquoise"
             :checked="selectedIds.has(thread.id)"
             @change="emit('select', [thread], isChecked($event))"
           />

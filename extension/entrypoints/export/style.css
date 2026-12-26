@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+@theme {
+  /* As in the icon */
+  --color-turquoise: #76dbd1;
+}
+
 /* Chrome makes the text of extension pages smaller. Only works outside of layers */
 body {
   @apply font-sans text-base;
@@ -14,23 +19,28 @@ body {
   summary {
     @apply cursor-pointer;
   }
+
+  /* The dash of partly selected groups is otherwise white in Chrome, and hard to see on turquoise */
+  input:enabled:indeterminate {
+    @apply scheme-dark;
+  }
 }
 
 @layer components {
   /* The bar of the browser looks full in Chrome when it is empty */
   .progress {
-    @apply block h-2 w-full appearance-none overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700;
+    @apply block h-2 w-full appearance-none overflow-hidden rounded-full bg-neutral-700;
 
     &::-webkit-progress-bar {
       @apply bg-transparent;
     }
 
     &::-webkit-progress-value {
-      @apply bg-green-700;
+      @apply bg-turquoise;
     }
 
     &::-moz-progress-bar {
-      @apply bg-green-700;
+      @apply bg-turquoise;
     }
   }
 
@@ -39,6 +49,6 @@ body {
   }
 
   .button-primary {
-    @apply border-green-700 bg-green-700 font-medium text-white enabled:hover:bg-green-800 dark:border-green-700 dark:enabled:hover:bg-green-800;
+    @apply border-turquoise bg-turquoise font-medium text-neutral-900 enabled:hover:bg-turquoise/80 dark:border-turquoise dark:enabled:hover:bg-turquoise/80;
   }
 }

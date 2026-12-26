@@ -245,7 +245,7 @@ watchEffect(() => {
           :key="option"
           class="flex items-center gap-2"
         >
-          <input v-model="options[option]" type="checkbox" class="size-4 accent-green-700" />
+          <input v-model="options[option]" type="checkbox" class="size-4 accent-turquoise" />
           {{ text }}
         </label>
       </div>
