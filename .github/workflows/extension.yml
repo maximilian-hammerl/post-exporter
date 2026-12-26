@@ -2,7 +2,7 @@ name: "Extension"
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [ "main" ]
     paths:
       - "extension/**"
       - ".github/workflows/extension.yml"
