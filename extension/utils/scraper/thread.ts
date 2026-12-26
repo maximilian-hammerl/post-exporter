@@ -1,6 +1,7 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
+import { UnexpectedPageError } from './error';
 import type { Group } from './group';
-import { type LoadPage, loadItems, type Page } from './page';
+import { type LoadPage, loadItems, openPage, type Page, parseElements, type Result } from './page';
 
 export type Thread = AuthorAndDate & {
   id: number;
@@ -11,8 +12,8 @@ export type Thread = AuthorAndDate & {
 const NAVIGATION = '#content > form > p > span > a';
 
 /** Loads all threads of a group */
-export async function loadThreads(group: Group, loadPage: LoadPage): Promise<Thread[]> {
-  const listUrl = findListUrl(await loadPage(group.url));
+export async function loadThreads(group: Group, loadPage: LoadPage): Promise<Result<Thread>> {
+  const listUrl = findListUrl(await openPage(group.url, loadPage));
 
   return loadItems(listUrl, loadPage, parseThreads, NAVIGATION);
 }
@@ -22,7 +23,7 @@ function findListUrl(groupPage: Page): URL {
   const path = groupPage.document.querySelector('a.icon.topics')?.getAttribute('href');
 
   if (!path) {
-    throw new Error(`Cannot find the threads of the group "${groupPage.url}"`);
+    throw new UnexpectedPageError(groupPage.url, 'the link to the threads');
   }
 
   return new URL(path, groupPage.url);
@@ -33,14 +34,20 @@ function findListUrl(groupPage: Page): URL {
  *
  * @param pageUrl Address of the page, because its links are relative
  */
-export function parseThreads(page: Document, pageUrl: URL): Thread[] {
-  const rows = [...page.querySelectorAll('table.tableForums > tbody > tr')];
+export function parseThreads(page: Document, pageUrl: URL): Result<Thread> {
+  const table = page.querySelector('table.tableForums');
 
-  if (rows.length === 1 && isEmptyMessage(rows[0]!)) {
-    return [];
+  if (!table) {
+    throw new UnexpectedPageError(pageUrl, 'the list of threads');
   }
 
-  return rows.map((row) => parseThread(row, pageUrl));
+  const rows = [...table.querySelectorAll(':scope > tbody > tr')];
+
+  if (rows.length === 1 && isEmptyMessage(rows[0]!)) {
+    return { items: [], warnings: [] };
+  }
+
+  return parseElements(rows, pageUrl, (row) => parseThread(row, pageUrl));
 }
 
 /** Without threads, the only row says "Dieses Forum ist noch leer." */

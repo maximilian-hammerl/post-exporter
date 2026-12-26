@@ -1,6 +1,7 @@
 import type { AuthorAndDate } from './author-and-date';
 import { parseDate } from './date';
-import { type LoadPage, loadItems } from './page';
+import { UnexpectedPageError } from './error';
+import { type LoadPage, loadItems, parseElements, type Result } from './page';
 import { normalizeSpaces } from './text';
 
 /** The author is the founder of the group, and empty if the forum no longer shows one */
@@ -17,7 +18,7 @@ const NAVIGATION = '#tab-pane-1 > .tab-page > .pagesBar > span > a';
  *
  * @param forumUrl Any address of the forum, because only its domain is used
  */
-export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Group[]> {
+export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Result<Group>> {
   return loadItems(new URL('/groups/mygroups.html', forumUrl), loadPage, parseGroups, NAVIGATION);
 }
 
@@ -26,12 +27,18 @@ export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Group[]> 
  *
  * @param pageUrl Address of the page, because its links are relative
  */
-export function parseGroups(page: Document, pageUrl: URL): Group[] {
-  const rows = page.querySelectorAll('#tab-pane-1 > .tab-page > table.table > tbody > tr');
+export function parseGroups(page: Document, pageUrl: URL): Result<Group> {
+  const container = page.querySelector('#tab-pane-1 > .tab-page');
+
+  if (!container) {
+    throw new UnexpectedPageError(pageUrl, 'the list of groups');
+  }
+
+  const rows = container.querySelectorAll(':scope > table.table > tbody > tr');
   // The first row contains the column titles
   const groups = [...rows].filter((row) => !row.querySelector(':scope > th'));
 
-  return groups.map((row) => parseGroup(row, pageUrl));
+  return parseElements(groups, pageUrl, (row) => parseGroup(row, pageUrl));
 }
 
 function parseGroup(row: Element, pageUrl: URL): Group {

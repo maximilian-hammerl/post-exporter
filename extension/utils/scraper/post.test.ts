@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import threadPage from './fixtures/thread.html?raw';
+import { UnexpectedPageError } from './error';
 import { parsePosts } from './post';
+
+const PAGE_URL = new URL('https://forum.example/forum/das_alte_haus-1001-t.html');
+
+const READABLE =
+  '<h2><a href="t.html#2">Titel</a></h2><span class="forum_postbody_small">von Ben am 19.08.2026 09:15</span>';
 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
@@ -11,7 +17,11 @@ function createPost(content: string): string {
 }
 
 describe('parsePosts', () => {
-  const posts = parsePosts(parse(threadPage));
+  const { items: posts, warnings } = parsePosts(parse(threadPage), PAGE_URL);
+
+  it('reads the page without warnings', () => {
+    expect(warnings).toEqual([]);
+  });
 
   it('reads ID, author and date of every post', () => {
     expect(posts.map(({ id, author, postedAt }) => ({ id, author, postedAt }))).toEqual([
@@ -47,13 +57,13 @@ describe('parsePosts', () => {
   it('does not change the page', () => {
     const page = parse(threadPage);
     const before = page.body.innerHTML;
-    parsePosts(page);
+    parsePosts(page, PAGE_URL);
 
     expect(page.body.innerHTML).toBe(before);
   });
 
-  it('returns nothing for a page without posts', () => {
-    expect(parsePosts(parse('<h1>Login</h1>'))).toEqual([]);
+  it('rejects a page without posts', () => {
+    expect(() => parsePosts(parse('<h1>Titel</h1>'), PAGE_URL)).toThrow(UnexpectedPageError);
   });
 
   it.each([
@@ -62,14 +72,30 @@ describe('parsePosts', () => {
       '<span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span><p>Text</p>',
     ],
     ['author', '<h2><a href="t.html#1">Titel</a></h2><p>Text</p>'],
-  ])('rejects a post without %s', (_, content) => {
-    expect(() => parsePosts(parse(createPost(content)))).toThrow('without heading or author');
+  ])('skips a post without %s and warns', (_, content) => {
+    const page = parse(createPost(content) + createPost(READABLE));
+    const result = parsePosts(page, PAGE_URL);
+
+    expect(result.items.map(({ id }) => id)).toEqual([2]);
+    expect(result.warnings).toEqual([
+      {
+        reason: 'Cannot read a post without heading or author',
+        excerpt: expect.stringContaining('Text'),
+        pageUrl: PAGE_URL,
+      },
+    ]);
   });
 
-  it('rejects a post without ID', () => {
+  it('skips a post without ID and warns', () => {
     const content =
       '<h2>Titel</h2><span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span>';
 
-    expect(() => parsePosts(parse(createPost(content)))).toThrow('Cannot read the ID');
+    const {
+      items,
+      warnings: [warning],
+    } = parsePosts(parse(createPost(content)), PAGE_URL);
+
+    expect(items).toEqual([]);
+    expect(warning?.reason).toContain('Cannot read the ID');
   });
 });

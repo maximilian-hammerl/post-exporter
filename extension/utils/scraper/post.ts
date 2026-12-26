@@ -1,5 +1,6 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
-import { type LoadPage, loadItems } from './page';
+import { UnexpectedPageError } from './error';
+import { type LoadPage, loadItems, parseElements, type Result } from './page';
 import type { Thread } from './thread';
 
 export type Post = AuthorAndDate & {
@@ -11,17 +12,22 @@ export type Post = AuthorAndDate & {
 const NAVIGATION = 'div.pagesBar > a';
 
 /** Loads all posts of a thread, oldest first. Forums can be set to show the newest first instead */
-export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Post[]> {
-  const posts = await loadItems(thread.url, loadPage, parsePosts, NAVIGATION);
+export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Result<Post>> {
+  const { items, warnings } = await loadItems(thread.url, loadPage, parsePosts, NAVIGATION);
 
-  return posts.toSorted((first, second) => first.id - second.id);
+  return { items: items.toSorted((first, second) => first.id - second.id), warnings };
 }
 
 /** Reads the posts of one page of a thread, in the order of the page */
-export function parsePosts(page: Document): Post[] {
+export function parsePosts(page: Document, pageUrl: URL): Result<Post> {
   const elements = page.querySelectorAll('div.forum_postbody > div.forum_postbody_content');
 
-  return Array.from(elements, parsePost);
+  // Every thread has at least one post
+  if (elements.length === 0) {
+    throw new UnexpectedPageError(pageUrl, 'any posts');
+  }
+
+  return parseElements(elements, pageUrl, parsePost);
 }
 
 function parsePost(element: Element): Post {

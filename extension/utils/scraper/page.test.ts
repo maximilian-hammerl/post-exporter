@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type LoadPage, loadItems } from './page';
+import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
+import { type LoadPage, loadItems, openPage, parseElements, type Result } from './page';
 import { loadGroups } from './group';
 import { loadPosts } from './post';
 import { loadThreads } from './thread';
@@ -19,14 +20,57 @@ function createLoadPage(pages: Record<string, string>): LoadPage {
   };
 }
 
-function getIds(items: { id: number }[]): number[] {
+function getIds({ items }: Result<{ id: number }>): number[] {
   return items.map(({ id }) => id);
 }
 
+const HEADER_LOGIN = '<form id="head_center_login" action="/login.do"></form>';
+const LOGIN_PAGE = `${HEADER_LOGIN}<div id="content"><h1>Login</h1><div><form action="/login.do"></form></div></div>`;
+
+describe('openPage', () => {
+  const url = new URL('/page.html', FORUM_URL);
+
+  function open(html: string) {
+    return openPage(url, createLoadPage({ '/page.html': html }));
+  }
+
+  it('returns public pages, although their header contains a login form', async () => {
+    const page = await open(`${HEADER_LOGIN}<div id="content"><h1>Forum</h1></div>`);
+
+    expect(page.url).toEqual(url);
+  });
+
+  it('recognises that the user is not logged in', async () => {
+    await expect(open(LOGIN_PAGE)).rejects.toThrow(NotLoggedInError);
+  });
+
+  it('passes on errors of the forum', async () => {
+    const html =
+      '<div id="content"><h1>Fehler</h1><p>Hoppla</p><p><pre>Der angegebene Thread konnte nicht gefunden werden.</pre></p></div>';
+
+    await expect(open(html)).rejects.toThrow(
+      new ForumError(url, 'Der angegebene Thread konnte nicht gefunden werden.'),
+    );
+  });
+
+  it('does not confuse a thread called "Fehler" with an error', async () => {
+    const html =
+      '<div id="content"><h1>Fehler</h1><div class="forum_postbody"><pre>Code</pre></div></div>';
+
+    await expect(open(html)).resolves.toBeDefined();
+  });
+});
+
 describe('loadItems', () => {
-  function load(pages: Record<string, string>): Promise<{ id: number }[]> {
-    const parse = (page: Document) =>
-      Array.from(page.querySelectorAll('li'), (item) => ({ id: Number(item.textContent) }));
+  function load(pages: Record<string, string>): Promise<Result<{ id: number }>> {
+    const parse = (page: Document, pageUrl: URL) =>
+      parseElements(page.querySelectorAll('li'), pageUrl, ({ textContent }) => {
+        if (!/^\d+$/.test(textContent)) {
+          throw new Error('Not a number');
+        }
+
+        return { id: Number(textContent) };
+      });
 
     return loadItems(new URL('/list/1.html', FORUM_URL), createLoadPage(pages), parse, 'nav > a');
   }
@@ -60,6 +104,36 @@ describe('loadItems', () => {
     });
 
     expect(getIds(items)).toEqual([1, 2, 3]);
+  });
+
+  it('collects the warnings of all pages', async () => {
+    const { items, warnings } = await load({
+      '/list/1.html': '<li>1</li><li> Eins\n  zu viel </li><nav><a href="2.html">»</a></nav>',
+      '/list/2.html': `<li>${'x'.repeat(500)}</li><li>2</li>`,
+    });
+
+    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(warnings).toEqual([
+      {
+        reason: 'Not a number',
+        excerpt: 'Eins zu viel',
+        pageUrl: new URL('/list/1.html', FORUM_URL),
+      },
+      {
+        reason: 'Not a number',
+        excerpt: 'x'.repeat(100),
+        pageUrl: new URL('/list/2.html', FORUM_URL),
+      },
+    ]);
+  });
+
+  it('stops with an error if the login expires while loading', async () => {
+    const pages = {
+      '/list/1.html': '<li>1</li><nav><a href="2.html">»</a></nav>',
+      '/list/2.html': LOGIN_PAGE,
+    };
+
+    await expect(load(pages)).rejects.toThrow(NotLoggedInError);
   });
 
   it('stops with an error if the links lead back', async () => {
@@ -142,10 +216,16 @@ describe('loadThreads', () => {
     expect(getIds(await loadThreads(group, loadPage))).toEqual([1001, 980]);
   });
 
+  it('recognises on the group page that the user is not logged in', async () => {
+    const loadPage = createLoadPage({ '/groups/group.html?id=5': LOGIN_PAGE });
+
+    await expect(loadThreads(group, loadPage)).rejects.toThrow(NotLoggedInError);
+  });
+
   it('rejects a group page without thread list', async () => {
     const loadPage = createLoadPage({ '/groups/group.html?id=5': '<h1>Gruppe</h1>' });
 
-    await expect(loadThreads(group, loadPage)).rejects.toThrow('Cannot find the threads');
+    await expect(loadThreads(group, loadPage)).rejects.toThrow(UnexpectedPageError);
   });
 });
 

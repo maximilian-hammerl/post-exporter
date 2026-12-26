@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import groupListPage from './fixtures/group-list.html?raw';
+import { UnexpectedPageError } from './error';
 import { parseGroups } from './group';
 
 const PAGE_URL = new URL('https://forum.example/groups/mygroups.html');
@@ -24,49 +25,72 @@ function createPage(...rows: string[][]): Document {
 
 describe('parseGroups', () => {
   it('reads all groups', () => {
-    expect(parseGroups(parse(groupListPage), PAGE_URL)).toEqual([
-      {
-        id: 5,
-        title: 'Beispiel',
-        url: new URL('https://forum.example/groups/group.html?id=5'),
-        author: 'Anna Beispiel',
-        postedAt: '2026-08-01',
-      },
-      {
-        id: 17,
-        title: 'Licht & Schatten',
-        url: new URL('https://forum.example/groups/group.html?id=17'),
-        author: '',
-        postedAt: '2024-02-29',
-      },
-    ]);
+    expect(parseGroups(parse(groupListPage), PAGE_URL)).toEqual({
+      warnings: [],
+      items: [
+        {
+          id: 5,
+          title: 'Beispiel',
+          url: new URL('https://forum.example/groups/group.html?id=5'),
+          author: 'Anna Beispiel',
+          postedAt: '2026-08-01',
+        },
+        {
+          id: 17,
+          title: 'Licht & Schatten',
+          url: new URL('https://forum.example/groups/group.html?id=17'),
+          author: '',
+          postedAt: '2024-02-29',
+        },
+      ],
+    });
   });
 
   it('does not depend on the order or number of rows', () => {
     const page = createPage(FOUNDED_AT, TITLE, FOUNDER);
 
-    expect(parseGroups(page, PAGE_URL)).toHaveLength(1);
+    expect(parseGroups(page, PAGE_URL).items).toHaveLength(1);
   });
 
-  it('returns nothing for a page without groups', () => {
-    expect(parseGroups(parse('<h1>Login</h1>'), PAGE_URL)).toEqual([]);
+  it('returns nothing for a user without groups', () => {
+    const page = parse(
+      '<div id="tab-pane-1"><div class="tab-page"><p>Keine Gruppen</p></div></div>',
+    );
+
+    expect(parseGroups(page, PAGE_URL)).toEqual({ items: [], warnings: [] });
+  });
+
+  it('rejects a page without group list', () => {
+    expect(() => parseGroups(parse('<h1>Titel</h1>'), PAGE_URL)).toThrow(UnexpectedPageError);
   });
 
   it.each([
     ['title', [FOUNDER, FOUNDED_AT]],
     ['founder', [TITLE, FOUNDED_AT]],
     ['date', [TITLE, FOUNDER]],
-  ])('rejects a group without %s', (_, rows) => {
-    expect(() => parseGroups(createPage(...rows), PAGE_URL)).toThrow(
-      'without title, founder or date',
-    );
+  ])('skips a group without %s and warns', (_, rows) => {
+    const { items, warnings } = parseGroups(createPage(...rows), PAGE_URL);
+
+    expect(items).toEqual([]);
+    expect(warnings).toEqual([
+      {
+        reason: 'Cannot read a group without title, founder or date',
+        excerpt: expect.stringMatching(/Beispiel|Anna/),
+        pageUrl: PAGE_URL,
+      },
+    ]);
   });
 
-  it('rejects a group without ID', () => {
+  it('skips a group without ID and warns', () => {
     const title = ['Titel:', '<a href="/groups/group.html">Beispiel</a>'];
 
-    expect(() => parseGroups(createPage(title, FOUNDER, FOUNDED_AT), PAGE_URL)).toThrow(
-      'Cannot read the ID of a group from "/groups/group.html"',
-    );
+    const page = createPage(title, FOUNDER, FOUNDED_AT);
+    const {
+      items,
+      warnings: [warning],
+    } = parseGroups(page, PAGE_URL);
+
+    expect(items).toEqual([]);
+    expect(warning?.reason).toBe('Cannot read the ID of a group from "/groups/group.html"');
   });
 });
