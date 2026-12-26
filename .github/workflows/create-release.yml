@@ -6,7 +6,7 @@ on:
 
 defaults:
   run:
-    working-directory: ./PostExporter
+    working-directory: ./archive/PostExporter
 
 jobs:
   build-and-release:
@@ -74,5 +74,5 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: false
-          files: ./PostExporter/bin/Release/net11.0-windows/win-x64/publish/PostExporter.exe
+          files: ./archive/PostExporter/bin/Release/net11.0-windows/win-x64/publish/PostExporter.exe
           fail_on_unmatched_files: true

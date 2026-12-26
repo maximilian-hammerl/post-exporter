@@ -2,7 +2,7 @@ version: 2
 updates:
 
   - package-ecosystem: "nuget"
-    directory: "/PostExporter"
+    directory: "/archive/PostExporter"
     schedule:
       interval: "daily"
     groups:

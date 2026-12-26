@@ -8,7 +8,7 @@ on:
 
 defaults:
   run:
-    working-directory: ./PostExporter
+    working-directory: ./archive/PostExporter
 
 jobs:
   analyze:

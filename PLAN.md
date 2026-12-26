@@ -1,0 +1,187 @@
+# Post Exporter browser extension: plan
+
+Post Exporter becomes a browser extension, replacing the WPF desktop app. Windows increasingly blocks the unsigned
+`PostExporter.exe`, and signing it costs too much for this project. An extension also uses the login the user already
+has in their browser, so Post Exporter no longer handles passwords.
+
+Items marked **(proposed)** have not been agreed yet. The plan is updated after the prototype.
+
+## Scope
+
+**In v1**
+
+- Load all groups and threads of the logged-in user, and select which to export
+- Export as HTML and TXT
+- Existing options: which group, thread and post details to include, reversed post order, images, folder layout
+- Download images hosted by the forum or Yooco; keep links to images hosted elsewhere
+- Forums with the standard Yooco design and forums with a design of their own
+- Save everything as one ZIP file
+- Progress, cancelling, and a list of threads that failed and why
+- German and English, with a switch in a settings menu
+
+**Later, if there is demand**
+
+- DOCX export
+- Custom templates
+- Downloading images hosted on other sites (needs an extra permission)
+
+**Not planned**
+
+- Phones
+- Safari: distribution normally requires Apple's paid developer programme
+- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can copy an error report
+  and send it themselves **(proposed)**
+
+## Browsers
+
+| Browser         | Support                                                           |
+|-----------------|-------------------------------------------------------------------|
+| Chrome, Edge    | Supported                                                         |
+| Firefox         | Supported                                                         |
+| Opera           | Installed from the Chrome Web Store, quick test before a release  |
+| Safari          | Not supported; Mac users can export with Chrome, Edge or Firefox  |
+
+## Stack
+
+- TypeScript, [WXT](https://wxt.dev) and Vue
+- Optional: [shadcn-vue](https://www.shadcn-vue.com), which brings Tailwind CSS. Decided when UI work starts
+- pnpm as package manager. No npm, no Yarn
+- Vite with Rolldown (Vite 8, which WXT supports), Vitest, Oxlint and Oxfmt. No ESLint, no Prettier
+- `vue-tsc` for type checking, including Vue templates, which Oxlint does not cover
+- Manifest V3 in all browsers, including Firefox, so there is one permission model **(proposed)**
+
+## How it works
+
+1. The user logs in to their forum as usual and clicks the extension icon.
+2. The extension injects a script into the forum tab and opens its own page in a new tab.
+3. The user selects groups, threads and options there.
+4. The forum tab fetches pages and images from the forum. The extension tab parses them, fetches images from Yooco,
+   builds the files and saves the ZIP.
+
+| Part           | Responsibility                                                               |
+|----------------|------------------------------------------------------------------------------|
+| Background     | Handles the icon click, injects the script, opens the extension tab          |
+| Forum tab      | Fetches forum pages and images with the user's session. No parsing, no UI    |
+| Extension tab  | UI, scraper, exporters, ZIP. Fetches images from Yooco's image servers       |
+
+Scraper and exporters are plain TypeScript without browser extension APIs, so they can be tested on their own.
+
+### Decisions
+
+| Decision                          | Reason                                                                        |
+|-----------------------------------|-------------------------------------------------------------------------------|
+| `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
+| Optional access to `*.yooco.de` **(proposed)** | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
+| Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
+| Full tab instead of a popup       | Popups are small and close when they lose focus                               |
+| One ZIP file                      | Works in every supported browser; writing to a folder does not work in Firefox |
+| Few parallel requests             | The desktop app starts all threads at once; this is kinder to the forum       |
+
+The forum tab must stay open and on the forum during an export. The UI has to say so and handle it being closed.
+
+### Forum designs
+
+Some forums, such as Rollenspielhimmel, have a design of their own. Its scripts load the original Yooco page and
+display it differently. The original address is in the `u` parameter:
+
+`/gruppenforum?u=%2Fforum%2Ftest-1-t.html` shows `/forum/test-1-t.html`
+
+The extension always fetches the original pages (`/groups/mygroups.html`, `/forum/…`), so it needs only one scraper.
+Checked on Rollenspielhimmel: groups, thread lists and posts still have the structure the desktop app expects.
+
+### Differences from the desktop app
+
+The C# code is the reference for behaviour, except where it has gaps:
+
+- An image placed directly in a post, not nested in another element, is not found. It is neither downloaded nor
+  removed when images are turned off
+- An image whose URL has no file extension is not downloaded. Use the content type of the response instead
+- Image paths are not encoded in HTML files, so images break if a title contains, for example, `#`
+- Images that are not downloaded keep their original address. If it is relative, it does not work in the exported
+  file. Make it absolute
+
+Exported HTML contains posts written by other people. The extension page must never render it as live HTML.
+
+## Repository
+
+```
+archive/PostExporter/   WPF app, kept as reference
+extension/              browser extension
+prototype/              throwaway prototype, only local and never committed
+PLAN.md                 this plan
+```
+
+Work happens on the `browser-extension` branch.
+
+## Milestones
+
+### 1. Prototype
+
+Export one thread with images to a ZIP on a real forum. No UI beyond a button and a log.
+
+It has to answer:
+
+- Does `activeTab` give enough access, including on a custom domain?
+- Do requests from the forum tab use the login in Chrome and Firefox?
+- Can images be passed between the tabs reliably? Messages are limited in size, and binary data may need encoding
+- Does fetching continue while the forum tab is in the background?
+- Which images are blocked because they are hosted elsewhere?
+
+Results so far, from a local test forum in Chrome 159 and Firefox Developer Edition 163:
+
+- `activeTab` is enough for the forum itself, and requests use the login
+- A 20 MB image passes between the tabs without problems
+- Fetching continued in the background for a few seconds; longer exports are untested
+- Images on `static2.yooco.de` cannot be fetched from the forum tab. The extension tab can, with permission for
+  `*.yooco.de`. Old pages link to them with `http`, which has to become `https`
+
+On Rollenspielhimmel, a thread with two posts and an image was exported correctly from both browsers, with identical
+files.
+
+Still open: a real thread with several pages, and a forum with the standard Yooco design.
+
+**Done when** the ZIP opens correctly from both Chrome and Firefox, and this plan is updated with the answers.
+
+### 2. Scraper
+
+Port `Scraper.cs`, tested against saved forum pages. Names and content in these pages are anonymised before they are
+committed, because the repository is public.
+
+Check whether the "newest first" setting of a forum changes the order of the original pages. If it does, sort posts
+by their ID.
+
+**Done when** tests cover groups, threads, posts, pagination, sticky and new threads, being logged out, and pages
+with an unexpected structure.
+
+### 3. Exporters
+
+Port the HTML and TXT export, file naming and folder layout.
+
+**Done when** the output matches the desktop app for the same threads, apart from the differences listed above.
+
+### 4. UI
+
+Selection, options, progress, errors, German and English.
+
+**Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
+
+### 5. Release
+
+Build workflow, store listings, privacy policy, README, and a small beta with a few users.
+
+- **Chrome, Edge, Opera:** Chrome Web Store and Edge Add-ons
+- **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is
+  needed. Check that the file signed for the store can be reused on GitHub and still updates through the store
+- **Desktop app:** keep existing downloads, mark it as no longer maintained, and remove its workflows and Dependabot
+  entry
+
+**Done when** the extension is available for Chrome, Edge and Firefox, and the README points to it.
+
+## Risks
+
+| Risk                                               | Response                                                       |
+|----------------------------------------------------|----------------------------------------------------------------|
+| Large exports use too much memory                  | Measure in milestone 4; split into several ZIP files if needed |
+| Yooco changes its HTML                             | Report clearly what could not be read; tests show what changed |
+| Forums look different from each other              | Test with several forums and custom domains                    |
+| Store reviewers cannot test without a login        | Provide a demo forum account                                   |

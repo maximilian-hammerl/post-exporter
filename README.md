@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Post Exporter Logo" width="60%" src="PostExporter/Resources/splash-screen-logo.png">
+  <img alt="Post Exporter Logo" width="60%" src="archive/PostExporter/Resources/splash-screen-logo.png">
 </p>
 
 [![GitHub](https://img.shields.io/github/license/maximilian-hammerl/post-exporter)](https://choosealicense.com/licenses/mit/)
