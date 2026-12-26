@@ -3,7 +3,6 @@
 </p>
 
 [![GitHub](https://img.shields.io/github/license/maximilian-hammerl/post-exporter)](https://choosealicense.com/licenses/mit/)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/maximilian-hammerl/post-exporter)](https://github.com/maximilian-hammerl/post-exporter/releases)
 [![GitHub top language](https://img.shields.io/github/languages/top/maximilian-hammerl/post-exporter)](https://github.com/maximilian-hammerl/post-exporter/search?l=c%23)
 ![GitHub Downloads](https://img.shields.io/github/downloads/maximilian-hammerl/post-exporter/total)
 
@@ -17,7 +16,7 @@ forums as text, HTML or Word files. It is a .NET 11.0
 
 ## Download
 
-Download `PostExporter.exe` from the [latest release](https://github.com/maximilian-hammerl/post-exporter/releases/latest)
+Download `PostExporter.exe` from its [last release](https://github.com/maximilian-hammerl/post-exporter/releases/tag/v2.27)
 and run it. It runs on 64-bit Windows and needs no installation.
 
 To remove the program, delete `PostExporter.exe`. If you let it remember your login, also delete the `PostExporter`

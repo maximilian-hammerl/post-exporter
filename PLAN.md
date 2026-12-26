@@ -213,6 +213,9 @@ Build workflow, store listings, privacy policy, links to the stores in the READM
 - **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is
   needed. Check that the file signed for the store can be reused on GitHub and still updates through the store
 - **Desktop app:** marked as no longer maintained, its workflows are removed. Existing downloads stay available
+- **Versions:** the extension starts with 3.0.0, because the desktop app ended with 2.27. Tags have to look like `v3.0.0`:
+  the desktop app reads the latest release on GitHub when it starts, and does not get past its first page if it cannot
+  read the version. A beta on GitHub has to be a pre-release, which the desktop app ignores
 
 **Done when** the extension is available for Chrome, Edge and Firefox, and the README points to it.
 
