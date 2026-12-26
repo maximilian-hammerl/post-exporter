@@ -9,6 +9,8 @@ export type Post = AuthorAndDate & {
   content: HTMLElement;
 };
 
+const CONTENT = '.forum_postbody_content';
+
 const NAVIGATION: Navigation = {
   links: 'div.pagesBar > a',
   path: '/forum/show_thread.html',
@@ -34,6 +36,11 @@ export function parsePosts(page: Document, pageUrl: URL): Result<Post> {
 }
 
 function parsePost(element: Element): Post {
+  // Either someone copied a post into their own, or a tag that was not closed in the previous post contains this one
+  if (element.parentElement?.closest(CONTENT)) {
+    throw new Error('Cannot tell if a post inside another post is real');
+  }
+
   const heading = element.querySelector(':scope > h2');
   const info = element.querySelector(':scope > h2 ~ span.forum_postbody_small');
 
@@ -44,7 +51,7 @@ function parsePost(element: Element): Post {
   return {
     id: parseId(heading),
     ...parseAuthorAndDate(info.textContent),
-    content: copyContent(info),
+    content: copyContent(element, info),
   };
 }
 
@@ -64,16 +71,21 @@ function parseId(heading: Element): number {
  * Copies everything between author and signature, including text and images that are not nested in another element.
  * Signatures often continue in elements after the one marked as signature, so nothing after it belongs to the post.
  */
-function copyContent(info: Element): HTMLElement {
-  const content = info.ownerDocument.createElement('div');
+function copyContent(element: Element, info: Element): HTMLElement {
+  // Is nested deeper if a tag in the post was not closed. Copied posts can contain signatures of their own
+  const signature = [...element.querySelectorAll('.signature')].find(
+    (candidate) => candidate.closest(CONTENT) === element,
+  );
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  range.setStartAfter(info);
 
-  for (let node = info.nextSibling; node && !isSignature(node); node = node.nextSibling) {
-    content.append(node.cloneNode(true));
+  if (signature) {
+    range.setEndBefore(signature);
   }
 
-  return content;
-}
+  const content = element.ownerDocument.createElement('div');
+  content.append(range.cloneContents());
 
-function isSignature(node: Node): boolean {
-  return node instanceof Element && node.classList.contains('signature');
+  return content;
 }

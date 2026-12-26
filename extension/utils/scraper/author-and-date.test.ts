@@ -26,6 +26,13 @@ describe('parseAuthorAndDate', () => {
     expect(parseAuthorAndDate(`von ${author} am 18.08.2026 16:03`).author).toBe(author);
   });
 
+  it.each(['von am 18.08.2026 16:03', 'von  am 18.08.2026 16:03'])(
+    'reads "%s" without a name',
+    (text) => {
+      expect(parseAuthorAndDate(text)).toEqual({ author: '', postedAt: '2026-08-18T16:03' });
+    },
+  );
+
   it('ignores line breaks and additional spaces', () => {
     expect(parseAuthorAndDate('\n  von\u00A0Maxi\n    am 18.08.2026  16:03 \n')).toEqual({
       author: 'Maxi',
@@ -37,7 +44,6 @@ describe('parseAuthorAndDate', () => {
     '',
     'Maxi',
     'von Maxi',
-    'von am 18.08.2026 16:03',
     'von Maxi am 18.8.2026',
     'von Maxi am 31.02.2026 16:03',
     'von Maxi am 18.13.2026',

@@ -97,4 +97,38 @@ describe('parsePosts', () => {
     expect(items).toEqual([]);
     expect(warning?.reason).toContain('Cannot read the ID');
   });
+
+  it('reads a post without author name', () => {
+    const content =
+      '<h2><a href="t.html#1">Titel</a></h2><span class="forum_postbody_small">von  am 18.08.2026 16:03</span>Text';
+    const { items, warnings } = parsePosts(parse(createPost(content)), PAGE_URL);
+
+    expect(items).toMatchObject([{ id: 1, author: '', postedAt: '2026-08-18T16:03' }]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('removes a signature that is inside a tag that was not closed', () => {
+    const content = `${READABLE}<p>Eins</p><b>Zwei<p class="signature">Grüße</p><p>Ben</p>`;
+    const { items } = parsePosts(parse(createPost(content)), PAGE_URL);
+
+    expect(items[0]?.content.innerHTML).toBe('<p>Eins</p><b>Zwei</b>');
+  });
+
+  it('does not read a copied post as a real one, but keeps it as text', () => {
+    const copy = createPost(
+      '<h2><a href="t.html#1">Titel</a></h2><span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span>Falsch<p class="signature">Anna</p>',
+    );
+    const page = parse(createPost(`${READABLE}Vorher${copy}Nachher<p class="signature">Ben</p>`));
+    const { items, warnings } = parsePosts(page, PAGE_URL);
+
+    expect(items.map(({ id }) => id)).toEqual([2]);
+    expect(items[0]?.content.innerHTML).toBe(`Vorher${copy}Nachher`);
+    expect(warnings).toEqual([
+      {
+        reason: 'Cannot tell if a post inside another post is real',
+        excerpt: 'Titelvon Anna am 18.08.2026 16:03FalschAnna',
+        pageUrl: PAGE_URL,
+      },
+    ]);
+  });
 });

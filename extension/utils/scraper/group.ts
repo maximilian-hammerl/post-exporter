@@ -4,7 +4,7 @@ import { UnexpectedPageError } from './error';
 import { type LoadPage, loadItems, type Navigation, parseElements, type Result } from './page';
 import { normalizeSpaces } from './text';
 
-/** The author is the founder of the group, and empty if the forum no longer shows one */
+/** The author is the founder of the group */
 export type Group = AuthorAndDate & {
   id: number;
   title: string;
