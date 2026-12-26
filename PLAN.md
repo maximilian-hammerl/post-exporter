@@ -48,7 +48,7 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 - pnpm as package manager. No npm, no Yarn
 - Vite with Rolldown (Vite 8, which WXT supports), Vitest, Oxlint and Oxfmt. No ESLint, no Prettier
 - `vue-tsc` for type checking, including Vue templates, which Oxlint does not cover
-- Manifest V3 in all browsers, including Firefox, so there is one permission model **(proposed)**
+- Manifest V3 in all browsers, including Firefox, so there is one permission model
 
 ## How it works
 
