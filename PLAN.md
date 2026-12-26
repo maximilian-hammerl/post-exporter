@@ -4,8 +4,6 @@ Post Exporter becomes a browser extension, replacing the WPF desktop app. Window
 `PostExporter.exe`, and signing it costs too much for this project. An extension also uses the login the user already
 has in their browser, so Post Exporter no longer handles passwords.
 
-Items marked **(proposed)** have not been agreed yet. The plan is updated after the prototype.
-
 ## Scope
 
 **In v1**
@@ -23,16 +21,20 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 
 - The other options of the desktop app: which group, thread and post details to include, whether to download images,
   folder layout
+- Keep the threads exported so far when an export is cancelled, like the desktop app
 - DOCX export
 - Custom templates
 - Downloading images hosted on other sites (needs an extra permission)
+- Microsoft's Edge store. Until then, Edge users install from the Chrome Web Store
 
 **Not planned**
 
 - Phones
 - Safari: distribution normally requires Apple's paid developer programme
-- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can copy an error report
-  and send it themselves **(proposed)**
+- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can write to the
+  contact address on the page
+- Help dialogs, accepting the licence at the start, and lists of the selected and the exported threads. The page is
+  simple enough without them
 
 ## Browsers
 
@@ -96,7 +98,7 @@ Checked on Rollenspielhimmel: groups, thread lists and posts still have the stru
 
 ### Differences from the desktop app
 
-The C# code is the reference for behaviour, except where it has gaps:
+The C# code (Git tag `v2.27`) is the reference for behaviour, except where it has gaps:
 
 - An image placed directly in a post, not nested in another element, is not found. It is neither downloaded nor
   removed when images are turned off
@@ -118,17 +120,20 @@ These changes are intended:
   only differ in upper and lower case get an ID
 - **Images:** each is saved once per thread, numbers start at 1, and descriptions are cut after 30 characters. SVG images
   stay links, because they can contain code. So do addresses of Yooco's pages and actions, such as `/logout.do`
+- **Details:** names, dates, links and post numbers are always included. In the desktop app, they were off by default
+- **Cancelling** asks first, and then discards the export. The desktop app kept the threads it had already saved
 
 Exported HTML contains posts written by other people. The extension page must never render it as live HTML.
 
 ## Repository
 
 ```
-archive/PostExporter/   WPF app, kept as reference
 extension/              browser extension
 prototype/              throwaway prototype, only local and never committed
 PLAN.md                 this plan
 ```
+
+The code of the desktop app is in the Git tag `v2.27`.
 
 Work happens on the `browser-extension` branch.
 
@@ -209,13 +214,15 @@ The licences of all packages that the extension contains are in its `licenses/` 
 
 Build workflow, store listings, privacy policy, links to the stores in the README, and a small beta with a few users.
 
-- **Chrome, Edge, Opera:** Chrome Web Store and Edge Add-ons
+- **Chrome, Edge, Opera:** Chrome Web Store
 - **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is
   needed. Check that the file signed for the store can be reused on GitHub and still updates through the store
 - **Desktop app:** marked as no longer maintained, its workflows are removed. Existing downloads stay available
 - **Versions:** the extension starts with 3.0.0, because the desktop app ended with 2.27. Tags have to look like `v3.0.0`:
-  the desktop app reads the latest release on GitHub when it starts, and does not get past its first page if it cannot
+  the desktop app reads the latest release on GitHub when it starts, and does not get past its second page if it cannot
   read the version. A beta on GitHub has to be a pre-release, which the desktop app ignores
+- **Users of the desktop app:** it does not tell them about the extension, because it only offers versions with a higher
+  second number, and 3.0 is not higher than 2.27 there. Announce the extension in the forums
 
 **Done when** the extension is available for Chrome, Edge and Firefox, and the README points to it.
 

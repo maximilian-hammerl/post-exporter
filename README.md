@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Post Exporter" width="60%" src="archive/PostExporter/Resources/splash-screen-logo.png">
+  <img alt="Post Exporter" width="60%" src="screenshots/logo.png">
 </p>
 
 **Post Exporter** is a browser extension that saves groups, threads and posts of your [Yooco](https://www.yooco.de) forum
@@ -42,7 +42,10 @@ There are no ads and no tracking. Details are in the privacy policy, in [English
 ## Desktop app
 
 The extension replaces the Windows program `PostExporter.exe`, which is no longer maintained. Its
-[README](archive/README.md) explains how to remove it, including a saved login.
+[last version](https://github.com/maximilian-hammerl/post-exporter/releases/tag/v2.27) stays available.
+
+To remove the program, delete `PostExporter.exe`. If you let it remember your login, also delete the `PostExporter`
+entry in Windows Credential Manager.
 
 ## Development
 

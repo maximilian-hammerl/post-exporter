@@ -14,7 +14,7 @@ Only report. Do not change, stage or commit anything until the user has decided 
 
 - Read the changed files completely, including their tests, and the code that calls them or is called by them.
 - Read what `PLAN.md` says about the feature. Decisions made there or by the user are not findings.
-- When code is ported, compare it with the desktop app in `archive/`. Look for behaviour that got lost by accident.
+- When code is ported, compare it with the desktop app in the Git tag `v2.27`. Look for behaviour that got lost by accident.
 
 ## 2. Look for problems
 
