@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
@@ -5,6 +6,19 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
   vite: () => ({ plugins: [tailwindcss()] }),
+  hooks: {
+    // Most licences require that they are included. WXT builds each entrypoint on its own, so each needs its own file
+    'vite:build:extendConfig': ([entrypoint], config) => {
+      config.build = { ...config.build, license: { fileName: `licenses/${entrypoint!.name}.md` } };
+    },
+    // Not in these files, because they only list code and not styles
+    'build:publicAssets': (_, files) => {
+      files.push({
+        absoluteSrc: resolve('node_modules/tailwindcss/LICENSE'),
+        relativeDest: 'licenses/tailwindcss.txt',
+      });
+    },
+  },
   // Firefox would otherwise use Manifest V2
   manifestVersion: 3,
   manifest: {

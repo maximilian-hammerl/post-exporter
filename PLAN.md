@@ -204,8 +204,7 @@ Still open: a large export from a real forum.
 
 ### 5. Release
 
-Add a file with the licences of all packages that the extension contains, such as `client-zip`. Its MIT licence
-requires it, and the built code does not include it.
+The licences of all packages that the extension contains are in its `licenses/` folder. The build creates them.
 
 Build workflow, store listings, privacy policy, README, an icon of its own instead of the template's, and a small beta
 with a few users.
