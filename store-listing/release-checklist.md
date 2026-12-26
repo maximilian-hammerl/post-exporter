@@ -31,8 +31,8 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 
 - [ ] Check what the public profile shows
 - [ ] Upload the ZIP file, for desktop only, and the source code with the build instructions
-- [ ] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and the
-      support contact
+- [ ] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and
+      `post-exporter@hammerl.dev` as support contact
 - [ ] Enter the test instructions with the reviewer login and submit
 
 ## Afterwards
@@ -40,4 +40,3 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [ ] Offer the Firefox file signed by Mozilla on GitHub
 - [ ] Add both store links to the README
 - [ ] Set up automatic uploads for later versions
-- [ ] Optional: publish in Microsoft's Edge store too. Edge users can already install from the Chrome store

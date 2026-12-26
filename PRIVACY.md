@@ -3,7 +3,8 @@
 Post Exporter is a browser extension that saves content from your Yooco forum on your computer. The
 developer does not receive any of this data.
 
-Responsible for the extension and this policy: Maximilian Hammerl ([hammerl.dev](https://hammerl.dev)).
+Responsible for the extension and this policy: Maximilian Hammerl
+([post-exporter@hammerl.dev](mailto:post-exporter@hammerl.dev)).
 
 ## What the extension reads
 
@@ -50,5 +51,5 @@ including the Limited Use requirements.
 ## Your rights
 
 You have the right to access, correct and delete your personal data, to restrict or object to its
-processing, and to receive it in a portable format. Contact Maximilian Hammerl through
-[hammerl.dev](https://hammerl.dev). You can also complain to a data protection supervisory authority.
+processing, and to receive it in a portable format. Contact Maximilian Hammerl at
+[post-exporter@hammerl.dev](mailto:post-exporter@hammerl.dev). You can also complain to a data protection supervisory authority.

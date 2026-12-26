@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
+import { version } from '@/package.json';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
@@ -12,6 +13,7 @@ import { describeError } from '@/utils/describe-error';
 import { getErrorMessage } from '@/utils/error-message';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
 import type { ExportOptions } from '@/utils/exporter/option';
+import { CONTACT_EMAIL, REPOSITORY_URL } from '@/utils/link';
 import { saveFile } from '@/utils/save';
 import { loadGroups } from '@/utils/scraper/group';
 import type { LoadPage, Warning } from '@/utils/scraper/page';
@@ -51,6 +53,8 @@ const error = shallowRef<unknown>();
 const controller = shallowRef<AbortController>();
 const progress = shallowRef<Progress>();
 const result = shallowRef<Omit<ExportResult, 'zip'>>();
+/** Whether the user is asked if they really want to cancel. The export continues until they confirm */
+const isCancelling = ref(false);
 const isCancelled = ref(false);
 
 const foundEntries = computed(() => searchThreads(entries.value, query.value));
@@ -131,6 +135,7 @@ async function startExport() {
   const { signal } = (controller.value = new AbortController());
   error.value = undefined;
   result.value = undefined;
+  isCancelling.value = false;
   isCancelled.value = false;
   // The browser then asks before it closes the page, which would lose everything exported so far
   window.onbeforeunload = (event) => event.preventDefault();
@@ -291,7 +296,8 @@ watchEffect(() => {
           />
           <template v-if="progress">
             <p role="status">{{ uiText.progress(progress.finished, progress.total) }}</p>
-            <p class="truncate text-sm text-neutral-600 dark:text-neutral-400">
+            <p v-if="isCancelling" role="alert">{{ uiText.confirmCancel }}</p>
+            <p v-else class="truncate text-sm text-neutral-600 dark:text-neutral-400">
               {{
                 progress.current
                   ? uiText.currentThread(progress.current.title, progress.page ?? 1)
@@ -300,8 +306,11 @@ watchEffect(() => {
             </p>
           </template>
         </div>
-        <button type="button" class="button" @click="controller.abort()">
-          {{ uiText.cancel }}
+        <button v-if="isCancelling" type="button" class="button" @click="controller.abort()">
+          {{ uiText.discardExport }}
+        </button>
+        <button type="button" class="button" @click="isCancelling = !isCancelling">
+          {{ isCancelling ? uiText.continueExport : uiText.cancel }}
         </button>
       </template>
       <template v-else>
@@ -324,5 +333,13 @@ watchEffect(() => {
         </button>
       </template>
     </footer>
+
+    <p class="pb-4 text-sm text-neutral-600 dark:text-neutral-400">
+      {{ uiText.version(version) }} ·
+      <a :href="REPOSITORY_URL" target="_blank" class="underline">GitHub</a>
+      ·
+      <!-- The address is visible, because the link does nothing without an email program -->
+      <a :href="`mailto:${CONTACT_EMAIL}`" target="_blank" class="underline">{{ CONTACT_EMAIL }}</a>
+    </p>
   </main>
 </template>

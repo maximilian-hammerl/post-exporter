@@ -4,7 +4,7 @@ Post Exporter ist eine Browser-Erweiterung, die Inhalte aus deinem Yooco-Forum a
 speichert. Der Entwickler erhält keine dieser Daten.
 
 Verantwortlich für die Erweiterung und diese Erklärung: Maximilian Hammerl
-([hammerl.dev](https://hammerl.dev)).
+([post-exporter@hammerl.dev](mailto:post-exporter@hammerl.dev)).
 
 ## Was die Erweiterung liest
 
@@ -54,6 +54,6 @@ User Data Policy, einschließlich der Anforderungen zur eingeschränkten Nutzung
 ## Deine Rechte
 
 Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner personenbezogenen Daten, auf
-Einschränkung der Verarbeitung, auf Widerspruch und auf Datenübertragbarkeit. Wende dich dafür über
-[hammerl.dev](https://hammerl.dev) an Maximilian Hammerl. Du kannst dich auch bei einer
+Einschränkung der Verarbeitung, auf Widerspruch und auf Datenübertragbarkeit. Wende dich dafür an
+Maximilian Hammerl, [post-exporter@hammerl.dev](mailto:post-exporter@hammerl.dev). Du kannst dich auch bei einer
 Datenschutz-Aufsichtsbehörde beschweren.

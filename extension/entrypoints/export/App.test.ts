@@ -260,10 +260,13 @@ describe('export', () => {
     expect(saveFile).not.toHaveBeenCalled();
   });
 
-  it('can be cancelled', async () => {
+  it('can be cancelled, but asks first', async () => {
     const { page, reject, signal } = await start();
 
     await findButton(page, 'Abbrechen').trigger('click');
+    expect(signal.aborted).toBe(false);
+
+    await findButton(page, 'Export verwerfen').trigger('click');
     reject(signal.reason);
     await flushPromises();
 

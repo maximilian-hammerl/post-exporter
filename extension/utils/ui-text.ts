@@ -1,4 +1,5 @@
 import type { Language } from './language';
+import { REPOSITORY_URL } from './link';
 
 const EN = {
   language: 'Language',
@@ -11,7 +12,7 @@ const EN = {
       'When you export images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without it, they are not saved.',
     agree: 'Agree and continue',
     policy: 'Privacy policy',
-    policyUrl: 'https://github.com/maximilian-hammerl/post-exporter/blob/main/PRIVACY.md',
+    policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.md`,
   },
   loadingGroups: 'Loading your groups …',
   loadingThreads: (finished: number, total: number) =>
@@ -43,6 +44,9 @@ const EN = {
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} selected`,
   startExport: 'Start export',
   cancel: 'Cancel',
+  confirmCancel: 'Really cancel? Everything exported so far will be lost.',
+  discardExport: 'Discard export',
+  continueExport: 'Continue export',
   cancelled: 'The export was cancelled.',
   progress: (finished: number, total: number) =>
     `${finished} of ${total} ${total === 1 ? 'thread' : 'threads'} exported`,
@@ -50,6 +54,7 @@ const EN = {
   creatingZip: 'Creating the ZIP file …',
   exported: (count: number) =>
     count === 1 ? '1 thread was exported.' : `${count} threads were exported.`,
+  version: (version: string) => `Version ${version}`,
 };
 
 /** What only the extension's page says. Texts that also appear in exported files are in `Labels` */
@@ -66,7 +71,7 @@ const DE: UiText = {
       'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne ihn werden sie nicht gespeichert.',
     agree: 'Zustimmen und fortfahren',
     policy: 'Datenschutzerklärung',
-    policyUrl: 'https://github.com/maximilian-hammerl/post-exporter/blob/main/PRIVACY.de.md',
+    policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.de.md`,
   },
   loadingGroups: 'Deine Gruppen werden geladen …',
   loadingThreads: (finished, total) =>
@@ -102,6 +107,9 @@ const DE: UiText = {
     `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} ausgewählt`,
   startExport: 'Export starten',
   cancel: 'Abbrechen',
+  confirmCancel: 'Wirklich abbrechen? Alles bisher Exportierte geht verloren.',
+  discardExport: 'Export verwerfen',
+  continueExport: 'Weiter exportieren',
   cancelled: 'Der Export wurde abgebrochen.',
   progress: (finished, total) =>
     `${finished} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} exportiert`,
@@ -109,6 +117,7 @@ const DE: UiText = {
   creatingZip: 'Die ZIP-Datei wird erstellt …',
   exported: (count) =>
     count === 1 ? '1 Beitrag wurde exportiert.' : `${count} Beiträge wurden exportiert.`,
+  version: (version) => `Version ${version}`,
 };
 
 export const UI_TEXTS: Record<Language, UiText> = { en: EN, de: DE };
