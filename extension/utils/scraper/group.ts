@@ -45,9 +45,9 @@ export function parseGroups(page: Document, pageUrl: URL): Result<Group> {
 }
 
 function parseGroup(row: Element, pageUrl: URL): Group {
-  const link = findValue(row, 'Titel:')?.querySelector('a');
-  const founder = findValue(row, 'Gründer:');
-  const foundedAt = findValue(row, 'Gegründet am:');
+  const link = findValue(row, 'Titel:', 'Title:')?.querySelector('a');
+  const founder = findValue(row, 'Gründer:', 'Founder:');
+  const foundedAt = findValue(row, 'Gegründet am:', 'Created:');
 
   if (!link || !founder || !foundedAt) {
     throw new Error('Cannot read a group without title, founder or date');
@@ -64,11 +64,11 @@ function parseGroup(row: Element, pageUrl: URL): Group {
   };
 }
 
-/** Finds the cell next to a label, so that missing or additional rows do not matter */
-function findValue(row: Element, label: string): Element | null | undefined {
-  const labels = row.querySelectorAll('table.profileTable > tbody > tr > td.label');
+/** Finds the cell next to a German or English label, so that missing or additional rows do not matter */
+function findValue(row: Element, ...labels: string[]): Element | null | undefined {
+  const cells = row.querySelectorAll('table.profileTable > tbody > tr > td.label');
 
-  return [...labels].find((cell) => normalizeSpaces(cell.textContent) === label)
+  return [...cells].find((cell) => labels.includes(normalizeSpaces(cell.textContent)))
     ?.nextElementSibling;
 }
 

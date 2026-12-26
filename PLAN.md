@@ -159,7 +159,8 @@ files.
 
 A real thread with 24 posts on three pages was loaded completely in Chrome.
 
-Still open: a forum with the standard Yooco design.
+On a test forum with the standard Yooco design and in English, all groups, threads and posts were read. English forums use
+other labels and dates such as `12/26/2026 05:49 PM`. Other languages of Yooco are not supported.
 
 **Done when** the ZIP opens correctly from both Chrome and Firefox, and this plan is updated with the answers.
 
@@ -195,7 +196,9 @@ Results with a made-up forum on a local server, in headless browsers. All ZIP fi
 The memory is the highest use of the whole browser. It depends on the images of a single thread, not on the size of the
 ZIP file, so one ZIP file is enough.
 
-Still open: a large export from a real forum, and images from Yooco's servers with the new permission.
+An export of the English test forum was complete, including an image from Yooco's servers.
+
+Still open: a large export from a real forum.
 
 **Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
 

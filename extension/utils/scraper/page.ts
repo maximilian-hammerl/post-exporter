@@ -49,7 +49,7 @@ export async function openPage(url: URL, loadPage: LoadPage): Promise<Page> {
   const heading = page.document.querySelector('#content > h1');
   const reason = page.document.querySelector('#content > pre');
 
-  if (heading?.textContent.trim() === 'Fehler' && reason) {
+  if (/^(Fehler|Error)$/.test(heading?.textContent.trim() ?? '') && reason) {
     throw new ForumError(page.url, normalizeSpaces(reason.textContent));
   }
 

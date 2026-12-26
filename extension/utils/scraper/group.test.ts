@@ -46,6 +46,18 @@ describe('parseGroups', () => {
     });
   });
 
+  it('reads groups of English forums', () => {
+    const page = createPage(
+      ['Title:', TITLE[1]!],
+      ['Founder:', FOUNDER[1]!],
+      ['Created:', '08/01/2026'],
+    );
+
+    expect(parseGroups(page, PAGE_URL).items).toMatchObject([
+      { title: 'Beispiel', author: 'Anna', postedAt: '2026-08-01' },
+    ]);
+  });
+
   it('does not depend on the order or number of rows', () => {
     const page = createPage(FOUNDED_AT, TITLE, FOUNDER);
 

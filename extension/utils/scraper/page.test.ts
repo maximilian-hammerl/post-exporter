@@ -44,9 +44,8 @@ describe('openPage', () => {
     await expect(open(LOGIN_PAGE)).rejects.toThrow(NotLoggedInError);
   });
 
-  it('passes on errors of the forum', async () => {
-    const html =
-      '<div id="content"><h1>Fehler</h1><p>Hoppla</p><p><pre>Der angegebene Thread konnte nicht gefunden werden.</pre></p></div>';
+  it.each(['Fehler', 'Error'])('passes on errors of the forum: %s', async (heading) => {
+    const html = `<div id="content"><h1>${heading}</h1><p>Hoppla</p><p><pre>Der angegebene Thread konnte nicht gefunden werden.</pre></p></div>`;
 
     await expect(open(html)).rejects.toThrow(
       new ForumError(url, 'Der angegebene Thread konnte nicht gefunden werden.'),

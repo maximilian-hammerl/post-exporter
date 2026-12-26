@@ -9,9 +9,9 @@ export type AuthorAndDate = {
 };
 
 /** The name is matched greedily, because it can contain " am " itself */
-const AUTHOR_AND_DATE = /^von (?:(.+) )?am (\d{2}\.\d{2}\.\d{4}(?: \d{2}:\d{2})?)$/i;
+const AUTHOR_AND_DATE = /^(?:von|by|from) (?:(.+) )?(?:am|on) (.+)$/i;
 
-/** Reads for example `von Maxi am 18.08.2026 16:03`, which Yooco shows for threads and posts */
+/** Reads for example `von Maxi am 18.08.2026 16:03`. English forums show `by Maxi on …` for threads, and `from` for posts */
 export function parseAuthorAndDate(text: string): AuthorAndDate {
   const [, author = '', date = ''] = AUTHOR_AND_DATE.exec(normalizeSpaces(text)) ?? [];
   const postedAt = tryParseDate(date);

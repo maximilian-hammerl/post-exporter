@@ -9,6 +9,13 @@ describe('parseAuthorAndDate', () => {
     });
   });
 
+  it.each(['by', 'from'])('reads the English "%s"', (word) => {
+    expect(parseAuthorAndDate(`${word} Maxi on 08/18/2026 04:03 PM`)).toEqual({
+      author: 'Maxi',
+      postedAt: '2026-08-18T16:03',
+    });
+  });
+
   it('reads a date without time', () => {
     expect(parseAuthorAndDate('von Maxi am 18.08.2026')).toEqual({
       author: 'Maxi',
