@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { type ExportResult, exportThreads } from '@/utils/exporter/export';
 import { saveFile } from '@/utils/save';
 import { NotLoggedInError } from '@/utils/scraper/error';
@@ -41,6 +42,7 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   vi.resetAllMocks();
+  fakeBrowser.reset();
   vi.stubGlobal('scrollTo', vi.fn<() => void>());
   history.replaceState(undefined, '', `?tab=1&url=${FORUM_URL}`);
   vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [] });
@@ -137,6 +139,21 @@ describe('list', () => {
     const page = await open();
 
     expect(page.get('[role=alert]').text()).toContain('Öffne zuerst dein Forum');
+  });
+});
+
+describe('options', () => {
+  it('are used for the export and remembered', async () => {
+    await (await open()).get('input[type=checkbox]').setValue(false);
+    const page = await open();
+    await findButton(page, 'Alle auswählen').trigger('click');
+    expect(page.text()).toContain('Wähle HTML- oder Text-Dateien aus.');
+    expect(isDisabled(page, 'Export starten')).toBe(true);
+
+    await page.findAll('input[type=checkbox]')[1]!.setValue(true);
+    await findButton(page, 'Export starten').trigger('click');
+
+    expect(vi.mocked(exportThreads).mock.lastCall![2]).toMatchObject({ html: false, txt: true });
   });
 });
 

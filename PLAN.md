@@ -12,7 +12,7 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 
 - Load all groups and threads of the logged-in user, and select which to export
 - Export as HTML and TXT
-- Existing options: which group, thread and post details to include, reversed post order, images, folder layout
+- The most important options: HTML or TXT, images, reversed post order
 - Download images hosted by the forum or Yooco; keep links to images hosted elsewhere
 - Forums with the standard Yooco design and forums with a design of their own
 - Save everything as one ZIP file
@@ -21,6 +21,8 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 
 **Later, if there is demand**
 
+- The other options of the desktop app: which group, thread and post details to include, whether to download images,
+  folder layout
 - DOCX export
 - Custom templates
 - Downloading images hosted on other sites (needs an extra permission)
@@ -72,6 +74,7 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 | Decision                          | Reason                                                                        |
 |-----------------------------------|-------------------------------------------------------------------------------|
 | `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
+| `storage`                         | Remembers the options for the next export                                     |
 | Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |

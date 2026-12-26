@@ -11,8 +11,8 @@ export default defineConfig({
     name: 'Post Exporter',
     // Without a popup, a click on the icon reaches the background script
     action: { default_title: 'Post Exporter' },
-    // Only allows access to the forum tab, and only after a click on the icon
-    permissions: ['activeTab', 'scripting'],
+    // The first two only allow access to the forum tab, and only after a click on the icon. The last one saves options
+    permissions: ['activeTab', 'scripting', 'storage'],
     // Yooco's image servers. Requested when exporting, not when installing
     optional_host_permissions: ['https://*.yooco.de/*'],
     browser_specific_settings: {

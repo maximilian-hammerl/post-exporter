@@ -18,6 +18,13 @@ export const UI_TEXT = {
       ? '1 Beitrag konnte nicht gelesen werden'
       : `${count} Beiträge konnten nicht gelesen werden`,
   failedGroup: 'Die Beiträge konnten nicht geladen werden',
+  options: {
+    html: 'HTML-Dateien',
+    txt: 'Text-Dateien',
+    images: 'Bilder',
+    newestFirst: 'Neueste Antworten zuerst',
+  },
+  missingFormat: 'Wähle HTML- oder Text-Dateien aus.',
   search: 'Gruppen und Beiträge suchen',
   nothingFound: 'Nichts gefunden.',
   selectAll: 'Alle auswählen',

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
+import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
 import { isFatalError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
@@ -20,16 +21,12 @@ import {
 } from '@/utils/thread-list';
 import { describeError, UI_TEXT } from '@/utils/ui-text';
 
-// Until there are settings
+// Users cannot change these yet
 const HEAD = { author: true, postedAt: true, url: true };
-const OPTIONS: ExportOptions = {
+const FIXED_OPTIONS: Omit<ExportOptions, keyof typeof optionStorage.fallback> = {
   group: HEAD,
   thread: HEAD,
   post: { number: true, author: true, postedAt: true },
-  images: true,
-  newestFirst: false,
-  html: true,
-  txt: true,
   saveImages: true,
   useImageFolder: true,
   useGroupFolders: true,
@@ -42,6 +39,7 @@ const entries = shallowRef<GroupEntry[]>([]);
 const groupWarnings = shallowRef<Warning[]>([]);
 const query = ref('');
 const selectedIds = ref(new Set<number>());
+const options = ref({ ...optionStorage.fallback });
 /** Something that concerns the whole page */
 const error = shallowRef<unknown>();
 
@@ -52,6 +50,7 @@ const isCancelled = ref(false);
 
 const foundEntries = computed(() => searchThreads(entries.value, query.value));
 const isSearching = computed(() => query.value.trim() !== '');
+const hasNoFormat = computed(() => !options.value.html && !options.value.txt);
 const threadCount = computed(() =>
   entries.value.reduce((count, { threads }) => count + threads.length, 0),
 );
@@ -132,7 +131,7 @@ async function startExport() {
     const { zip, ...rest } = await exportThreads(
       createSelections(entries.value, selectedIds.value),
       findUnreadable(entries.value, groupWarnings.value, selectedIds.value),
-      OPTIONS,
+      { ...FIXED_OPTIONS, ...options.value },
       LABELS.de,
       openConnection(signal),
       (value) => {
@@ -161,6 +160,10 @@ async function startExport() {
 }
 
 onMounted(loadList);
+onMounted(async () => {
+  options.value = { ...(await optionStorage.getValue()) };
+});
+watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
 </script>
 
 <template>
@@ -196,6 +199,16 @@ onMounted(loadList);
 
     <!-- Changes during an export would have no effect -->
     <fieldset v-if="entries.length > 0" :disabled="controller !== undefined" class="space-y-4">
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <label
+          v-for="(text, option) in UI_TEXT.options"
+          :key="option"
+          class="flex items-center gap-2"
+        >
+          <input v-model="options[option]" type="checkbox" class="size-4 accent-green-700" />
+          {{ text }}
+        </label>
+      </div>
       <div class="flex flex-wrap items-center gap-2">
         <input
           v-model="query"
@@ -256,13 +269,15 @@ onMounted(loadList);
           {{
             isLoading
               ? UI_TEXT.loadingThreads(loadedCount, entries.length)
-              : UI_TEXT.selected(selectedIds.size, threadCount)
+              : hasNoFormat
+                ? UI_TEXT.missingFormat
+                : UI_TEXT.selected(selectedIds.size, threadCount)
           }}
         </p>
         <button
           type="button"
           class="button button-primary"
-          :disabled="isLoading || selectedIds.size === 0"
+          :disabled="isLoading || hasNoFormat || selectedIds.size === 0"
           @click="startExport"
         >
           {{ UI_TEXT.startExport }}
