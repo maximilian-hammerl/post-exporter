@@ -4,6 +4,10 @@
   "private": true,
   "description": "Export threads and posts of Yooco forums",
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -21,18 +25,18 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
-    "vue": "^3.5.29"
+    "vue": "3.5.48"
   },
   "devDependencies": {
-    "@wxt-dev/module-vue": "^1.0.3",
+    "@wxt-dev/module-vue": "1.0.3",
     "jsdom": "31.3.0",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.1.5",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
-    "vue-tsc": "^3.2.5",
-    "web-ext": "^10.5.0",
-    "wxt": "^0.21.3"
+    "vue-tsc": "3.4.4",
+    "web-ext": "10.10.0",
+    "wxt": "0.21.5"
   }
 }
