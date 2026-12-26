@@ -152,7 +152,9 @@ Results so far, from a local test forum in Chrome 159 and Firefox Developer Edit
 On Rollenspielhimmel, a thread with two posts and an image was exported correctly from both browsers, with identical
 files.
 
-Still open: a real thread with several pages, and a forum with the standard Yooco design.
+A real thread with 24 posts on three pages was loaded completely in Chrome.
+
+Still open: a forum with the standard Yooco design.
 
 **Done when** the ZIP opens correctly from both Chrome and Firefox, and this plan is updated with the answers.
 
@@ -175,7 +177,8 @@ Port the HTML and TXT export, file naming and folder layout.
 
 ### 4. UI
 
-Selection, options, progress, errors, German and English.
+Selection, options, progress, errors, German and English. Texts with numbers need singular and plural, for example
+"1 group" and "2 groups".
 
 **Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
 
