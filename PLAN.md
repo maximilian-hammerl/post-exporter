@@ -198,7 +198,8 @@ ZIP file, so one ZIP file is enough.
 
 An export of the English test forum was complete, including an image from Yooco's servers.
 
-Still open: a large export from a real forum.
+An export from a real forum with 7 threads and 1,021 posts, 599 of them in one thread, reported no problems. Larger exports
+follow in the beta.
 
 **Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
 
@@ -206,7 +207,7 @@ Still open: a large export from a real forum.
 
 The licences of all packages that the extension contains are in its `licenses/` folder. The build creates them.
 
-Build workflow, store listings, privacy policy, README, an icon of its own instead of the template's, and a small beta
+Build workflow, store listings, privacy policy, README and a small beta
 with a few users.
 
 - **Chrome, Edge, Opera:** Chrome Web Store and Edge Add-ons

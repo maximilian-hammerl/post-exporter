@@ -20,6 +20,7 @@ Requires Node.js and pnpm in the versions from [package.json](package.json).
 ## Structure
 
 - `entrypoints/`: the parts of the extension that the browser starts
+- `assets/icon.svg`: the original of the icon. The PNG files in `public/icon/` are created from it by hand
 - `utils/scraper/`: reads groups, threads and posts from pages of the forum
 - `utils/exporter/`: creates HTML and TXT files, their names and those of images
 
