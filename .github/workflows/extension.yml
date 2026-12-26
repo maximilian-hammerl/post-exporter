@@ -1,0 +1,47 @@
+name: "Extension"
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - "extension/**"
+      - ".github/workflows/extension.yml"
+  pull_request:
+    paths:
+      - "extension/**"
+      - ".github/workflows/extension.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ./extension
+
+jobs:
+  check-and-build:
+    name: Check and Build
+    # Branches in this repository, including Dependabot's, are covered by the push trigger
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: extension/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: extension/package.json
+          cache: pnpm
+          cache-dependency-path: extension/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm build
+
+      - run: pnpm build:firefox

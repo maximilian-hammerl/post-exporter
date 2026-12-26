@@ -1,10 +1,10 @@
 version: 2
 updates:
 
-  - package-ecosystem: "nuget"
-    directory: "/archive/PostExporter"
+  - package-ecosystem: "npm"
+    directory: "/extension"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     groups:
       minor-and-patch:
         applies-to: version-updates
