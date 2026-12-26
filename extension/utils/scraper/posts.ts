@@ -1,0 +1,59 @@
+import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
+
+export type Post = AuthorAndDate & {
+  id: number;
+  /** Contains what the author wrote, without the signature. Written by other people, so never add it to a live page */
+  content: HTMLElement;
+};
+
+/** Reads the posts of one page of a thread, in the order of the page */
+export function parsePosts(page: Document): Post[] {
+  const elements = page.querySelectorAll('div.forum_postbody > div.forum_postbody_content');
+
+  return Array.from(elements, parsePost);
+}
+
+function parsePost(element: Element): Post {
+  const heading = element.querySelector(':scope > h2');
+  const info = element.querySelector(':scope > h2 ~ span.forum_postbody_small');
+
+  if (!heading || !info) {
+    throw new Error('Cannot read a post without heading or author');
+  }
+
+  return {
+    id: parseId(heading),
+    ...parseAuthorAndDate(info.textContent),
+    content: copyContent(info),
+  };
+}
+
+/** The heading links to the post itself, for example `das_alte_haus-1001-t.html#1005` */
+function parseId(heading: Element): number {
+  const link = heading.querySelector('a')?.getAttribute('href') ?? '';
+  const id = /#(\d+)$/.exec(link)?.[1];
+
+  if (!id) {
+    throw new Error(`Cannot read the ID of a post from "${link}"`);
+  }
+
+  return Number(id);
+}
+
+/**
+ * Copies everything between author and signature, including text and images that are not nested in another element.
+ * Signatures often continue in elements after the one marked as signature, so nothing after it belongs to the post.
+ */
+function copyContent(info: Element): HTMLElement {
+  const content = info.ownerDocument.createElement('div');
+
+  for (let node = info.nextSibling; node && !isSignature(node); node = node.nextSibling) {
+    content.append(node.cloneNode(true));
+  }
+
+  return content;
+}
+
+function isSignature(node: Node): boolean {
+  return node instanceof Element && node.classList.contains('signature');
+}
