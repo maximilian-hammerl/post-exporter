@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import threadPage from './fixtures/thread.html?raw';
-import { parsePosts } from './posts';
+import { parsePosts } from './post';
 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');

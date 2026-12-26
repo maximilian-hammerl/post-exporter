@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import threadListPage from './fixtures/thread-list.html?raw';
-import { parseThreads } from './threads';
+import { parseThreads } from './thread';
 
 const PAGE_URL = 'https://forum.example/forum/gruppe_beispiel-10-f.html';
 
