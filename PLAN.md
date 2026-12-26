@@ -150,7 +150,7 @@ Results so far, from a local test forum in Chrome 159 and Firefox Developer Edit
 
 - `activeTab` is enough for the forum itself, and requests use the login
 - A 20 MB image passes between the tabs without problems
-- Fetching continued in the background for a few seconds; longer exports are untested
+- Fetching continues in the background. Milestone 4 confirmed it for 7 minutes
 - Images on `static2.yooco.de` cannot be fetched from the forum tab. The extension tab can, with permission for
   `*.yooco.de`. Old pages link to them with `http`, which has to become `https`
 
@@ -185,6 +185,18 @@ Port the HTML and TXT export, file naming and folder layout.
 Selection, options, progress, errors, German and English. Texts with numbers need singular and plural, for example
 "1 group" and "2 groups".
 
+Results with a made-up forum on a local server, in headless browsers. All ZIP files were complete:
+
+| Export                                              | Chrome        | Edge          | Firefox       |
+|-----------------------------------------------------|---------------|---------------|---------------|
+| 1,000 threads, 52,950 posts, 500 images, 1 GB       | 79 s, 0.8 GB  | 81 s, 1.0 GB  | 55 s, 2.3 GB  |
+| 800 threads, 40,000 posts, 0.1 s per page, 100 MB   | 442 s, 0.6 GB | 443 s, 0.7 GB | 440 s, 1.2 GB |
+
+The memory is the highest use of the whole browser. It depends on the images of a single thread, not on the size of the
+ZIP file, so one ZIP file is enough.
+
+Still open: a large export from a real forum, and images from Yooco's servers with the new permission.
+
 **Done when** a complete export of a large forum account works in Chrome, Edge and Firefox.
 
 ### 5. Release
@@ -207,7 +219,7 @@ with a few users.
 
 | Risk                                               | Response                                                       |
 |----------------------------------------------------|----------------------------------------------------------------|
-| Large exports use too much memory                  | Measure in milestone 4; split into several ZIP files if needed |
+| Large exports use too much memory                  | Measured in milestone 4: 1 GB works, so there is one ZIP file  |
 | Yooco changes its HTML                             | Report clearly what could not be read; tests show what changed |
 | Forums look different from each other              | Test with several forums and custom domains                    |
 | Store reviewers cannot test without a login        | Provide a demo forum account                                   |
