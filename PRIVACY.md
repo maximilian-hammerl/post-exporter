@@ -7,9 +7,9 @@ Responsible for the extension and this policy: Maximilian Hammerl ([hammerl.dev]
 
 ## What the extension reads
 
-When you click its icon in your forum, the extension reads your groups and threads. When you start an
-export, it also reads the posts and images in the threads you selected. This can include usernames,
-dates and private content that you can see in the forum.
+Once you have agreed to its privacy notice, the extension reads your groups and threads when you click
+its icon in your forum. When you start an export, it also reads the posts and images in the threads you
+selected. This can include usernames, dates and private content that you can see in the forum.
 
 The extension uses this data only to create your export. It uses your existing forum login and never
 sees or asks for your password.

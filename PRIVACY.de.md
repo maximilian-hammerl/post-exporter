@@ -8,9 +8,10 @@ Verantwortlich für die Erweiterung und diese Erklärung: Maximilian Hammerl
 
 ## Was die Erweiterung liest
 
-Wenn du in deinem Forum auf ihr Symbol klickst, liest die Erweiterung deine Gruppen und Beiträge. Wenn
-du einen Export startest, liest sie auch die Antworten und Bilder in den ausgewählten Beiträgen. Dazu
-können Benutzernamen, Datumsangaben und private Inhalte gehören, die du im Forum sehen kannst.
+Sobald du ihrem Datenschutzhinweis zugestimmt hast, liest die Erweiterung deine Gruppen und Beiträge,
+wenn du in deinem Forum auf ihr Symbol klickst. Wenn du einen Export startest, liest sie auch die
+Antworten und Bilder in den ausgewählten Beiträgen. Dazu können Benutzernamen, Datumsangaben und private
+Inhalte gehören, die du im Forum sehen kannst.
 
 Die Erweiterung verwendet diese Daten nur, um deinen Export zu erstellen. Sie nutzt deine bestehende
 Anmeldung im Forum und sieht dein Passwort nie und fragt auch nicht danach.

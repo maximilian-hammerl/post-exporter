@@ -8,7 +8,7 @@ So funktioniert es:
 
 Du kannst zum Beispiel einstellen:
 - ob Bilder heruntergeladen werden
-- ob Autoren, Datum und Links angegeben werden
+- ob HTML- oder Text-Dateien erstellt werden
 - ob die neuesten oder die ältesten Antworten zuerst kommen
 
 Deine Daten bleiben bei dir:
