@@ -145,11 +145,23 @@ describe('loadItems', () => {
   it('stops at an empty page, although it links to another one', async () => {
     const items = await load({
       '/list.html': '<li>1</li><nav><a href="list.html?p=2">»</a></nav>',
-      '/list.html?p=2': '<nav><a href="list.html?p=3">»</a></nav>',
+      '/list.html?p=2': '<div id="content"><nav><a href="list.html?p=3">»</a></nav></div>',
     });
 
     expect(getIds(items)).toEqual([1]);
   });
+
+  it.each(['<h1>Wartungsarbeiten</h1>', ''])(
+    'stops with an error if the next page is not from the forum: "%s"',
+    async (html) => {
+      const pages = {
+        '/list.html': '<li>1</li><nav><a href="list.html?p=2">»</a></nav>',
+        '/list.html?p=2': html,
+      };
+
+      await expect(load(pages)).rejects.toThrow('Cannot find the content of page 2');
+    },
+  );
 
   it('continues after a page on which nothing could be read', async () => {
     const { items, warnings } = await load({

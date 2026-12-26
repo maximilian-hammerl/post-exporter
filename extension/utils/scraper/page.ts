@@ -78,6 +78,11 @@ export async function loadItems<Item extends { id: number }>(
     // The last page can disappear while the pages are loading. Yooco then shows an empty page, which links to yet
     // another page, and so on
     if (result.items.length === 0 && result.warnings.length === 0) {
+      // Other pages, for example about maintenance, must not look like the end of the list
+      if (!page.document.querySelector('#content')) {
+        throw new UnexpectedPageError(page.url, `the content of page ${pageNumber}`);
+      }
+
       break;
     }
 
