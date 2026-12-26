@@ -1,3 +1,4 @@
+import { ForumTabError } from '../connection/error';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createHtml } from './html';
@@ -27,7 +28,11 @@ export type ThreadFiles = {
   missingImages: MissingImage[];
 };
 
-/** Creates all files of one thread: HTML, TXT and images */
+/**
+ * Creates all files of one thread: HTML, TXT and images.
+ *
+ * A missing image does not stop it, but a lost forum tab does. Otherwise, all remaining images would be missing.
+ */
 export async function createThreadFiles(
   { group, thread, path }: ThreadPath,
   posts: Result<Post>,
@@ -43,22 +48,16 @@ export async function createThreadFiles(
   const savedImages = new Map<string, string>();
   const missingImages: MissingImage[] = [];
 
-  // Waits for all, so that one missing image does not stop the export
-  const downloads = await Promise.allSettled(
-    images.map(({ url }) => downloadImage(url, loadImage)),
-  );
+  const downloads = await Promise.all(images.map(({ url }) => downloadImage(url, loadImage)));
 
   for (const [index, image] of images.entries()) {
     const download = downloads[index]!;
 
-    if (download.status === 'fulfilled') {
-      const { content, extension } = download.value;
-      files.push({ path: `${image.path}.${extension}`, content });
-      savedImages.set(image.url.href, `${image.source}.${extension}`);
+    if ('reason' in download) {
+      missingImages.push({ url: image.url, reason: download.reason });
     } else {
-      const error: unknown = download.reason;
-      const reason = error instanceof Error ? error.message : String(error);
-      missingImages.push({ url: image.url, reason });
+      files.push({ path: `${image.path}.${download.extension}`, content: download.content });
+      savedImages.set(image.url.href, `${image.source}.${download.extension}`);
     }
   }
 
@@ -74,21 +73,28 @@ export async function createThreadFiles(
   return { files, missingImages };
 }
 
-/** Downloads an image and makes sure that it can be saved */
-async function downloadImage(
-  url: URL,
-  loadImage: LoadImage,
-): Promise<{ content: Blob; extension: string }> {
-  const content = await loadImage(url);
-  const extension = findImageExtension(content.type);
+type Download = { content: Blob; extension: string } | { reason: string };
 
-  if (!extension) {
-    throw new Error(`Files of the type "${content.type}" are not saved as images`);
+/** Downloads an image, or tells why it cannot be saved. Only fails if the forum tab is lost */
+async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> {
+  try {
+    const content = await loadImage(url);
+    const extension = findImageExtension(content.type);
+
+    if (!extension) {
+      return { reason: `Files of the type "${content.type}" are not saved as images` };
+    }
+
+    if (content.size === 0) {
+      return { reason: 'The image is empty' };
+    }
+
+    return { content, extension };
+  } catch (error) {
+    if (error instanceof ForumTabError) {
+      throw error;
+    }
+
+    return { reason: error instanceof Error ? error.message : String(error) };
   }
-
-  if (content.size === 0) {
-    throw new Error('The image is empty');
-  }
-
-  return { content, extension };
 }

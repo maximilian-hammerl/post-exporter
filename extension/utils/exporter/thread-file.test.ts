@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ForumTabError } from '../connection/error';
 import { LABELS } from './label';
 import type { ContentOptions, FileOptions } from './option';
 import { createThreadFiles, type LoadImage } from './thread-file';
@@ -106,6 +107,12 @@ describe('createThreadFiles', () => {
       ['/b.png', 'Files of the type "text/html" are not saved as images'],
       ['/c.png', 'The image is empty'],
     ]);
+  });
+
+  it('stops if the forum tab is lost, instead of leaving out the remaining images', async () => {
+    const load: LoadImage = () => Promise.reject(new ForumTabError());
+
+    await expect(create(html, {}, load)).rejects.toThrow(ForumTabError);
   });
 
   it('mentions in both formats that posts are missing', async () => {
