@@ -20,16 +20,31 @@ const EN = {
   /** Name of the file that lists what is missing */
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
-  stopped: (reason: string) => `Threads that are missing because the export stopped (${reason}):`,
+  /** Follows the reason, as in "Your forum cannot be reached." */
+  stopped: 'The export stopped early. These threads are missing:',
   unreadable: 'Groups and threads that could not be read, and could therefore not be selected:',
   failedThreads: 'Threads that could not be exported:',
   incompleteThreads: 'Threads that were exported, but not completely:',
   post: 'Post',
   missingPosts: (count: number) =>
     count === 1 ? 'Note: 1 post could not be read' : `Note: ${count} posts could not be read`,
+  notLoggedIn:
+    'You are not logged in. Log in to your forum, and click the icon of the Post Exporter there again.',
+  noForum: 'First open your forum, and click the icon of the Post Exporter there.',
+  forumTabLost:
+    'The connection to the tab with your forum was lost. Reload your forum, and click the icon of the Post Exporter there again.',
+  forumUnreachable:
+    'Your forum cannot be reached. Check your internet connection, and try again later.',
+  groupsFailed: (details: string) =>
+    `Your groups could not be loaded. Is this your forum? (${details})`,
+  loadingFailed: (details: string) => `Could not be loaded: ${details}`,
+  unexpectedPage: (details: string) => `The page looks different than expected (${details})`,
+  noImagePermission: (host: string) => `No permission to load images from ${host}`,
+  emptyImage: 'The image is empty',
+  noImage: (type: string) => `The file is not an image, but "${type}"`,
 };
 
-/** Words that the extension adds to exported files. In German, threads are "Beiträge" and posts are "Antworten" */
+/** Texts in exported files. The page uses some of them as well. In German, threads are "Beiträge" and posts are "Antworten" */
 export type Labels = typeof EN;
 
 const DE: Labels = {
@@ -46,7 +61,7 @@ const DE: Labels = {
   at: 'unter',
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
-  stopped: (reason) => `Beiträge, die fehlen, weil der Export abgebrochen ist (${reason}):`,
+  stopped: 'Der Export ist vorzeitig abgebrochen. Diese Beiträge fehlen:',
   unreadable:
     'Gruppen und Beiträge, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
   failedThreads: 'Beiträge, die nicht exportiert werden konnten:',
@@ -56,6 +71,20 @@ const DE: Labels = {
     count === 1
       ? 'Hinweis: 1 Antwort konnte nicht gelesen werden'
       : `Hinweis: ${count} Antworten konnten nicht gelesen werden`,
+  notLoggedIn:
+    'Du bist nicht eingeloggt. Melde dich in deinem Forum an und klicke dann dort erneut auf das Symbol des Post Exporters.',
+  noForum: 'Öffne zuerst dein Forum und klicke dann dort auf das Symbol des Post Exporters.',
+  forumTabLost:
+    'Die Verbindung zum Tab mit deinem Forum ist verloren gegangen. Lade dein Forum neu und klicke dann dort erneut auf das Symbol des Post Exporters.',
+  forumUnreachable:
+    'Dein Forum ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später noch einmal.',
+  groupsFailed: (details) =>
+    `Deine Gruppen konnten nicht geladen werden. Ist das dein Forum? (${details})`,
+  loadingFailed: (details) => `Konnte nicht geladen werden: ${details}`,
+  unexpectedPage: (details) => `Die Seite sieht anders aus als erwartet (${details})`,
+  noImagePermission: (host) => `Keine Berechtigung, Bilder von ${host} zu laden`,
+  emptyImage: 'Das Bild ist leer',
+  noImage: (type) => `Die Datei ist kein Bild, sondern „${type}“`,
 };
 
 export const LABELS: Record<Language, Labels> = { en: EN, de: DE };

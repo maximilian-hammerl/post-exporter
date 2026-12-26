@@ -2,10 +2,12 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { type ExportResult, exportThreads } from '@/utils/exporter/export';
+import { LABELS } from '@/utils/exporter/label';
 import { saveFile } from '@/utils/save';
 import { NotLoggedInError } from '@/utils/scraper/error';
 import { loadGroups } from '@/utils/scraper/group';
 import { loadThreads } from '@/utils/scraper/thread';
+import { languageStorage } from '@/utils/ui-language';
 import App from './App.vue';
 
 // These have tests of their own
@@ -40,9 +42,10 @@ function isDisabled(page: VueWrapper, text: string): boolean {
 
 enableAutoUnmount(afterEach);
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.resetAllMocks();
   fakeBrowser.reset();
+  await languageStorage.setValue('de');
   vi.stubGlobal('scrollTo', vi.fn<() => void>());
   history.replaceState(undefined, '', `?tab=1&url=${FORUM_URL}`);
   vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [] });
@@ -134,11 +137,30 @@ describe('list', () => {
     expect(page.text().match(/Du bist nicht eingeloggt/g)).toHaveLength(1);
   });
 
+  it('asks if this is the forum if the groups cannot be loaded', async () => {
+    vi.mocked(loadGroups).mockRejectedValue(new Error('Status 404'));
+    const page = await open();
+
+    expect(page.get('[role=alert]').text()).toContain('Ist das dein Forum? (Status 404)');
+  });
+
   it('explains what to do if the page is not a forum', async () => {
     history.replaceState(undefined, '', '?tab=1&url=');
     const page = await open();
 
     expect(page.get('[role=alert]').text()).toContain('Öffne zuerst dein Forum');
+  });
+});
+
+describe('language', () => {
+  it('applies to the page and the export, and is remembered', async () => {
+    const page = await open();
+    await page.get('select').setValue('en');
+    await findButton(page, 'Select all').trigger('click');
+    await findButton(page, 'Start export').trigger('click');
+
+    expect(vi.mocked(exportThreads).mock.lastCall![3]).toBe(LABELS.en);
+    expect(await languageStorage.getValue()).toBe('en');
   });
 });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LABELS } from './exporter/label';
 import { createSelections, findUnreadable, type GroupEntry, searchThreads } from './thread-list';
 
 function createEntry(id: number, title: string, threadTitles: string[]): GroupEntry {
@@ -66,7 +67,7 @@ describe('findUnreadable', () => {
   it('finds everything if everything else is selected', () => {
     const selectedIds = new Set([100, 101, 200, 201]);
 
-    expect(findUnreadable(entries, [groupWarning], selectedIds)).toEqual([
+    expect(findUnreadable(entries, [groupWarning], selectedIds, LABELS.de)).toEqual([
       { excerpt: 'Alte Gruppe', url: pageUrl, reason: 'Ohne Titel' },
       { group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' },
       { group: locked.group, url: locked.group.url, reason: 'Keine Rechte' },
@@ -74,12 +75,12 @@ describe('findUnreadable', () => {
   });
 
   it('only finds threads of a group if just that group is selected', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set([100, 101]))).toEqual([
+    expect(findUnreadable(entries, [groupWarning], new Set([100, 101]), LABELS.de)).toEqual([
       { group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' },
     ]);
   });
 
   it('finds nothing if someone selects single threads', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set([100, 200]))).toEqual([]);
+    expect(findUnreadable(entries, [groupWarning], new Set([100, 200]), LABELS.de)).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { describeError } from '../describe-error';
 import type { Group } from '../scraper/group';
 import type { Thread } from '../scraper/thread';
 import type { ExportResult } from './export';
@@ -22,7 +23,7 @@ export function createReport(
 ): string | undefined {
   const sections = [
     createSection(
-      stop ? labels.stopped(stop.error.message) : '',
+      stop ? `${describeError(stop.error, labels)} ${labels.stopped}` : '',
       stop?.threads.map(({ group, thread }) => `- ${describe(group, thread)}`) ?? [],
     ),
     createSection(

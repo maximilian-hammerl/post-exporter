@@ -1,4 +1,5 @@
-import { getErrorMessage } from './error-message';
+import { describeError } from './describe-error';
+import type { Labels } from './exporter/label';
 import type { Selection } from './exporter/path';
 import type { Unreadable } from './exporter/report';
 import type { Group } from './scraper/group';
@@ -62,6 +63,7 @@ export function findUnreadable(
   entries: GroupEntry[],
   groupWarnings: Warning[],
   selectedIds: ReadonlySet<number>,
+  labels: Labels,
 ): Unreadable[] {
   const isSelected = ({ threads }: GroupEntry) => threads.every(({ id }) => selectedIds.has(id));
   const isEverythingSelected = entries.every(isSelected);
@@ -74,7 +76,7 @@ export function findUnreadable(
     }
 
     return [
-      ...(error ? [{ group, url: group.url, reason: getErrorMessage(error) }] : []),
+      ...(error ? [{ group, url: group.url, reason: describeError(error, labels) }] : []),
       ...warnings.map(({ excerpt, pageUrl, reason }) => ({ group, excerpt, url: pageUrl, reason })),
     ];
   });

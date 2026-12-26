@@ -104,8 +104,8 @@ describe('createThreadFiles', () => {
     expect(result.files[1]?.content).toContain('src="https://forum.example/c.png"');
     expect(result.missingImages.map(({ url, reason }) => [url.pathname, reason])).toEqual([
       ['/a.png', 'Not found'],
-      ['/b.png', 'Files of the type "text/html" are not saved as images'],
-      ['/c.png', 'The image is empty'],
+      ['/b.png', 'Die Datei ist kein Bild, sondern „text/html“'],
+      ['/c.png', 'Das Bild ist leer'],
     ]);
   });
 

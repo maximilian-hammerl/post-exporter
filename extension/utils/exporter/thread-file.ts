@@ -1,5 +1,5 @@
 import { ConnectionLostError } from '../connection/error';
-import { getErrorMessage } from '../error-message';
+import { describeError } from '../describe-error';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createHtml } from './html';
@@ -49,7 +49,9 @@ export async function createThreadFiles(
   const savedImages = new Map<string, string>();
   const missingImages: MissingImage[] = [];
 
-  const downloads = await Promise.all(images.map(({ url }) => downloadImage(url, loadImage)));
+  const downloads = await Promise.all(
+    images.map(({ url }) => downloadImage(url, loadImage, labels)),
+  );
 
   for (const [index, image] of images.entries()) {
     const download = downloads[index]!;
@@ -77,17 +79,17 @@ export async function createThreadFiles(
 type Download = { content: Blob; extension: string } | { reason: string };
 
 /** Downloads an image, or tells why it cannot be saved. Only fails if the connection is lost */
-async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> {
+async function downloadImage(url: URL, loadImage: LoadImage, labels: Labels): Promise<Download> {
   try {
     const content = await loadImage(url);
     const extension = findImageExtension(content.type);
 
     if (!extension) {
-      return { reason: `Files of the type "${content.type}" are not saved as images` };
+      return { reason: labels.noImage(content.type) };
     }
 
     if (content.size === 0) {
-      return { reason: 'The image is empty' };
+      return { reason: labels.emptyImage };
     }
 
     return { content, extension };
@@ -96,6 +98,6 @@ async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> 
       throw error;
     }
 
-    return { reason: getErrorMessage(error) };
+    return { reason: describeError(error, labels) };
   }
 }

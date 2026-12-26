@@ -65,7 +65,7 @@ describe('loadPage', () => {
   it('reports errors of the server', async () => {
     fetchFile.mockResolvedValue(createResponse(new Blob(), 404));
 
-    await expect(connect(7, FORUM_URL).loadPage(PAGE_URL)).rejects.toThrow('status 404');
+    await expect(connect(7, FORUM_URL).loadPage(PAGE_URL)).rejects.toThrow('Status 404');
     expect(fetchFile).toHaveBeenCalledOnce();
   });
 
@@ -121,7 +121,7 @@ describe('loadPage', () => {
     fetchFile.mockResolvedValueOnce(createResponse(new Blob(), 404));
     fetchFile.mockResolvedValueOnce(createResponse(new Blob(['Suppe']), 200, PAGE_URL.href));
 
-    await expect(loadPage(PAGE_URL)).rejects.toThrow('status 404');
+    await expect(loadPage(PAGE_URL)).rejects.toThrow('Status 404');
     await expect(loadPage(PAGE_URL)).resolves.toBeDefined();
   });
 });

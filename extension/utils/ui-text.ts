@@ -1,19 +1,62 @@
-import { ForumTabError, ForumUnreachableError, NoForumError } from './connection/error';
-import { getErrorMessage } from './error-message';
-import { ForumError, NotLoggedInError } from './scraper/error';
+import type { Language } from './language';
 
-/** Everything the extension's page says. Uses the words of the old app: threads are "Beiträge", posts are "Antworten" */
-export const UI_TEXT = {
+const EN = {
+  language: 'Language',
+  keepTabOpen: 'Keep the tab with your forum open until the export is finished.',
+  loadingGroups: 'Loading your groups …',
+  loadingThreads: (finished: number, total: number) =>
+    `Loading threads: ${finished} of ${total} groups finished`,
+  noGroups: 'You are not in any group.',
+  unreadableGroups: (count: number) =>
+    count === 1 ? '1 group could not be read:' : `${count} groups could not be read:`,
+  unreadableThreads: (count: number) =>
+    count === 1 ? '1 thread could not be read' : `${count} threads could not be read`,
+  failedGroup: 'The threads could not be loaded',
+  options: {
+    html: 'HTML files',
+    txt: 'Text files',
+    images: 'Images',
+    newestFirst: 'Newest posts first',
+  },
+  missingFormat: 'Select HTML or text files.',
+  search: 'Search groups and threads',
+  nothingFound: 'Nothing found.',
+  selectAll: 'Select all',
+  unselectAll: 'Unselect all',
+  selectFound: 'Select all results',
+  unselectFound: 'Unselect all results',
+  loading: 'Loading …',
+  noThreads: 'No threads',
+  openInForum: 'Open in forum',
+  selectedInGroup: (selected: number, total: number) => `${selected} of ${total}`,
+  selected: (selected: number, total: number) =>
+    `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} selected`,
+  startExport: 'Start export',
+  cancel: 'Cancel',
+  cancelled: 'The export was cancelled.',
+  progress: (finished: number, total: number) =>
+    `${finished} of ${total} ${total === 1 ? 'thread' : 'threads'} exported`,
+  currentThread: (title: string, page: number) => `"${title}", page ${page}`,
+  creatingZip: 'Creating the ZIP file …',
+  exported: (count: number) =>
+    count === 1 ? '1 thread was exported.' : `${count} threads were exported.`,
+};
+
+/** What only the extension's page says. Texts that also appear in exported files are in `Labels` */
+type UiText = typeof EN;
+
+const DE: UiText = {
+  language: 'Sprache',
   keepTabOpen: 'Lass den Tab mit deinem Forum geöffnet, bis der Export fertig ist.',
   loadingGroups: 'Deine Gruppen werden geladen …',
-  loadingThreads: (finished: number, total: number) =>
+  loadingThreads: (finished, total) =>
     `Beiträge werden geladen: ${finished} von ${total} Gruppen fertig`,
   noGroups: 'Du bist in keiner Gruppe.',
-  unreadableGroups: (count: number) =>
+  unreadableGroups: (count) =>
     count === 1
       ? '1 Gruppe konnte nicht gelesen werden:'
       : `${count} Gruppen konnten nicht gelesen werden:`,
-  unreadableThreads: (count: number) =>
+  unreadableThreads: (count) =>
     count === 1
       ? '1 Beitrag konnte nicht gelesen werden'
       : `${count} Beiträge konnten nicht gelesen werden`,
@@ -34,45 +77,18 @@ export const UI_TEXT = {
   loading: 'Lädt …',
   noThreads: 'Keine Beiträge',
   openInForum: 'Im Forum öffnen',
-  selectedInGroup: (selected: number, total: number) => `${selected} von ${total}`,
-  selected: (selected: number, total: number) =>
+  selectedInGroup: (selected, total) => `${selected} von ${total}`,
+  selected: (selected, total) =>
     `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} ausgewählt`,
   startExport: 'Export starten',
   cancel: 'Abbrechen',
   cancelled: 'Der Export wurde abgebrochen.',
-  progress: (finished: number, total: number) =>
+  progress: (finished, total) =>
     `${finished} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} exportiert`,
-  currentThread: (title: string, page: number) => `„${title}“, Seite ${page}`,
+  currentThread: (title, page) => `„${title}“, Seite ${page}`,
   creatingZip: 'Die ZIP-Datei wird erstellt …',
-  exported: (count: number) =>
+  exported: (count) =>
     count === 1 ? '1 Beitrag wurde exportiert.' : `${count} Beiträge wurden exportiert.`,
-  stopped: 'Der Export ist vorzeitig abgebrochen. Diese Beiträge fehlen:',
-  failedThreads: 'Diese Beiträge konnten nicht exportiert werden:',
-  incompleteThreads: 'Diese Beiträge wurden exportiert, aber nicht vollständig:',
-  post: 'Antwort',
 };
 
-/** Explains what to do about an error, or repeats its message if there is nothing better to say */
-export function describeError(error: unknown): string {
-  if (error instanceof NotLoggedInError) {
-    return 'Du bist nicht eingeloggt. Melde dich in deinem Forum an und klicke dann dort erneut auf das Symbol des Post Exporters.';
-  }
-
-  if (error instanceof NoForumError) {
-    return 'Öffne zuerst dein Forum und klicke dann dort auf das Symbol des Post Exporters.';
-  }
-
-  if (error instanceof ForumTabError) {
-    return 'Die Verbindung zum Tab mit deinem Forum ist verloren gegangen. Lade dein Forum neu und klicke dann dort erneut auf das Symbol des Post Exporters.';
-  }
-
-  if (error instanceof ForumUnreachableError) {
-    return 'Dein Forum ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später noch einmal.';
-  }
-
-  if (error instanceof ForumError) {
-    return error.reason;
-  }
-
-  return getErrorMessage(error);
-}
+export const UI_TEXTS: Record<Language, UiText> = { en: EN, de: DE };

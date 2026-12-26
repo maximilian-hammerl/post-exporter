@@ -24,7 +24,7 @@ export async function load(url: URL | string, options: RequestInit): Promise<Loa
   }
 
   if (!response.ok) {
-    const message = `The server answered with status ${response.status}`;
+    const message = `Status ${response.status}`;
     // The server is overloaded or has a problem. Others, such as 404, would not change
     const isTemporary = response.status === 429 || response.status >= 500;
 

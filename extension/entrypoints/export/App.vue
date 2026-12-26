@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
-import { isFatalError } from '@/utils/connection/error';
+import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
+import { describeError } from '@/utils/describe-error';
+import { getErrorMessage } from '@/utils/error-message';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
-import { LABELS } from '@/utils/exporter/label';
 import type { ExportOptions } from '@/utils/exporter/option';
 import { saveFile } from '@/utils/save';
 import { loadGroups } from '@/utils/scraper/group';
@@ -19,7 +20,7 @@ import {
   type GroupEntry,
   searchThreads,
 } from '@/utils/thread-list';
-import { describeError, UI_TEXT } from '@/utils/ui-text';
+import { labels, language, languageStorage, uiText } from '@/utils/ui-language';
 
 // Users cannot change these yet
 const HEAD = { author: true, postedAt: true, url: true };
@@ -75,7 +76,10 @@ async function loadList() {
     areGroupsLoading.value = false;
     await Promise.all(entries.value.map((entry) => loadEntry(entry, loadPage)));
   } catch (cause) {
-    error.value = cause;
+    error.value =
+      isFatalError(cause) || cause instanceof NoForumError
+        ? cause
+        : new GroupListError(getErrorMessage(cause));
   } finally {
     areGroupsLoading.value = false;
   }
@@ -130,9 +134,9 @@ async function startExport() {
   try {
     const { zip, ...rest } = await exportThreads(
       createSelections(entries.value, selectedIds.value),
-      findUnreadable(entries.value, groupWarnings.value, selectedIds.value),
+      findUnreadable(entries.value, groupWarnings.value, selectedIds.value, labels.value),
       { ...FIXED_OPTIONS, ...options.value },
-      LABELS.de,
+      labels.value,
       openConnection(signal),
       (value) => {
         progress.value = value;
@@ -161,16 +165,32 @@ async function startExport() {
 
 onMounted(loadList);
 onMounted(async () => {
-  options.value = { ...(await optionStorage.getValue()) };
+  // Options that are newer than the saved ones get their default
+  options.value = { ...optionStorage.fallback, ...(await optionStorage.getValue()) };
+  language.value = await languageStorage.getValue();
 });
 watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
+watch(language, (value) => languageStorage.setValue(value));
+watchEffect(() => {
+  document.documentElement.lang = language.value;
+});
 </script>
 
 <template>
   <main class="mx-auto max-w-3xl space-y-4 px-4 pt-8">
     <header>
-      <h1 class="text-2xl font-semibold">Post Exporter</h1>
-      <p class="text-neutral-600 dark:text-neutral-400">{{ UI_TEXT.keepTabOpen }}</p>
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Post Exporter</h1>
+        <select
+          v-model="language"
+          class="rounded-md border border-neutral-400 bg-white px-2 py-1 dark:border-neutral-600 dark:bg-neutral-900"
+          :aria-label="uiText.language"
+        >
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <p class="text-neutral-600 dark:text-neutral-400">{{ uiText.keepTabOpen }}</p>
     </header>
 
     <p
@@ -178,13 +198,13 @@ watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
       role="alert"
       class="rounded-lg border border-red-700 p-4 text-red-700 dark:border-red-400 dark:text-red-400"
     >
-      {{ describeError(error) }}
+      {{ describeError(error, labels) }}
     </p>
-    <p v-if="isCancelled" role="status">{{ UI_TEXT.cancelled }}</p>
+    <p v-if="isCancelled" role="status">{{ uiText.cancelled }}</p>
     <ExportSummary v-if="result" :result="result" />
 
     <details v-if="groupWarnings.length > 0" open class="text-red-700 dark:text-red-400">
-      <summary>{{ UI_TEXT.unreadableGroups(groupWarnings.length) }}</summary>
+      <summary>{{ uiText.unreadableGroups(groupWarnings.length) }}</summary>
       <ul class="list-disc pl-5 text-sm">
         <li v-for="(warning, index) in groupWarnings" :key="index">
           {{ warning.excerpt }} ({{ warning.reason }})
@@ -192,16 +212,16 @@ watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
       </ul>
     </details>
 
-    <p v-if="areGroupsLoading" role="status">{{ UI_TEXT.loadingGroups }}</p>
+    <p v-if="areGroupsLoading" role="status">{{ uiText.loadingGroups }}</p>
     <p v-else-if="entries.length === 0 && groupWarnings.length === 0 && !error">
-      {{ UI_TEXT.noGroups }}
+      {{ uiText.noGroups }}
     </p>
 
     <!-- Changes during an export would have no effect -->
     <fieldset v-if="entries.length > 0" :disabled="controller !== undefined" class="space-y-4">
       <div class="flex flex-wrap gap-x-6 gap-y-2">
         <label
-          v-for="(text, option) in UI_TEXT.options"
+          v-for="(text, option) in uiText.options"
           :key="option"
           class="flex items-center gap-2"
         >
@@ -214,17 +234,17 @@ watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
           v-model="query"
           type="search"
           class="min-w-60 grow rounded-md border border-neutral-400 px-3 py-2 dark:border-neutral-600"
-          :placeholder="UI_TEXT.search"
-          :aria-label="UI_TEXT.search"
+          :placeholder="uiText.search"
+          :aria-label="uiText.search"
         />
         <button type="button" class="button" :disabled="isLoading" @click="selectFound(true)">
-          {{ isSearching ? UI_TEXT.selectFound : UI_TEXT.selectAll }}
+          {{ isSearching ? uiText.selectFound : uiText.selectAll }}
         </button>
         <button type="button" class="button" :disabled="isLoading" @click="selectFound(false)">
-          {{ isSearching ? UI_TEXT.unselectFound : UI_TEXT.unselectAll }}
+          {{ isSearching ? uiText.unselectFound : uiText.unselectAll }}
         </button>
       </div>
-      <p v-if="foundEntries.length === 0">{{ UI_TEXT.nothingFound }}</p>
+      <p v-if="foundEntries.length === 0">{{ uiText.nothingFound }}</p>
       <ul v-else class="rounded-lg border border-neutral-300 dark:border-neutral-700">
         <GroupItem
           v-for="entry in foundEntries"
@@ -250,28 +270,28 @@ watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
             :max="progress.total"
           />
           <template v-if="progress">
-            <p role="status">{{ UI_TEXT.progress(progress.finished, progress.total) }}</p>
+            <p role="status">{{ uiText.progress(progress.finished, progress.total) }}</p>
             <p class="truncate text-sm text-neutral-600 dark:text-neutral-400">
               {{
                 progress.current
-                  ? UI_TEXT.currentThread(progress.current.title, progress.page ?? 1)
-                  : UI_TEXT.creatingZip
+                  ? uiText.currentThread(progress.current.title, progress.page ?? 1)
+                  : uiText.creatingZip
               }}
             </p>
           </template>
         </div>
         <button type="button" class="button" @click="controller.abort()">
-          {{ UI_TEXT.cancel }}
+          {{ uiText.cancel }}
         </button>
       </template>
       <template v-else>
         <p class="grow" role="status">
           {{
             isLoading
-              ? UI_TEXT.loadingThreads(loadedCount, entries.length)
+              ? uiText.loadingThreads(loadedCount, entries.length)
               : hasNoFormat
-                ? UI_TEXT.missingFormat
-                : UI_TEXT.selected(selectedIds.size, threadCount)
+                ? uiText.missingFormat
+                : uiText.selected(selectedIds.size, threadCount)
           }}
         </p>
         <button
@@ -280,7 +300,7 @@ watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
           :disabled="isLoading || hasNoFormat || selectedIds.size === 0"
           @click="startExport"
         >
-          {{ UI_TEXT.startExport }}
+          {{ uiText.startExport }}
         </button>
       </template>
     </footer>

@@ -9,6 +9,11 @@ export class NoForumError extends Error {
   }
 }
 
+/** The list of groups could not be loaded, possibly because the user clicked the icon on another website */
+export class GroupListError extends Error {
+  override name = 'GroupListError';
+}
+
 /** Loading a file failed, but could work later, for example because the internet connection was lost for a moment */
 export class TemporaryError extends Error {
   override name = 'TemporaryError';

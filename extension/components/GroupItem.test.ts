@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GroupEntry } from '@/utils/thread-list';
+import { language } from '@/utils/ui-language';
 import GroupItem from './GroupItem.vue';
 
 const INFO = { author: 'Anna', postedAt: '2026-08-18T16:03', url: new URL('https://forum.test/') };
@@ -10,6 +11,7 @@ const THREADS = [
 ];
 const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: INFO.url };
 
+language.value = 'de';
 enableAutoUnmount(afterEach);
 
 function mountGroup(entry: Partial<GroupEntry> = {}, selectedIds: number[] = []) {

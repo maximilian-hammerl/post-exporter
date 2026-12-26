@@ -17,7 +17,7 @@ Items marked **(proposed)** have not been agreed yet. The plan is updated after 
 - Forums with the standard Yooco design and forums with a design of their own
 - Save everything as one ZIP file
 - Progress, cancelling, and a list of threads that failed and why
-- German and English, with a switch in a settings menu
+- German and English, with a switch. Follows the browser at first
 
 **Later, if there is demand**
 
@@ -74,7 +74,7 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 | Decision                          | Reason                                                                        |
 |-----------------------------------|-------------------------------------------------------------------------------|
 | `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
-| `storage`                         | Remembers the options for the next export                                     |
+| `storage`                         | Remembers the options and the language                                        |
 | Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |

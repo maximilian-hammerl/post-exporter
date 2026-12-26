@@ -1,6 +1,6 @@
 import type { Connection } from '../connection/connection';
 import { type FatalError, isFatalError } from '../connection/error';
-import { getErrorMessage } from '../error-message';
+import { describeError } from '../describe-error';
 import type { Group } from '../scraper/group';
 import type { Warning } from '../scraper/page';
 import { loadPosts } from '../scraper/post';
@@ -100,7 +100,7 @@ export async function exportThreads(
           break;
         }
 
-        result.failed.push({ group, thread, reason: getErrorMessage(error) });
+        result.failed.push({ group, thread, reason: describeError(error, labels) });
         continue;
       }
 

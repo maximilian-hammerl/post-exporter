@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { isFatalError } from '@/utils/connection/error';
-import { LABELS } from '@/utils/exporter/label';
+import { describeError } from '@/utils/describe-error';
 import { createSubtitle } from '@/utils/exporter/subtitle';
 import type { Thread } from '@/utils/scraper/thread';
 import type { GroupEntry } from '@/utils/thread-list';
-import { describeError, UI_TEXT } from '@/utils/ui-text';
+import { labels, uiText } from '@/utils/ui-language';
 
 const props = defineProps<{
   /** While searching, only contains the threads that were found */
@@ -57,12 +57,12 @@ function isChecked(event: Event): boolean {
       >
         <span class="min-w-0 grow font-medium wrap-anywhere">{{ entry.group.title }}</span>
         <span class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400">
-          <template v-if="entry.isLoading">{{ UI_TEXT.loading }}</template>
+          <template v-if="entry.isLoading">{{ uiText.loading }}</template>
           <template v-else-if="entry.threads.length > 0">
-            {{ UI_TEXT.selectedInGroup(selectedCount, entry.threads.length) }}
+            {{ uiText.selectedInGroup(selectedCount, entry.threads.length) }}
           </template>
           <template v-else-if="!entry.error && entry.warnings.length === 0">
-            {{ UI_TEXT.noThreads }}
+            {{ uiText.noThreads }}
           </template>
         </span>
         <span aria-hidden="true" class="transition-transform" :class="{ 'rotate-90': isOpen }"
@@ -73,21 +73,23 @@ function isChecked(event: Event): boolean {
         :href="entry.group.url.href"
         target="_blank"
         rel="noreferrer"
-        :title="UI_TEXT.openInForum"
-        :aria-label="`${entry.group.title}: ${UI_TEXT.openInForum}`"
+        :title="uiText.openInForum"
+        :aria-label="`${entry.group.title}: ${uiText.openInForum}`"
         >↗</a
       >
     </div>
     <p v-if="entry.error" class="px-11 pb-3 text-sm text-red-700 dark:text-red-400">
-      {{ UI_TEXT.failedGroup }}
+      {{ uiText.failedGroup }}
       <!-- Otherwise, the page already explains it at the top -->
-      <template v-if="!isFatalError(entry.error)">({{ describeError(entry.error) }})</template>
+      <template v-if="!isFatalError(entry.error)"
+        >({{ describeError(entry.error, labels) }})</template
+      >
     </p>
     <details
       v-if="entry.warnings.length > 0"
       class="px-11 pb-3 text-sm text-red-700 dark:text-red-400"
     >
-      <summary>{{ UI_TEXT.unreadableThreads(entry.warnings.length) }}</summary>
+      <summary>{{ uiText.unreadableThreads(entry.warnings.length) }}</summary>
       <ul class="list-disc pl-5">
         <li v-for="(warning, index) in entry.warnings" :key="index">
           {{ warning.excerpt }} ({{ warning.reason }})
@@ -111,7 +113,7 @@ function isChecked(event: Event): boolean {
           <span class="min-w-0 wrap-anywhere">
             {{ thread.title }}
             <span class="block text-sm text-neutral-600 dark:text-neutral-400">
-              {{ createSubtitle(thread, { author: true, postedAt: true }, LABELS.de) }}
+              {{ createSubtitle(thread, { author: true, postedAt: true }, labels) }}
             </span>
           </span>
         </label>
@@ -119,8 +121,8 @@ function isChecked(event: Event): boolean {
           :href="thread.url.href"
           target="_blank"
           rel="noreferrer"
-          :title="UI_TEXT.openInForum"
-          :aria-label="`${thread.title}: ${UI_TEXT.openInForum}`"
+          :title="uiText.openInForum"
+          :aria-label="`${thread.title}: ${uiText.openInForum}`"
           >↗</a
         >
       </li>
