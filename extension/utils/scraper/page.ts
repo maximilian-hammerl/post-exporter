@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../error-message';
 import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
 import { normalizeSpaces } from './text';
 
@@ -111,7 +112,7 @@ export function parseElements<Item>(
       items.push(parse(element));
     } catch (error) {
       warnings.push({
-        reason: error instanceof Error ? error.message : String(error),
+        reason: getErrorMessage(error),
         excerpt: normalizeSpaces(element.textContent).slice(0, EXCERPT_LENGTH),
         pageUrl,
       });

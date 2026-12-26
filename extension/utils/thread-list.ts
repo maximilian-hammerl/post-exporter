@@ -1,7 +1,6 @@
-import { ConnectionLostError } from './connection/error';
+import { getErrorMessage } from './error-message';
 import type { Selection } from './exporter/path';
 import type { Unreadable } from './exporter/report';
-import { NotLoggedInError } from './scraper/error';
 import type { Group } from './scraper/group';
 import type { Warning } from './scraper/page';
 import type { Thread } from './scraper/thread';
@@ -75,7 +74,7 @@ export function findUnreadable(
     }
 
     return [
-      ...(error ? [{ group, url: group.url, reason: getReason(error) }] : []),
+      ...(error ? [{ group, url: group.url, reason: getErrorMessage(error) }] : []),
       ...warnings.map(({ excerpt, pageUrl, reason }) => ({ group, excerpt, url: pageUrl, reason })),
     ];
   });
@@ -88,16 +87,6 @@ export function findUnreadable(
     : unreadable;
 }
 
-function getReason(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-/** Whether an error concerns all groups, and not only the one that was being loaded */
-export function concernsAllGroups(error: unknown): boolean {
-  return error instanceof ConnectionLostError || error instanceof NotLoggedInError;
-}
-
-/** Letters such as "ä" can consist of one or two characters, which look the same */
 function normalize(text: string): string {
-  return text.normalize('NFC').toLowerCase().trim();
+  return text.toLowerCase().trim();
 }

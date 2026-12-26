@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../error-message';
 import { TemporaryError } from './error';
 import { load } from './load';
 import type { LoadRequest, LoadResponse } from './message';
@@ -20,7 +21,7 @@ export async function answer({ url }: LoadRequest): Promise<LoadResponse> {
   } catch (error) {
     return {
       isLoaded: false,
-      reason: error instanceof Error ? error.message : String(error),
+      reason: getErrorMessage(error),
       isTemporary: error instanceof TemporaryError,
     };
   }

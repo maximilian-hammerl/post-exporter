@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../error-message';
 import { TemporaryError } from './error';
 
 /** In milliseconds. Long enough for large images with a slow connection */
@@ -19,7 +20,7 @@ export async function load(url: URL | string, options: RequestInit): Promise<Loa
     response = await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT) });
     content = await response.blob();
   } catch (error) {
-    throw new TemporaryError(error instanceof Error ? error.message : String(error));
+    throw new TemporaryError(getErrorMessage(error));
   }
 
   if (!response.ok) {

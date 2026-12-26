@@ -1,4 +1,5 @@
 import { ConnectionLostError } from '../connection/error';
+import { getErrorMessage } from '../error-message';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createHtml } from './html';
@@ -95,6 +96,6 @@ async function downloadImage(url: URL, loadImage: LoadImage): Promise<Download> 
       throw error;
     }
 
-    return { reason: error instanceof Error ? error.message : String(error) };
+    return { reason: getErrorMessage(error) };
   }
 }

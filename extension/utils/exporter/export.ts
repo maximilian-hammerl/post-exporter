@@ -1,6 +1,6 @@
 import type { Connection } from '../connection/connection';
-import { ConnectionLostError } from '../connection/error';
-import { NotLoggedInError } from '../scraper/error';
+import { type FatalError, isFatalError } from '../connection/error';
+import { getErrorMessage } from '../error-message';
 import type { Group } from '../scraper/group';
 import type { Warning } from '../scraper/page';
 import { loadPosts } from '../scraper/post';
@@ -45,7 +45,7 @@ export type ExportResult = {
   incomplete: IncompleteThread[];
   /** Why the export ended early. The ZIP file then only contains the threads before that */
   stop?: {
-    error: ConnectionLostError | NotLoggedInError;
+    error: FatalError;
     /** Threads that were not exported because of it */
     threads: ThreadReport[];
   };
@@ -95,13 +95,12 @@ export async function exportThreads(
       } catch (error) {
         signal.throwIfAborted();
 
-        if (error instanceof ConnectionLostError || error instanceof NotLoggedInError) {
+        if (isFatalError(error)) {
           result.stop = { error, threads: paths.slice(index) };
           break;
         }
 
-        const reason = error instanceof Error ? error.message : String(error);
-        result.failed.push({ group, thread, reason });
+        result.failed.push({ group, thread, reason: getErrorMessage(error) });
         continue;
       }
 

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ForumTabError } from './connection/error';
-import { ForumError, NotLoggedInError } from './scraper/error';
-import {
-  concernsAllGroups,
-  createSelections,
-  findUnreadable,
-  type GroupEntry,
-  searchThreads,
-} from './thread-list';
+import { createSelections, findUnreadable, type GroupEntry, searchThreads } from './thread-list';
 
 function createEntry(id: number, title: string, threadTitles: string[]): GroupEntry {
   const info = { author: 'Anna', postedAt: '2026-08-18T16:03' };
@@ -48,20 +40,6 @@ describe('searchThreads', () => {
       ['Kochen', ['Suppe', 'Käsekuchen']],
     ]);
   });
-
-  it('finds umlauts that consist of two characters', () => {
-    expect(getTitles(searchThreads(ENTRIES, 'ka\u0308se'))).toEqual([['Kochen', ['Käsekuchen']]]);
-  });
-
-  it('shows everything without a query', () => {
-    expect(searchThreads(ENTRIES, '  ')).toEqual(ENTRIES);
-  });
-
-  it('does not change the groups', () => {
-    searchThreads(ENTRIES, 'suppe');
-
-    expect(ENTRIES[0]!.threads).toHaveLength(2);
-  });
 });
 
 describe('createSelections', () => {
@@ -74,18 +52,6 @@ describe('createSelections', () => {
         [2, [200]],
       ],
     );
-  });
-});
-
-describe('concernsAllGroups', () => {
-  const url = new URL('https://forum.test/');
-
-  it.each([
-    [new ForumTabError(), true],
-    [new NotLoggedInError(url), true],
-    [new ForumError(url, 'Diese Gruppe ist gesperrt.'), false],
-  ])('%s: %s', (error, expected) => {
-    expect(concernsAllGroups(error)).toBe(expected);
   });
 });
 

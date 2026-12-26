@@ -3,6 +3,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import { connect } from '@/utils/connection/connection';
+import { isFatalError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
@@ -12,7 +13,6 @@ import { loadGroups } from '@/utils/scraper/group';
 import type { LoadPage, Warning } from '@/utils/scraper/page';
 import { loadThreads, type Thread } from '@/utils/scraper/thread';
 import {
-  concernsAllGroups,
   createSelections,
   findUnreadable,
   type GroupEntry,
@@ -52,16 +52,14 @@ const isCancelled = ref(false);
 
 const foundEntries = computed(() => searchThreads(entries.value, query.value));
 const isSearching = computed(() => query.value.trim() !== '');
-const threadCount = computed(() => countThreads(entries.value));
+const threadCount = computed(() =>
+  entries.value.reduce((count, { threads }) => count + threads.length, 0),
+);
 const loadedCount = computed(() => entries.value.filter(({ isLoading }) => !isLoading).length);
 // Otherwise, "select all" and the export would leave out threads that appear later
 const isLoading = computed(
   () => areGroupsLoading.value || loadedCount.value < entries.value.length,
 );
-
-function countThreads(list: GroupEntry[]): number {
-  return list.reduce((count, { threads }) => count + threads.length, 0);
-}
 
 function openConnection(signal?: AbortSignal) {
   const forumUrl = parseForumUrl(parameters.get('url') ?? '');
@@ -95,7 +93,7 @@ async function loadEntry(entry: GroupEntry, loadPage: LoadPage) {
   } catch (cause) {
     loadedEntry.error = cause;
 
-    if (concernsAllGroups(cause)) {
+    if (isFatalError(cause)) {
       error.value = cause;
     }
   }
@@ -127,6 +125,8 @@ async function startExport() {
   error.value = undefined;
   result.value = undefined;
   isCancelled.value = false;
+  // The browser then asks before it closes the page, which would lose everything exported so far
+  window.onbeforeunload = (event) => event.preventDefault();
 
   try {
     const { zip, ...rest } = await exportThreads(
@@ -152,6 +152,7 @@ async function startExport() {
       error.value = cause;
     }
   } finally {
+    window.onbeforeunload = null;
     controller.value = undefined;
     progress.value = undefined;
     // The result is above the list, which can be very long

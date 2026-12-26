@@ -1,4 +1,5 @@
 import { ForumTabError, ForumUnreachableError, NoForumError } from './connection/error';
+import { getErrorMessage } from './error-message';
 import { ForumError, NotLoggedInError } from './scraper/error';
 
 /** Everything the extension's page says. Uses the words of the old app: threads are "Beiträge", posts are "Antworten" */
@@ -66,5 +67,5 @@ export function describeError(error: unknown): string {
     return error.reason;
   }
 
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }

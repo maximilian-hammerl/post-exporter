@@ -1,3 +1,5 @@
+import { NotLoggedInError } from '../scraper/error';
+
 /** The user clicked the icon on a page that cannot be a forum, for example one of the browser itself */
 export class NoForumError extends Error {
   override name = 'NoForumError';
@@ -40,4 +42,11 @@ export class ImagePermissionError extends Error {
   constructor(readonly url: URL) {
     super(`No permission to load images from "${url.hostname}"`);
   }
+}
+
+/** Further requests to the forum would fail as well, until the user does something about it */
+export type FatalError = ConnectionLostError | NotLoggedInError;
+
+export function isFatalError(error: unknown): error is FatalError {
+  return error instanceof ConnectionLostError || error instanceof NotLoggedInError;
 }
