@@ -8,8 +8,12 @@ const EN = {
   /** Replaces the name of an author if the forum shows none */
   unknownAuthor: 'Unknown',
   image: 'Image',
+  smiley: 'Smiley',
+  video: 'Video',
   /** As in "Image at https://…" */
   at: 'at',
+  missingPosts: (count: number) =>
+    count === 1 ? 'Note: 1 post could not be read' : `Note: ${count} posts could not be read`,
 };
 
 /** Words that the extension adds to exported files */
@@ -20,7 +24,13 @@ const DE: Labels = {
   on: 'am',
   unknownAuthor: 'Unbekannt',
   image: 'Bild',
+  smiley: 'Smiley',
+  video: 'Video',
   at: 'unter',
+  missingPosts: (count) =>
+    count === 1
+      ? 'Hinweis: 1 Beitrag konnte nicht gelesen werden'
+      : `Hinweis: ${count} Beiträge konnten nicht gelesen werden`,
 };
 
 export const LABELS: Record<Language, Labels> = { en: EN, de: DE };

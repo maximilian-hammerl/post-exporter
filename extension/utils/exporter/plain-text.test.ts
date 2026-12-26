@@ -35,11 +35,33 @@ describe('convertToLines', () => {
     ],
     ['text next to a block', 'Eins<div>Zwei</div>Drei', ['Eins', 'Zwei', 'Drei']],
     ['nested blocks', '<div><blockquote><p>Eins</p></blockquote>Zwei</div>', ['Eins', 'Zwei']],
-    ['lists', '<ul><li>Eins</li><li>Zwei</li></ul>', ['Eins', 'Zwei']],
+    [
+      'lists',
+      'Vorher<ul><li>Eins</li><li><p>Zwei</p></li></ul>Nachher',
+      ['Vorher', '- Eins', '- Zwei', 'Nachher'],
+    ],
+    [
+      'numbered lists',
+      '<ol start="3">\n<li>Eins</li>\n<li>Zwei<br>Drei</li>\n</ol>',
+      ['3. Eins', '4. Zwei', 'Drei'],
+    ],
+    [
+      'nested lists',
+      '<ol><li>Eins<ul><li>Zwei</li></ul></li><li>Drei</li></ol>',
+      ['1. Eins', '- Zwei', '2. Drei'],
+    ],
+    ['images in lists', '<ul><li><img alt="A"></li><li>Eins</li></ul>', ['- [A]', '- Eins']],
+    ['nothing for empty list items', '<ul><li></li></ul>Eins', ['Eins']],
+    ['dividing lines', '<p>Eins</p><hr><p>Zwei</p>', ['Eins', '---', 'Zwei']],
     ['spaces like a browser', '<p>\n  Eins \n <b> und</b> \t zwei&nbsp;\n</p>', ['Eins und zwei']],
     ['special characters', '<p>&lt;b&gt; &amp; „Grüße“ 😀</p>', ['<b> & „Grüße“ 😀']],
     ['preformatted text', '<pre>Eins\n  Zwei\n\nDrei</pre>', ['Eins', '  Zwei', '', 'Drei']],
-    ['no invisible text', '<style>p {}</style><!-- Eins --><p>Zwei</p>', ['Zwei']],
+    [
+      'no invisible text',
+      '<p>Eins</p><style>p {}</style><script>alert()</script><!-- Zwei -->',
+      ['Eins'],
+    ],
+    ['preformatted text in other elements', '<pre>Eins<b>\n  Zwei</b></pre>', ['Eins', '  Zwei']],
     ['nothing for empty content', '<p>&nbsp;</p><p><br></p>', []],
   ])('creates %s', (_, html, lines) => {
     expect(convert(html)).toEqual(lines);
@@ -60,6 +82,59 @@ describe('convertToLines', () => {
       description,
       'nachher',
     ]);
+  });
+
+  it.each([
+    ['<a href="https://a.example/x">hier</a>', 'hier (https://a.example/x)'],
+    ['<a href="https://a.example/x">hier </a>', 'hier (https://a.example/x)'],
+    ['<a href="/forum/b-2-t.html">hier</a>', 'hier (https://forum.example/forum/b-2-t.html)'],
+    ['<a href="/">hier</a>', 'hier (https://forum.example/)'],
+    ['<a href="mailto:a@b.example">Mail</a>', 'Mail (mailto:a@b.example)'],
+    ['<a href="https://www.a.example/">a.example</a>', 'a.example'],
+    ['<a href="https://a.example/ü">https://a.example/ü</a>', 'https://a.example/ü'],
+    ['<a href="mailto:a@b.example">a@b.example</a>', 'a@b.example'],
+    ['<a href="#oben">hier</a>', 'hier'],
+    ['<a href="javascript:alert()">hier</a>', 'hier'],
+    ['<a name="oben">hier</a>', 'hier'],
+    ['<a href="https://a.example/x"></a>hier', 'hier'],
+  ])('shows hidden addresses of links in %s', (html, text) => {
+    expect(convert(`<p>Lest ${html} weiter</p>`)).toEqual([`Lest ${text} weiter`]);
+  });
+
+  it('shows where linked images lead to', () => {
+    expect(convert('<a href="https://a.example/x"><img src="/a.png" alt="A"></a>')).toEqual([
+      '[A unter https://forum.example/a.png]',
+      '(https://a.example/x)',
+    ]);
+    expect(convert('<a href="/a.png"><img src="/a.png" alt="A"></a>')).toEqual([
+      '[A unter https://forum.example/a.png]',
+    ]);
+  });
+
+  it.each([
+    [
+      '<iframe src="//www.youtube.com/embed/x"><p>Alt</p></iframe>',
+      'https://www.youtube.com/embed/x',
+    ],
+    ['<video src="/a.mp4">Alt</video>', 'https://forum.example/a.mp4'],
+    ['<video><source src="/a.mp4"></video>', 'https://forum.example/a.mp4'],
+  ])('shows the address of the video in %s', (html, url) => {
+    expect(convert(`Vorher ${html} nachher`)).toEqual([
+      'Vorher',
+      `[Video unter ${url}]`,
+      'nachher',
+    ]);
+  });
+
+  it.each([
+    ['/templates/core/images/smilies/biggrin.gif', '', '[Smiley: biggrin]'],
+    ['http://static2.yooco.de/n/1/images/smilies/orig/0baa16d5c4.gif', '', '[Smiley]'],
+    ['/templates/core/images/smilies/biggrin.gif', ':D', '[Smiley: :D]'],
+  ])('keeps the smiley %s with name "%s" within the sentence', (source, name, text) => {
+    const html = `Hallo <img src="${source}" alt="${name}"> du`;
+
+    expect(convert(html)).toEqual([`Hallo ${text} du`]);
+    expect(convert(html, false)).toEqual([`Hallo ${text} du`]);
   });
 
   it.each([
