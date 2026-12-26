@@ -30,6 +30,8 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/test-utils": "2.6.0",
     "@wxt-dev/module-vue": "1.0.3",
     "jsdom": "31.3.0",
     "oxfmt": "0.84.0",

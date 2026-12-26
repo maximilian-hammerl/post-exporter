@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { isFatalError } from '@/utils/connection/error';
 import { LABELS } from '@/utils/exporter/label';
 import { createSubtitle } from '@/utils/exporter/subtitle';
 import type { Thread } from '@/utils/scraper/thread';
-import { concernsAllGroups, type GroupEntry } from '@/utils/thread-list';
+import type { GroupEntry } from '@/utils/thread-list';
 import { describeError, UI_TEXT } from '@/utils/ui-text';
 
 const props = defineProps<{
@@ -80,7 +81,7 @@ function isChecked(event: Event): boolean {
     <p v-if="entry.error" class="px-11 pb-3 text-sm text-red-700 dark:text-red-400">
       {{ UI_TEXT.failedGroup }}
       <!-- Otherwise, the page already explains it at the top -->
-      <template v-if="!concernsAllGroups(entry.error)">({{ describeError(entry.error) }})</template>
+      <template v-if="!isFatalError(entry.error)">({{ describeError(entry.error) }})</template>
     </p>
     <details
       v-if="entry.warnings.length > 0"

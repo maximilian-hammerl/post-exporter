@@ -1,0 +1,214 @@
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type ExportResult, exportThreads } from '@/utils/exporter/export';
+import { saveFile } from '@/utils/save';
+import { NotLoggedInError } from '@/utils/scraper/error';
+import { loadGroups } from '@/utils/scraper/group';
+import { loadThreads } from '@/utils/scraper/thread';
+import App from './App.vue';
+
+// These have tests of their own
+vi.mock('@/utils/exporter/export');
+vi.mock('@/utils/save');
+vi.mock('@/utils/scraper/group');
+vi.mock('@/utils/scraper/thread');
+
+const FORUM_URL = new URL('https://forum.test/');
+const INFO = { author: 'Anna', postedAt: '2026-08-18T16:03', url: FORUM_URL };
+const COOKING = { id: 1, title: 'Kochen', ...INFO };
+const GAMES = { id: 2, title: 'Spiele', ...INFO };
+const SOUP = { id: 11, title: 'Suppe', ...INFO };
+const CAKE = { id: 12, title: 'Kuchen', ...INFO };
+const CHESS = { id: 21, title: 'Schach', ...INFO };
+const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: FORUM_URL };
+
+async function open() {
+  const page = mount(App);
+  await flushPromises();
+
+  return page;
+}
+
+function findButton(page: VueWrapper, text: string) {
+  return page.findAll('button').find((button) => button.text() === text)!;
+}
+
+function isDisabled(page: VueWrapper, text: string): boolean {
+  return findButton(page, text).element.disabled;
+}
+
+enableAutoUnmount(afterEach);
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubGlobal('scrollTo', vi.fn<() => void>());
+  history.replaceState(undefined, '', `?tab=1&url=${FORUM_URL}`);
+  vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [] });
+  vi.mocked(loadThreads).mockImplementation(async ({ id }) =>
+    id === COOKING.id
+      ? { items: [SOUP, CAKE], warnings: [WARNING] }
+      : { items: [CHESS], warnings: [] },
+  );
+});
+
+describe('list', () => {
+  it('can only be exported once everything is loaded and something is selected', async () => {
+    const lastGroup = Promise.withResolvers<Awaited<ReturnType<typeof loadThreads>>>();
+    vi.mocked(loadThreads).mockResolvedValueOnce({ items: [SOUP], warnings: [] });
+    vi.mocked(loadThreads).mockReturnValueOnce(lastGroup.promise);
+    const page = await open();
+
+    await page.get('li input').setValue(true);
+    expect(isDisabled(page, 'Alle auswählen')).toBe(true);
+    expect(isDisabled(page, 'Export starten')).toBe(true);
+
+    lastGroup.resolve({ items: [CHESS], warnings: [] });
+    await flushPromises();
+    expect(isDisabled(page, 'Export starten')).toBe(false);
+
+    await findButton(page, 'Alle abwählen').trigger('click');
+    expect(isDisabled(page, 'Export starten')).toBe(true);
+  });
+
+  it('exports everything, and passes on what could not be read', async () => {
+    const page = await open();
+
+    await findButton(page, 'Alle auswählen').trigger('click');
+    await findButton(page, 'Export starten').trigger('click');
+
+    const [selections, unreadable] = vi.mocked(exportThreads).mock.lastCall!;
+    expect(selections).toEqual([
+      { group: COOKING, threads: [SOUP, CAKE] },
+      { group: GAMES, threads: [CHESS] },
+    ]);
+    expect(unreadable).toHaveLength(1);
+  });
+
+  it('only selects what was found, and keeps what was selected before', async () => {
+    const page = await open();
+
+    for (const query of ['Schach', 'Kuchen']) {
+      await page.get('input[type=search]').setValue(query);
+      expect(page.text()).toContain(query);
+      await findButton(page, 'Alle Treffer auswählen').trigger('click');
+    }
+
+    await findButton(page, 'Export starten').trigger('click');
+
+    expect(vi.mocked(exportThreads).mock.lastCall![0]).toEqual([
+      { group: COOKING, threads: [CAKE] },
+      { group: GAMES, threads: [CHESS] },
+    ]);
+  });
+
+  it('says if nothing was found', async () => {
+    const page = await open();
+
+    await page.get('input[type=search]').setValue('Garten');
+
+    expect(page.text()).toContain('Nichts gefunden.');
+  });
+
+  it('says which groups could not be read', async () => {
+    vi.mocked(loadGroups).mockResolvedValue({ items: [], warnings: [WARNING] });
+    const page = await open();
+
+    expect(page.text()).toContain('Brot (Ohne Autor)');
+    expect(page.text()).not.toContain('Du bist in keiner Gruppe.');
+  });
+
+  it('still shows the other groups if one cannot be loaded', async () => {
+    vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
+    const page = await open();
+
+    expect(page.text()).toContain('0 von 1 Beitrag ausgewählt');
+    expect(page.find('[role=alert]').exists()).toBe(false);
+  });
+
+  it('explains once that the user is logged out', async () => {
+    vi.mocked(loadThreads).mockRejectedValue(new NotLoggedInError(FORUM_URL));
+    const page = await open();
+
+    expect(page.text().match(/Du bist nicht eingeloggt/g)).toHaveLength(1);
+  });
+
+  it('explains what to do if the page is not a forum', async () => {
+    history.replaceState(undefined, '', '?tab=1&url=');
+    const page = await open();
+
+    expect(page.get('[role=alert]').text()).toContain('Öffne zuerst dein Forum');
+  });
+});
+
+describe('export', () => {
+  /** Starts an export that waits until the test decides how it ends */
+  async function start() {
+    const { promise, resolve, reject } = Promise.withResolvers<ExportResult>();
+    vi.mocked(exportThreads).mockReturnValue(promise);
+    const page = await open();
+    await findButton(page, 'Alle auswählen').trigger('click');
+    await findButton(page, 'Export starten').trigger('click');
+    const [, , , , , onProgress, signal] = vi.mocked(exportThreads).mock.lastCall!;
+
+    return { page, resolve, reject, onProgress, signal };
+  }
+
+  /** Whether the browser would ask before it closes the page */
+  function isClosingPrevented(): boolean {
+    return !dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  }
+
+  it('shows the progress, and locks the list', async () => {
+    const { page, onProgress } = await start();
+
+    onProgress({ finished: 1, total: 3, current: CAKE, page: 4 });
+    await flushPromises();
+
+    expect(page.text()).toContain('„Kuchen“, Seite 4');
+    expect(page.get('fieldset').element.disabled).toBe(true);
+  });
+
+  it('saves the ZIP file and shows the result', async () => {
+    const { page, resolve } = await start();
+    const zip = new Blob();
+    expect(isClosingPrevented()).toBe(true);
+
+    resolve({ zip, exportedCount: 3, failed: [], incomplete: [] });
+    await flushPromises();
+
+    expect(page.text()).toContain('3 Beiträge wurden exportiert.');
+    expect(saveFile).toHaveBeenCalledExactlyOnceWith(zip, expect.stringMatching(/\.zip$/));
+    expect(scrollTo).toHaveBeenCalled();
+    expect(isClosingPrevented()).toBe(false);
+  });
+
+  it('saves nothing if no thread was exported', async () => {
+    const { resolve } = await start();
+
+    resolve({ exportedCount: 0, failed: [], incomplete: [] });
+    await flushPromises();
+
+    expect(saveFile).not.toHaveBeenCalled();
+  });
+
+  it('can be cancelled', async () => {
+    const { page, reject, signal } = await start();
+
+    await findButton(page, 'Abbrechen').trigger('click');
+    reject(signal.reason);
+    await flushPromises();
+
+    expect(signal.aborted).toBe(true);
+    expect(page.text()).toContain('Der Export wurde abgebrochen.');
+    expect(page.find('[role=alert]').exists()).toBe(false);
+  });
+
+  it('shows unexpected errors', async () => {
+    const { page, reject } = await start();
+
+    reject(new Error('Kaputt'));
+    await flushPromises();
+
+    expect(page.get('[role=alert]').text()).toBe('Kaputt');
+  });
+});
