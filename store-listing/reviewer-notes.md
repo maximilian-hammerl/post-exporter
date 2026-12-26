@@ -29,3 +29,9 @@ Requirements: Ubuntu 24.04, Node.js 26 or newer (not the default version 24), pn
 3. `pnpm build:firefox`
 
 The result is in `.output/firefox-mv3`. The code is bundled by WXT and Vite.
+
+## Validation warning
+
+Only for Mozilla. Check the version of Vue before uploading.
+
+The validation warning "Unsafe assignment to innerHTML" comes from the Vue runtime (@vue/runtime-dom 3.5.48), which is included unmodified and minified. The extension's own code does not assign innerHTML and does not use v-html. Content from forum posts is never inserted into the extension's page as HTML.
