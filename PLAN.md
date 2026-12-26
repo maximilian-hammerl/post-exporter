@@ -135,8 +135,6 @@ PLAN.md                 this plan
 
 The code of the desktop app is in the Git tag `v2.27`.
 
-Work happens on the `browser-extension` branch.
-
 ## Milestones
 
 ### 1. Prototype

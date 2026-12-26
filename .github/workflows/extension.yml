@@ -21,8 +21,6 @@ defaults:
 jobs:
   check-and-build:
     name: Check and Build
-    # Branches in this repository, including Dependabot's, are covered by the push trigger
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     # Mozilla's reviewers build the extension on this version too
     runs-on: ubuntu-24.04
 
