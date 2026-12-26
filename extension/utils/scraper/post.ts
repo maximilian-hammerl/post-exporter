@@ -1,6 +1,6 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
 import { UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, parseElements, type Result } from './page';
+import { type LoadPage, loadItems, type Navigation, parseElements, type Result } from './page';
 import type { Thread } from './thread';
 
 export type Post = AuthorAndDate & {
@@ -9,11 +9,19 @@ export type Post = AuthorAndDate & {
   content: HTMLElement;
 };
 
-const NAVIGATION = 'div.pagesBar > a';
+const NAVIGATION: Navigation = {
+  links: 'div.pagesBar > a',
+  path: '/forum/show_thread.html',
+};
 
 /** Loads all posts of a thread, oldest first. Forums can be set to show the newest first instead */
 export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Result<Post>> {
   const { items, warnings } = await loadItems(thread.url, loadPage, parsePosts, NAVIGATION);
+
+  // Every thread has at least one post
+  if (items.length === 0 && warnings.length === 0) {
+    throw new UnexpectedPageError(thread.url, 'any posts');
+  }
 
   return { items: items.toSorted((first, second) => first.id - second.id), warnings };
 }
@@ -21,11 +29,6 @@ export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Res
 /** Reads the posts of one page of a thread, in the order of the page */
 export function parsePosts(page: Document, pageUrl: URL): Result<Post> {
   const elements = page.querySelectorAll('div.forum_postbody > div.forum_postbody_content');
-
-  // Every thread has at least one post
-  if (elements.length === 0) {
-    throw new UnexpectedPageError(pageUrl, 'any posts');
-  }
 
   return parseElements(elements, pageUrl, parsePost);
 }

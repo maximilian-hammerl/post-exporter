@@ -1,4 +1,4 @@
-import { ForumError, NotLoggedInError } from './error';
+import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
 import { normalizeSpaces } from './text';
 
 export type Page = {
@@ -26,6 +26,14 @@ export type Result<Item> = {
   warnings: Warning[];
 };
 
+/** How the pages of a list are linked */
+export type Navigation = {
+  /** Selector for the links to other pages. Has to be specific, because "»" also appears elsewhere */
+  links: string;
+  /** Path of all pages except the first */
+  path: string;
+};
+
 const EXCERPT_LENGTH = 100;
 
 /** Loads a page and makes sure that it is not a login form or an error */
@@ -51,36 +59,34 @@ export async function openPage(url: URL, loadPage: LoadPage): Promise<Page> {
  * Loads a page and all pages after it, and reads the items of each.
  *
  * @param parse Reads the items of one page
- * @param navigation Selector for the links to other pages. Has to be specific, because "»" also appears elsewhere
  */
 export async function loadItems<Item extends { id: number }>(
   firstUrl: URL,
   loadPage: LoadPage,
   parse: (page: Document, pageUrl: URL) => Result<Item>,
-  navigation: string,
+  navigation: Navigation,
 ): Promise<Result<Item>> {
   // An item can move to the next page while the pages are loading, and would then appear twice
   const items = new Map<number, Item>();
   const warnings: Warning[] = [];
-  // Contains text, because two `URL` objects are never the same, even with the same address
-  const visited = new Set<string>();
   let url: URL | undefined = firstUrl;
 
-  while (url) {
-    if (visited.has(url.href)) {
-      throw new Error(`Page links lead back to "${url}"`);
-    }
-
-    visited.add(url.href);
+  for (let pageNumber = 1; url; pageNumber++) {
     const page: Page = await openPage(url, loadPage);
     const result = parse(page.document, page.url);
+
+    // The last page can disappear while the pages are loading. Yooco then shows an empty page, which links to yet
+    // another page, and so on
+    if (result.items.length === 0 && result.warnings.length === 0) {
+      break;
+    }
 
     for (const item of result.items) {
       items.set(item.id, item);
     }
 
     warnings.push(...result.warnings);
-    url = findNextUrl(page, navigation);
+    url = findNextUrl(page, navigation, pageNumber + 1);
   }
 
   return { items: [...items.values()], warnings };
@@ -110,10 +116,33 @@ export function parseElements<Item>(
   return { items, warnings };
 }
 
-/** The last page has no "»" link */
-function findNextUrl(page: Page, navigation: string): URL | undefined {
-  const links = page.document.querySelectorAll(navigation);
-  const path = [...links].find((link) => link.textContent.trim() === '»')?.getAttribute('href');
+/**
+ * Finds the "»" link, which the last page does not have.
+ *
+ * Posts can contain any link, and the user is logged in when it is loaded. So links in posts are ignored, and the
+ * address has to be the expected one.
+ */
+function findNextUrl(page: Page, navigation: Navigation, nextNumber: number): URL | undefined {
+  const link = [...page.document.querySelectorAll(navigation.links)].find(
+    ({ textContent, parentElement }) =>
+      textContent.trim() === '»' && !parentElement?.closest('.forum_postbody_content'),
+  );
 
-  return path ? new URL(path, page.url) : undefined;
+  if (!link) {
+    return undefined;
+  }
+
+  const path = link.getAttribute('href') ?? '';
+  const url = URL.canParse(path, page.url) ? new URL(path, page.url) : undefined;
+
+  if (
+    url?.origin !== page.url.origin ||
+    url.pathname !== navigation.path ||
+    url.searchParams.get('p') !== String(nextNumber)
+  ) {
+    // Ending here instead would look as if everything had been loaded
+    throw new UnexpectedPageError(page.url, `a valid link to page ${nextNumber}`);
+  }
+
+  return url;
 }

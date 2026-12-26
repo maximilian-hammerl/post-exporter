@@ -1,7 +1,7 @@
 import type { AuthorAndDate } from './author-and-date';
 import { parseDate } from './date';
 import { UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, parseElements, type Result } from './page';
+import { type LoadPage, loadItems, type Navigation, parseElements, type Result } from './page';
 import { normalizeSpaces } from './text';
 
 /** The author is the founder of the group, and empty if the forum no longer shows one */
@@ -11,7 +11,10 @@ export type Group = AuthorAndDate & {
   url: URL;
 };
 
-const NAVIGATION = '#tab-pane-1 > .tab-page > .pagesBar > span > a';
+const NAVIGATION: Navigation = {
+  links: '#tab-pane-1 > .tab-page > .pagesBar > span > a',
+  path: '/groups/mygroups.html',
+};
 
 /**
  * Loads all groups of the user.

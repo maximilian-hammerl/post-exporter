@@ -72,35 +72,41 @@ describe('loadItems', () => {
         return { id: Number(textContent) };
       });
 
-    return loadItems(new URL('/list/1.html', FORUM_URL), createLoadPage(pages), parse, 'nav > a');
+    return loadItems(new URL('/list.html', FORUM_URL), createLoadPage(pages), parse, {
+      links: 'nav > a',
+      path: '/list.html',
+    });
   }
 
   it('loads a single page', async () => {
-    const items = await load({ '/list/1.html': '<li>1</li><li>2</li>' });
+    const items = await load({ '/list.html': '<li>1</li><li>2</li>' });
 
     expect(getIds(items)).toEqual([1, 2]);
   });
 
   it('follows the links to all pages', async () => {
     const items = await load({
-      '/list/1.html': '<li>1</li><nav><a href="2.html">2</a><a href="2.html">»</a></nav>',
-      '/list/2.html': '<li>2</li><nav><a href="1.html">«</a><a href="/list/3.html">»</a></nav>',
-      '/list/3.html': '<li>3</li><nav><a href="2.html">«</a><a href="1.html">1</a></nav>',
+      '/list.html':
+        '<li>1</li><nav><a href="list.html?p=2">2</a><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2':
+        '<li>2</li><nav><a href="list.html?p=1">«</a><a href="/list.html?p=3">»</a></nav>',
+      '/list.html?p=3':
+        '<li>3</li><nav><a href="list.html?p=2">«</a><a href="list.html?p=1">1</a></nav>',
     });
 
     expect(getIds(items)).toEqual([1, 2, 3]);
   });
 
   it('ignores "»" outside the navigation', async () => {
-    const items = await load({ '/list/1.html': '<li>1</li><p><a href="other.html">»</a></p>' });
+    const items = await load({ '/list.html': '<li>1</li><p><a href="other.html">»</a></p>' });
 
     expect(getIds(items)).toEqual([1]);
   });
 
   it('returns an item only once if it moved to the next page', async () => {
     const items = await load({
-      '/list/1.html': '<li>1</li><li>2</li><nav><a href="2.html">»</a></nav>',
-      '/list/2.html': '<li>2</li><li>3</li>',
+      '/list.html': '<li>1</li><li>2</li><nav><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2': '<li>2</li><li>3</li>',
     });
 
     expect(getIds(items)).toEqual([1, 2, 3]);
@@ -108,8 +114,8 @@ describe('loadItems', () => {
 
   it('collects the warnings of all pages', async () => {
     const { items, warnings } = await load({
-      '/list/1.html': '<li>1</li><li> Eins\n  zu viel </li><nav><a href="2.html">»</a></nav>',
-      '/list/2.html': `<li>${'x'.repeat(500)}</li><li>2</li>`,
+      '/list.html': '<li>1</li><li> Eins\n  zu viel </li><nav><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2': `<li>${'x'.repeat(500)}</li><li>2</li>`,
     });
 
     expect(items).toEqual([{ id: 1 }, { id: 2 }]);
@@ -117,32 +123,56 @@ describe('loadItems', () => {
       {
         reason: 'Not a number',
         excerpt: 'Eins zu viel',
-        pageUrl: new URL('/list/1.html', FORUM_URL),
+        pageUrl: new URL('/list.html', FORUM_URL),
       },
       {
         reason: 'Not a number',
         excerpt: 'x'.repeat(100),
-        pageUrl: new URL('/list/2.html', FORUM_URL),
+        pageUrl: new URL('/list.html?p=2', FORUM_URL),
       },
     ]);
   });
 
   it('stops with an error if the login expires while loading', async () => {
     const pages = {
-      '/list/1.html': '<li>1</li><nav><a href="2.html">»</a></nav>',
-      '/list/2.html': LOGIN_PAGE,
+      '/list.html': '<li>1</li><nav><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2': LOGIN_PAGE,
     };
 
     await expect(load(pages)).rejects.toThrow(NotLoggedInError);
   });
 
-  it('stops with an error if the links lead back', async () => {
-    const pages = {
-      '/list/1.html': '<li>1</li><nav><a href="2.html">»</a></nav>',
-      '/list/2.html': '<li>2</li><nav><a href="1.html">»</a></nav>',
-    };
+  it('stops at an empty page, although it links to another one', async () => {
+    const items = await load({
+      '/list.html': '<li>1</li><nav><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2': '<nav><a href="list.html?p=3">»</a></nav>',
+    });
 
-    await expect(load(pages)).rejects.toThrow('Page links lead back');
+    expect(getIds(items)).toEqual([1]);
+  });
+
+  it('continues after a page on which nothing could be read', async () => {
+    const { items, warnings } = await load({
+      '/list.html': '<li>Eins</li><nav><a href="list.html?p=2">»</a></nav>',
+      '/list.html?p=2': '<li>2</li>',
+    });
+
+    expect(items).toEqual([{ id: 2 }]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it.each([
+    'https://other.example/list.html?p=2',
+    '/delete.do?id=1&p=2',
+    'list.html?p=1',
+    'list.html?p=3',
+    'list.html',
+    'http://[',
+    '',
+  ])('stops with an error if the next page is "%s"', async (href) => {
+    const pages = { '/list.html': `<li>1</li><nav><a href="${href}">»</a></nav>` };
+
+    await expect(load(pages)).rejects.toThrow('Cannot find a valid link to page 2');
   });
 });
 
@@ -238,13 +268,13 @@ describe('loadPosts', () => {
     postedAt: '2026-08-18T16:03',
   };
 
-  function createThreadPage(ids: number[], links: string): string {
+  function createThreadPage(ids: number[], links: string, content = ''): string {
     const posts = ids.map(
       (id) => `
         <div class="forum_postbody"><div class="forum_postbody_content">
           <h2><a href="titel-1001-t.html#${id}">Titel</a></h2>
           <span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span>
-          <p>Weiter <a href="https://other.example">»</a></p>
+          <p>Weiter <a href="https://other.example">»</a></p>${content}
         </div></div>`,
     );
 
@@ -264,6 +294,41 @@ describe('loadPosts', () => {
     });
 
     expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005, 1009]);
+  });
+
+  it('keeps the posts if the last page disappears while loading', async () => {
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1001],
+        '1 | <a href="show_thread.html?id=1001&amp;p=2">»</a>',
+      ),
+      '/forum/show_thread.html?id=1001&p=2': createThreadPage(
+        [],
+        '<a href="show_thread.html?id=1001&amp;p=3">»</a>',
+      ),
+    });
+
+    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001]);
+  });
+
+  it('rejects a thread without posts', async () => {
+    const loadPage = createLoadPage({ '/forum/titel-1001-t.html': '<h1>Titel</h1>' });
+
+    await expect(loadPosts(thread, loadPage)).rejects.toThrow(UnexpectedPageError);
+  });
+
+  it('ignores page links that are part of a post', async () => {
+    const link = '<div class="pagesBar"><a href="/forum/delete_thread.do?id=1001">»</a></div>';
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1001],
+        '1 | <a href="show_thread.html?id=1001&amp;p=2">»</a>',
+        link,
+      ),
+      '/forum/show_thread.html?id=1001&p=2': createThreadPage([1005], '2', link),
+    });
+
+    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005]);
   });
 
   it('returns the oldest post first, even if the forum shows the newest first', async () => {

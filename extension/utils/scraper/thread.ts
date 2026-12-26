@@ -1,7 +1,15 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
 import { UnexpectedPageError } from './error';
 import type { Group } from './group';
-import { type LoadPage, loadItems, openPage, type Page, parseElements, type Result } from './page';
+import {
+  type LoadPage,
+  loadItems,
+  type Navigation,
+  openPage,
+  type Page,
+  parseElements,
+  type Result,
+} from './page';
 
 export type Thread = AuthorAndDate & {
   id: number;
@@ -9,7 +17,10 @@ export type Thread = AuthorAndDate & {
   url: URL;
 };
 
-const NAVIGATION = '#content > form > p > span > a';
+const NAVIGATION: Navigation = {
+  links: '#content > form > p > span > a',
+  path: '/forum/show_forum.html',
+};
 
 /** Loads all threads of a group */
 export async function loadThreads(group: Group, loadPage: LoadPage): Promise<Result<Thread>> {

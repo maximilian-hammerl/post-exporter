@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import threadPage from './fixtures/thread.html?raw';
-import { UnexpectedPageError } from './error';
 import { parsePosts } from './post';
 
 const PAGE_URL = new URL('https://forum.example/forum/das_alte_haus-1001-t.html');
@@ -62,8 +61,8 @@ describe('parsePosts', () => {
     expect(page.body.innerHTML).toBe(before);
   });
 
-  it('rejects a page without posts', () => {
-    expect(() => parsePosts(parse('<h1>Titel</h1>'), PAGE_URL)).toThrow(UnexpectedPageError);
+  it('returns nothing for a page without posts', () => {
+    expect(parsePosts(parse('<h1>Titel</h1>'), PAGE_URL)).toEqual({ items: [], warnings: [] });
   });
 
   it.each([
