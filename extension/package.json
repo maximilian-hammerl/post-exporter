@@ -25,6 +25,7 @@
     "check:fix": "pnpm verify:fix && pnpm test"
   },
   "dependencies": {
+    "client-zip": "2.6.0",
     "vue": "3.5.48"
   },
   "devDependencies": {

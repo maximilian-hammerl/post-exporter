@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      client-zip:
+        specifier: 2.6.0
+        version: 2.6.0
       vue:
         specifier: 3.5.48
         version: 3.5.48(typescript@5.9.3)
@@ -1048,6 +1051,9 @@ packages:
   cli-boxes@3.0.0:
     resolution: {integrity: sha512-/lzGpEWL/8PfI0BmBOPRwp0c/wFNX1RdUML3jK/RcSBA9T8mZDdQpqYBKtCFTOfQbwPqWEOpjqW+Fnayc0969g==}
     engines: {node: '>=10'}
+
+  client-zip@2.6.0:
+    resolution: {integrity: sha512-+JDh9eDN24rK1Bk/5zR8jQsiHV7NODTBXgJlvZIdAHGQzZdx9YS3zQegT8i/0Enf0gYIoHABIoaq4FCZzf+/+g==}
 
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
@@ -3348,6 +3354,8 @@ snapshots:
   citty@0.2.2: {}
 
   cli-boxes@3.0.0: {}
+
+  client-zip@2.6.0: {}
 
   cliui@8.0.1:
     dependencies:
