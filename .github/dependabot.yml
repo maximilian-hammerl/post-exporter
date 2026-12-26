@@ -5,6 +5,10 @@ updates:
     directory: "/extension"
     schedule:
       interval: "weekly"
+    ignore:
+      # vue-tsc 3 does not work with TypeScript 7. Its successor is https://github.com/vuejs/language-tools/pull/6170
+      - dependency-name: "typescript"
+        versions: [ ">=7" ]
     groups:
       minor-and-patch:
         applies-to: version-updates
