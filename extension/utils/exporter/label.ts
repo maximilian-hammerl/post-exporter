@@ -47,7 +47,7 @@ const EN = {
   noImage: (type: string) => `The file is not an image, but "${type}"`,
 };
 
-/** Texts in exported files. The page uses some of them as well. In German, threads are "Beiträge" and posts are "Antworten" */
+/** Texts in exported files, and all errors. The page uses them as well. In German, threads are "Beiträge" and posts are "Antworten" */
 export type Labels = typeof EN;
 
 const DE: Labels = {

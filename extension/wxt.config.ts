@@ -11,12 +11,19 @@ export default defineConfig({
     'vite:build:extendConfig': ([entrypoint], config) => {
       config.build = { ...config.build, license: { fileName: `licenses/${entrypoint!.name}.md` } };
     },
-    // Not in these files, because they only list code and not styles
     'build:publicAssets': (_, files) => {
-      files.push({
-        absoluteSrc: resolve('node_modules/tailwindcss/LICENSE'),
-        relativeDest: 'licenses/tailwindcss.txt',
-      });
+      files.push(
+        // Not in these files, because they only list code and not styles
+        {
+          absoluteSrc: resolve('node_modules/tailwindcss/LICENSE'),
+          relativeDest: 'licenses/tailwindcss.txt',
+        },
+        // WXT's own package does not contain its licence, but this one from the same project does
+        {
+          absoluteSrc: resolve('node_modules/@wxt-dev/module-vue/LICENSE'),
+          relativeDest: 'licenses/wxt.txt',
+        },
+      );
     },
   },
   // Firefox would otherwise use Manifest V2

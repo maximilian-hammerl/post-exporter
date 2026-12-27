@@ -32,10 +32,12 @@ Die Erweiterung speichert deine Einstellungen, zum Beispiel die Sprache, und das
 Datenschutzhinweis zugestimmt hast. Diese Daten werden gelöscht, wenn du die Erweiterung entfernst.
 Exportierte Dateien bleiben auf deinem Computer, bis du sie löschst.
 
-## Bilder von anderen Websites
+## Bilder, die nicht in deinem Export sind
 
-Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen. Wenn du eine exportierte Datei
-öffnest, kann dein Browser sie von diesen Websites laden. Diese erhalten dann deine IP-Adresse.
+Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen. Auch Bilder aus deinem Forum oder
+von Yooco können fehlen, zum Beispiel weil das Herunterladen fehlgeschlagen ist. Wenn du eine exportierte
+Datei öffnest, kann dein Browser alle diese Bilder von ihrer ursprünglichen Adresse laden. Die Server dort
+erhalten dann deine IP-Adresse.
 
 ## Wenn du den Entwickler kontaktierst
 

@@ -129,13 +129,19 @@ Exported HTML contains posts written by other people. The extension page must ne
 
 ```
 extension/              browser extension
+store-listing/          texts and screenshots for the stores, and the release checklist
+screenshots/            images for the README
 prototype/              throwaway prototype, only local and never committed
+PRIVACY.md              privacy policy, also in German
 PLAN.md                 this plan
 ```
 
 The code of the desktop app is in the Git tag `v2.27`.
 
 ## Milestones
+
+Milestones 1 to 4 are finished. For milestone 5, version 3.0.0 is submitted to both stores, and a beta has started. What is
+left is in the [release checklist](store-listing/release-checklist.md).
 
 ### 1. Prototype
 

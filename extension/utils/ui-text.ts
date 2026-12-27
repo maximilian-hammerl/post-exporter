@@ -58,7 +58,7 @@ const EN = {
   version: (version: string) => `Version ${version}`,
 };
 
-/** What only the extension's page says. Texts that also appear in exported files are in `Labels` */
+/** What only the extension's page says. Errors and texts in exported files are in `Labels` */
 type UiText = typeof EN;
 
 const DE: UiText = {

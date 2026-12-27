@@ -11,8 +11,8 @@ on your computer. You can then read them at any time, even without the forum.
 
 ## Installation
 
-The extension is not available yet. It will be published in the stores of Chrome, Edge and Firefox. Until then, you can
-[build it yourself](extension/README.md).
+The extension is not available yet. It will be published in the stores of Chrome and Firefox. Edge users can install it
+from the Chrome Web Store. Until then, you can [build it yourself](extension/README.md).
 
 Phones and Safari are not supported.
 

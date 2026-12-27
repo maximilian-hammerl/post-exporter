@@ -1,6 +1,6 @@
 # Post Exporter browser extension
 
-Exports groups, threads and posts of [Yooco](https://www.yooco.de) forums. Still in development, see the
+Exports groups, threads and posts of [Yooco](https://www.yooco.de) forums. How it works and why is in the
 [plan](../PLAN.md).
 
 ## Development
@@ -29,7 +29,9 @@ To try a build:
 - `entrypoints/`: the parts of the extension that the browser starts
 - `assets/icon.svg`: the original of the icon. The PNG files in `public/icon/` are created from it by hand.
   The one with 128 pixels has 16 transparent pixels on each side, because the Chrome Web Store asks for that
+- `components/`: parts of the extension's page
+- `utils/connection/`: loads pages and images through the forum tab, and images from Yooco
 - `utils/scraper/`: reads groups, threads and posts from pages of the forum
-- `utils/exporter/`: creates HTML and TXT files, their names and those of images
+- `utils/exporter/`: creates HTML and TXT files, their names and those of images, and the ZIP file
 
 Test pages in `utils/scraper/fixtures/` must not contain real names, IDs or texts.

@@ -30,10 +30,11 @@ The extension stores your settings, such as the language, and that you agreed to
 This is deleted when you remove the extension. Exported files stay on your computer until you delete
 them.
 
-## Images from other websites
+## Images that are not in your export
 
-Images hosted on other websites are not downloaded. When you open an exported file, your browser may
-load them from those websites, which then receive your IP address.
+Images hosted on other websites are not downloaded. Images from your forum or Yooco can also be missing,
+for example because downloading them failed. When you open an exported file, your browser may load all of
+these images from their original address. The servers there then receive your IP address.
 
 ## If you contact the developer
 
