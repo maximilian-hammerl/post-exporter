@@ -305,6 +305,7 @@ watchEffect(() => {
       v-if="entries.length > 0"
       class="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-neutral-300 bg-white py-4 dark:border-neutral-700 dark:bg-neutral-900"
     >
+      <!-- These buttons replace each other, so they ignore the second click of a double click -->
       <!-- Not before the export is running, because the browser may ask for access to images first -->
       <template v-if="progress">
         <div class="min-w-0 grow basis-60">
@@ -327,7 +328,6 @@ watchEffect(() => {
           </p>
         </div>
         <div class="flex gap-4">
-          <!-- A double click on "start export" or "cancel" can end on these buttons -->
           <button
             v-if="isCancelling"
             type="button"
@@ -359,7 +359,7 @@ watchEffect(() => {
           type="button"
           class="button button-primary"
           :disabled="controller !== undefined || isLoading || hasNoFormat || selectedIds.size === 0"
-          @click="startExport"
+          @click="$event.detail > 1 || startExport()"
         >
           {{ uiText.startExport }}
         </button>
