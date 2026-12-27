@@ -1,0 +1,4 @@
+- Die Gruppenliste ist übersichtlicher und zeigt, wie viele Gruppen ausgewählt sind
+- Nach dem Export steht deutlicher da, dass er fertig ist und wie die Datei heißt
+- Unten auf der Seite steht deutlicher, wie du mich erreichst
+- Behoben: Ein Doppelklick konnte versehentlich auch eine andere Schaltfläche auslösen

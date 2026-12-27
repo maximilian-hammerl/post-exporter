@@ -1,0 +1,4 @@
+- The list of groups is clearer and shows how many groups are selected
+- After the export, it is clearer that it is finished and what the file is called
+- The bottom of the page explains better how to contact me
+- Fixed: a double click could accidentally press another button as well

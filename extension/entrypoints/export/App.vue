@@ -15,6 +15,7 @@ import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
 import { agreementStorage } from '@/utils/agreement';
+import { findChanges } from '@/utils/changelog';
 import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
 import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
@@ -395,6 +396,13 @@ watchEffect(() => {
         ·
         <a :href="REPOSITORY_URL" target="_blank" class="underline">{{ uiText.sourceCode }}</a>
       </p>
+      <details>
+        <summary>{{ uiText.changelog }}</summary>
+        <div v-for="changes in findChanges(language)" :key="changes.version" class="mt-3">
+          <h2 class="font-medium">{{ uiText.version(changes.version) }}</h2>
+          <p class="whitespace-pre-line">{{ changes.text }}</p>
+        </div>
+      </details>
     </div>
   </main>
 </template>

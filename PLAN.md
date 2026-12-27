@@ -20,6 +20,7 @@ has in their browser, so Post Exporter no longer handles passwords.
 **Added after v1**
 
 - Export as DOCX, one file per thread. Off by default
+- List of changes in the footer. One text file per version and language, also for the version notes at Mozilla and GitHub
 
 **Later, if there is demand**
 

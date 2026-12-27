@@ -1,0 +1,1 @@
+- First version as a browser extension. It replaces the program for Windows

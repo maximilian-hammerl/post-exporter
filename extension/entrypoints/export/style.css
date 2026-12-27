@@ -20,6 +20,21 @@ body {
     @apply cursor-pointer;
   }
 
+  /* The same arrow as in the rows of groups, instead of the browser's triangle */
+  summary {
+    @apply flex items-center gap-2;
+
+    &::before {
+      /* Without the second part, screen readers would read the arrow aloud */
+      content: '›' / '';
+      @apply w-3 shrink-0 pb-1 text-center text-xl leading-none transition-transform;
+    }
+
+    [open] > &::before {
+      @apply rotate-90;
+    }
+  }
+
   /* The dash of partly selected groups is otherwise white in Chrome, and hard to see on turquoise */
   input:enabled:indeterminate {
     @apply scheme-dark;

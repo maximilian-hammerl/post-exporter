@@ -62,6 +62,7 @@ const EN = {
   contact: 'Questions, problems or ideas? Write to me:',
   version: (version: string) => `Version ${version}`,
   sourceCode: 'Source code',
+  changelog: 'What is new?',
 };
 
 /** What only the extension's page says. Errors and texts in exported files are in `Labels` */
@@ -132,6 +133,7 @@ const DE: UiText = {
   contact: 'Fragen, Probleme oder Ideen? Schreib mir:',
   version: (version) => `Version ${version}`,
   sourceCode: 'Quellcode',
+  changelog: 'Was ist neu?',
 };
 
 export const UI_TEXTS: Record<Language, UiText> = { en: EN, de: DE };

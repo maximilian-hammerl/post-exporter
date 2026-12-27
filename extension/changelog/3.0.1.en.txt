@@ -1,0 +1,4 @@
+- After the export, the page also shows which groups and threads could not be read
+- Fixed: in rare cases, posts or parts of them were missing
+- Fixed: some line breaks and links to old videos were lost
+- Fixed: the export took very long if a server with images could not be reached

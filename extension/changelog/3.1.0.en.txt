@@ -1,0 +1,3 @@
+- New: export as Word files
+- New: every file ends with the date and version of the export
+- New: this list of changes
