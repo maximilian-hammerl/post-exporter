@@ -140,7 +140,6 @@ Exported HTML contains posts written by other people. The extension page must ne
 extension/              browser extension
 store-listing/          texts and screenshots for the stores, and the release checklist
 screenshots/            images for the README
-prototype/              throwaway prototype, only local and never committed
 PRIVACY.md              privacy policy, also in German
 PLAN.md                 this plan
 ```
