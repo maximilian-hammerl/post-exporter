@@ -327,10 +327,15 @@ watchEffect(() => {
           </p>
         </div>
         <div class="flex gap-4">
-          <button v-if="isCancelling" type="button" class="button" @click="controller?.abort()">
+          <!-- A double click on "start export" or "cancel" can end on these buttons -->
+          <button
+            v-if="isCancelling"
+            type="button"
+            class="button"
+            @click="$event.detail > 1 || controller?.abort()"
+          >
             {{ uiText.discardExport }}
           </button>
-          <!-- A double click on "start export" ends on this button -->
           <button
             type="button"
             class="button"
