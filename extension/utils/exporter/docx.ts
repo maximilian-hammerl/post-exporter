@@ -19,6 +19,9 @@ const WORD_STYLES = { 'body > h2': 'Title', '.post > h4': 'Heading1', '.content 
 /** How files start that Word can show: PNG, JPEG, GIF and BMP. The server can be wrong about the type */
 const WORD_IMAGE = /^(‰PNG|ÿØÿ|GIF8|BM)/;
 
+/** Word does not support wider tables, and may not open files that contain them */
+const MAX_COLUMNS = 63;
+
 /**
  * Creates a Word file, with the same content as an HTML file.
  *
@@ -57,6 +60,12 @@ export async function createDocx(
       image.setAttribute('src', `${PREFIX}${source}`);
     } else {
       image.replaceWith(...describeImage(image, source, labels));
+    }
+  }
+
+  for (const table of page.querySelectorAll('table')) {
+    if (isTooWide(table)) {
+      table.replaceWith(...splitTable(table));
     }
   }
 
@@ -117,6 +126,24 @@ async function convertForWord(
   } catch {
     return undefined;
   }
+}
+
+function isTooWide(table: HTMLTableElement): boolean {
+  return [...table.rows].some(
+    ({ cells }) => [...cells].reduce((count, cell) => count + cell.colSpan, 0) > MAX_COLUMNS,
+  );
+}
+
+/** Puts the content of each cell on its own line, like in TXT files */
+function splitTable(table: HTMLTableElement): Element[] {
+  const cells = [...table.rows].flatMap((row) => [...row.cells]);
+
+  return [...(table.caption ? [table.caption] : []), ...cells].map((cell) => {
+    const line = table.ownerDocument.createElement('div');
+    line.append(...cell.childNodes);
+
+    return line;
+  });
 }
 
 /** Creates for example `[Topf unter https://…]` with a link */

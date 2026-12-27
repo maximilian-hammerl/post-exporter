@@ -126,7 +126,8 @@ These changes are intended:
   stay links, because they can contain code. So do addresses of Yooco's pages and actions, such as `/logout.do`
 - **Last line:** every file says when and with which version it was exported
 - **Word:** images that Word cannot show, such as WebP, become PNG. Images that were not downloaded become links, instead of
-  stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames
+  stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames.
+  Tables with more than 63 columns, which Word does not support, become lines of text
 - **Details:** names, dates, links and post numbers are always included. In the desktop app, they were off by default
 - **Cancelling** asks first, and then discards the export. The desktop app kept the threads it had already saved
 

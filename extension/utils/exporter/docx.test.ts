@@ -73,6 +73,17 @@ describe('createDocx', () => {
     ]);
   });
 
+  it('keeps the content of tables that are too wide for Word', async () => {
+    const table =
+      '<table><caption>Null</caption><tr><td colspan="64">Eins</td></tr><tr><td>Zwei</td></tr></table>';
+
+    expect((await read(table)).slice(3, -1)).toEqual([
+      [undefined, 'Null'],
+      [undefined, 'Eins'],
+      [undefined, 'Zwei'],
+    ]);
+  });
+
   it('contains downloaded images, each only once, and images in the post itself', async () => {
     expect(await countImages('<img src="/a.png"><p><img src="/a.png"></p>')).toBe(1);
     expect(await countImages(`<img src="data:image/png;base64,${PNG}">`)).toBe(1);
