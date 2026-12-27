@@ -58,7 +58,9 @@ const EN = {
     count === 1 ? '1 thread was exported.' : `${count} threads were exported.`,
   saved: (fileName: string) =>
     `Your browser saves the file "${fileName}", usually in your downloads folder.`,
+  contact: 'Questions, problems or ideas? Write to me:',
   version: (version: string) => `Version ${version}`,
+  sourceCode: 'Source code',
 };
 
 /** What only the extension's page says. Errors and texts in exported files are in `Labels` */
@@ -125,7 +127,9 @@ const DE: UiText = {
     count === 1 ? '1 Beitrag wurde exportiert.' : `${count} Beiträge wurden exportiert.`,
   saved: (fileName) =>
     `Dein Browser speichert die Datei „${fileName}“, normalerweise im Ordner „Downloads“.`,
+  contact: 'Fragen, Probleme oder Ideen? Schreib mir:',
   version: (version) => `Version ${version}`,
+  sourceCode: 'Quellcode',
 };
 
 export const UI_TEXTS: Record<Language, UiText> = { en: EN, de: DE };

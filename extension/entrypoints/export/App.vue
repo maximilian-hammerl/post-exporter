@@ -377,12 +377,22 @@ watchEffect(() => {
       </template>
     </footer>
 
-    <p class="pb-4 text-sm text-neutral-600 dark:text-neutral-400">
-      {{ uiText.version(version) }} ·
-      <a :href="REPOSITORY_URL" target="_blank" class="underline">GitHub</a>
-      ·
-      <!-- The address is visible, because the link does nothing without an email program -->
-      <a :href="`mailto:${CONTACT_EMAIL}`" target="_blank" class="underline">{{ CONTACT_EMAIL }}</a>
-    </p>
+    <div class="space-y-1 pb-4 text-sm text-neutral-600 dark:text-neutral-400">
+      <p>
+        {{ uiText.contact }}
+        <!-- The address is visible, because the link does nothing without an email program -->
+        <a :href="`mailto:${CONTACT_EMAIL}`" target="_blank" class="underline">{{
+          CONTACT_EMAIL
+        }}</a>
+      </p>
+      <p>
+        {{ uiText.version(version) }} ·
+        <a :href="uiText.privacy.policyUrl" target="_blank" class="underline">{{
+          uiText.privacy.policy
+        }}</a>
+        ·
+        <a :href="REPOSITORY_URL" target="_blank" class="underline">{{ uiText.sourceCode }}</a>
+      </p>
+    </div>
   </main>
 </template>
