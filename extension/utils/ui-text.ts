@@ -3,7 +3,8 @@ import { REPOSITORY_URL } from './link';
 
 const EN = {
   language: 'Language',
-  keepTabOpen: 'Keep the tab with your forum open until the export is finished.',
+  keepTabOpen:
+    'Keep the tab with your forum open, and do not use it until the export is finished. You can read on in another tab.',
   privacy: {
     title: 'Privacy',
     data: 'The Post Exporter reads your groups and their threads in this forum. For an export, it also reads the posts and images of the threads you selected, including names and dates.',
@@ -16,7 +17,7 @@ const EN = {
   },
   loadingGroups: 'Loading your groups …',
   loadingThreads: (finished: number, total: number) =>
-    `Loading threads: ${finished} of ${total} groups finished`,
+    `Loading threads: ${finished} of ${total} ${total === 1 ? 'group' : 'groups'} finished`,
   noGroups: 'You are not in any group.',
   unreadableGroups: (count: number) =>
     count === 1 ? '1 group could not be read:' : `${count} groups could not be read:`,
@@ -62,7 +63,8 @@ type UiText = typeof EN;
 
 const DE: UiText = {
   language: 'Sprache',
-  keepTabOpen: 'Lass den Tab mit deinem Forum geöffnet, bis der Export fertig ist.',
+  keepTabOpen:
+    'Lass den Tab mit deinem Forum geöffnet und benutze ihn nicht, bis der Export fertig ist. In einem anderen Tab kannst du weiterlesen.',
   privacy: {
     title: 'Datenschutz',
     data: 'Der Post Exporter liest deine Gruppen und deren Beiträge in diesem Forum. Für einen Export liest er auch die Antworten und Bilder der ausgewählten Beiträge, einschließlich Namen und Datum.',
@@ -75,7 +77,7 @@ const DE: UiText = {
   },
   loadingGroups: 'Deine Gruppen werden geladen …',
   loadingThreads: (finished, total) =>
-    `Beiträge werden geladen: ${finished} von ${total} Gruppen fertig`,
+    `Beiträge werden geladen: ${finished} von ${total} ${total === 1 ? 'Gruppe' : 'Gruppen'} fertig`,
   noGroups: 'Du bist in keiner Gruppe.',
   unreadableGroups: (count) =>
     count === 1
@@ -88,11 +90,11 @@ const DE: UiText = {
   failedGroup: 'Die Beiträge konnten nicht geladen werden',
   options: {
     html: 'HTML-Dateien',
-    txt: 'Text-Dateien',
+    txt: 'Textdateien',
     images: 'Bilder',
     newestFirst: 'Neueste Antworten zuerst',
   },
-  missingFormat: 'Wähle HTML- oder Text-Dateien aus.',
+  missingFormat: 'Wähle HTML- oder Textdateien aus.',
   search: 'Gruppen und Beiträge suchen',
   nothingFound: 'Nichts gefunden.',
   selectAll: 'Alle auswählen',

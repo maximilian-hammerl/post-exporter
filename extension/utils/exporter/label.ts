@@ -17,6 +17,7 @@ const EN = {
   file: 'File',
   /** As in "Image at https://…" */
   at: 'at',
+  quote: (text: string) => `"${text}"`,
   /** Name of the file that lists what is missing */
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
@@ -59,6 +60,7 @@ const DE: Labels = {
   audio: 'Audio',
   file: 'Datei',
   at: 'unter',
+  quote: (text) => `„${text}“`,
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
   stopped: 'Der Export ist vorzeitig abgebrochen. Diese Beiträge fehlen:',

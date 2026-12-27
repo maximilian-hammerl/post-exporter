@@ -18,6 +18,9 @@ it('lists everything that is missing', () => {
       result: {
         exportedCount: 1,
         stop: { error: new ForumUnreachableError(), threads: [createReport(4, 'Torte')] },
+        unreadable: [
+          { group: { id: 1, title: 'Kochen', ...INFO }, url: INFO.url, reason: 'Gesperrt' },
+        ],
         failed: [{ ...createReport(2, 'Suppe'), reason: 'Status 500' }],
         incomplete: [
           {
@@ -32,8 +35,9 @@ it('lists everything that is missing', () => {
 
   expect(summary.text()).toContain('Dein Forum ist nicht erreichbar.');
   expect(summary.text()).toContain('Kochen: Torte');
+  expect(summary.text()).toContain('Kochen (Gesperrt)');
   expect(summary.text()).toContain('Kochen: Suppe (Status 500)');
   expect(summary.text()).toContain('Kochen: Brot');
-  expect(summary.text()).toContain('Antwort "Hallo" (Ohne Datum)');
+  expect(summary.text()).toContain('Antwort „Hallo“ (Ohne Datum)');
   expect(summary.text()).toContain('https://forum.test/ (Status 404)');
 });

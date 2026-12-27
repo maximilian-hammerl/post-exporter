@@ -21,7 +21,8 @@ Phones and Safari are not supported.
 1. Log in to your forum as usual.
 2. Click the icon of the Post Exporter.
 3. Select the groups and threads that you want to export.
-4. Start the export, and keep the tab with your forum open until it is finished.
+4. Start the export. Keep the tab with your forum open, and do not use it until the export is finished. You can read on in
+   another tab.
 
 You get a ZIP file. Extract it, and open the HTML files in your browser.
 

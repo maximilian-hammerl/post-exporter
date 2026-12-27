@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { describeError } from '@/utils/describe-error';
 import type { ExportResult } from '@/utils/exporter/export';
+import { describeUnreadable } from '@/utils/exporter/report';
 import { labels, uiText } from '@/utils/ui-language';
 
 defineProps<{ result: Omit<ExportResult, 'zip'> }>();
@@ -15,6 +16,14 @@ defineProps<{ result: Omit<ExportResult, 'zip'> }>();
       <ul class="list-disc pl-5 wrap-anywhere">
         <li v-for="{ group, thread } in result.stop.threads" :key="thread.id">
           {{ group.title }}: {{ thread.title }}
+        </li>
+      </ul>
+    </template>
+    <template v-if="result.unreadable.length > 0">
+      <h2 class="font-medium">{{ labels.unreadable }}</h2>
+      <ul class="list-disc pl-5 wrap-anywhere">
+        <li v-for="(missing, index) in result.unreadable" :key="index">
+          {{ describeUnreadable(missing, labels) }} ({{ missing.reason }})
         </li>
       </ul>
     </template>
@@ -36,7 +45,7 @@ defineProps<{ result: Omit<ExportResult, 'zip'> }>();
           {{ group.title }}: {{ thread.title }}
           <ul class="list-disc pl-5 text-sm">
             <li v-for="(warning, index) in warnings" :key="index">
-              {{ labels.post }} "{{ warning.excerpt }}" ({{ warning.reason }})
+              {{ labels.post }} {{ labels.quote(warning.excerpt) }} ({{ warning.reason }})
             </li>
             <li v-for="{ url, reason } in missingImages" :key="url.href">
               {{ url.href }} ({{ reason }})

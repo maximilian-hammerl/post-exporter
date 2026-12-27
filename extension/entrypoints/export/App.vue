@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+  watchEffect,
+} from 'vue';
 import { version } from '@/package.json';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
@@ -7,6 +16,7 @@ import PrivacyNotice from '@/components/PrivacyNotice.vue';
 import { agreementStorage } from '@/utils/agreement';
 import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
+import { createLimit } from '@/utils/connection/limit';
 import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { describeError } from '@/utils/describe-error';
@@ -37,6 +47,9 @@ const FIXED_OPTIONS: Omit<ExportOptions, keyof typeof optionStorage.fallback> = 
   useGroupFolders: true,
 };
 
+/** All at once would only finish at the very end, without any progress until then */
+const MAX_LOADING_GROUPS = 4;
+
 const parameters = new URLSearchParams(location.search);
 
 /** Unknown until it is loaded */
@@ -56,6 +69,7 @@ const result = shallowRef<Omit<ExportResult, 'zip'>>();
 /** Whether the user is asked if they really want to cancel. The export continues until they confirm */
 const isCancelling = ref(false);
 const isCancelled = ref(false);
+const outcome = useTemplateRef('outcome');
 
 const foundEntries = computed(() => searchThreads(entries.value, query.value));
 const isSearching = computed(() => query.value.trim() !== '');
@@ -82,7 +96,8 @@ async function loadList() {
     groupWarnings.value = warnings;
     entries.value = items.map((group) => ({ group, threads: [], warnings: [], isLoading: true }));
     areGroupsLoading.value = false;
-    await Promise.all(entries.value.map((entry) => loadEntry(entry, loadPage)));
+    const limit = createLimit(MAX_LOADING_GROUPS);
+    await Promise.all(entries.value.map((entry) => limit(() => loadEntry(entry, loadPage))));
   } catch (cause) {
     error.value =
       isFatalError(cause) || cause instanceof NoForumError
@@ -172,7 +187,9 @@ async function startExport() {
     window.onbeforeunload = null;
     controller.value = undefined;
     progress.value = undefined;
-    // The result is above the list, which can be very long
+    // The result is above the list, which can be very long. The focus makes screen readers read it
+    await nextTick();
+    outcome.value?.focus();
     scrollTo({ top: 0 });
   }
 }
@@ -217,15 +234,17 @@ watchEffect(() => {
       <p class="text-neutral-600 dark:text-neutral-400">{{ uiText.keepTabOpen }}</p>
     </header>
 
-    <p
-      v-if="error"
-      role="alert"
-      class="rounded-lg border border-red-700 p-4 text-red-700 dark:border-red-400 dark:text-red-400"
-    >
-      {{ describeError(error, labels) }}
-    </p>
-    <p v-if="isCancelled" role="status">{{ uiText.cancelled }}</p>
-    <ExportSummary v-if="result" :result="result" />
+    <div ref="outcome" tabindex="-1" class="empty:hidden">
+      <p
+        v-if="error"
+        role="alert"
+        class="rounded-lg border border-red-700 p-4 text-red-700 dark:border-red-400 dark:text-red-400"
+      >
+        {{ describeError(error, labels) }}
+      </p>
+      <p v-if="isCancelled" role="status">{{ uiText.cancelled }}</p>
+      <ExportSummary v-if="result" :result="result" />
+    </div>
 
     <details v-if="groupWarnings.length > 0" open class="text-red-700 dark:text-red-400">
       <summary>{{ uiText.unreadableGroups(groupWarnings.length) }}</summary>
@@ -289,8 +308,15 @@ watchEffect(() => {
       <!-- Not before the export is running, because the browser may ask for access to images first -->
       <template v-if="progress">
         <div class="min-w-0 grow basis-60">
-          <progress class="progress" :value="progress.finished" :max="progress.total" />
-          <p role="status">{{ uiText.progress(progress.finished, progress.total) }}</p>
+          <progress
+            class="progress"
+            aria-labelledby="progress"
+            :value="progress.finished"
+            :max="progress.total"
+          />
+          <p id="progress" role="status">
+            {{ uiText.progress(progress.finished, progress.total) }}
+          </p>
           <p v-if="isCancelling" role="alert">{{ uiText.confirmCancel }}</p>
           <p v-else class="truncate text-sm text-neutral-600 dark:text-neutral-400">
             {{
@@ -304,7 +330,12 @@ watchEffect(() => {
           <button v-if="isCancelling" type="button" class="button" @click="controller?.abort()">
             {{ uiText.discardExport }}
           </button>
-          <button type="button" class="button" @click="isCancelling = !isCancelling">
+          <!-- A double click on "start export" ends on this button -->
+          <button
+            type="button"
+            class="button"
+            @click="$event.detail > 1 || (isCancelling = !isCancelling)"
+          >
             {{ isCancelling ? uiText.continueExport : uiText.cancel }}
           </button>
         </div>

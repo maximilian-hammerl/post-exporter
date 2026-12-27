@@ -43,6 +43,7 @@ export type ExportResult = {
   exportedCount: number;
   failed: FailedThread[];
   incomplete: IncompleteThread[];
+  unreadable: Unreadable[];
   /** Why the export ended early. The ZIP file then only contains the threads before that */
   stop?: {
     error: FatalError;
@@ -71,7 +72,7 @@ export async function exportThreads(
   signal: AbortSignal,
 ): Promise<ExportResult> {
   const paths = createPaths(selections, options.useGroupFolders, labels);
-  const result: ExportResult = { exportedCount: 0, failed: [], incomplete: [] };
+  const result: ExportResult = { exportedCount: 0, failed: [], incomplete: [], unreadable };
 
   async function* createFiles(): AsyncGenerator<ExportFile> {
     for (const [index, path] of paths.entries()) {
@@ -118,7 +119,7 @@ export async function exportThreads(
       onProgress({ finished: paths.length, total: paths.length });
     }
 
-    const report = createReport(result, unreadable, labels);
+    const report = createReport(result, labels);
 
     if (report) {
       yield { path: `${labels.reportName}.txt`, content: report };

@@ -28,12 +28,12 @@ describe('createReport', () => {
             missingImages: [{ url: new URL('https://forum.example/a.png'), reason: 'Status 404' }],
           },
         ],
+        unreadable: [
+          { excerpt: 'Alte Gruppe', url: group.url, reason: 'Ohne Titel' },
+          { group, url: group.url, reason: 'Gesperrt' },
+          { group, excerpt: 'Kuchen', url: group.url, reason: 'Ohne Autor' },
+        ],
       },
-      [
-        { excerpt: 'Alte Gruppe', url: group.url, reason: 'Ohne Titel' },
-        { group, url: group.url, reason: 'Gesperrt' },
-        { group, excerpt: 'Kuchen', url: group.url, reason: 'Ohne Autor' },
-      ],
       LABELS.de,
     );
 
@@ -44,22 +44,22 @@ describe('createReport', () => {
       '- Kochen: Torte (https://forum.example/4)',
       '',
       'Gruppen und Beiträge, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
-      '- "Alte Gruppe" (https://forum.example/1): Ohne Titel',
+      '- „Alte Gruppe“ (https://forum.example/1): Ohne Titel',
       '- Kochen (https://forum.example/1): Gesperrt',
-      '- Kochen: "Kuchen" (https://forum.example/1): Ohne Autor',
+      '- Kochen: „Kuchen“ (https://forum.example/1): Ohne Autor',
       '',
       'Beiträge, die nicht exportiert werden konnten:',
       '- Kochen: Suppe (https://forum.example/2): Status 500',
       '',
       'Beiträge, die exportiert wurden, aber nicht vollständig:',
       '- Kochen: Brot (https://forum.example/3)',
-      '  - Antwort "Hallo" unter https://forum.example/1: Ohne Datum',
+      '  - Antwort „Hallo“ unter https://forum.example/1: Ohne Datum',
       '  - Bild unter https://forum.example/a.png: Status 404',
       '',
     ]);
   });
 
   it('is not needed for a complete export', () => {
-    expect(createReport({ failed: [], incomplete: [] }, [], LABELS.de)).toBeUndefined();
+    expect(createReport({ failed: [], incomplete: [], unreadable: [] }, LABELS.de)).toBeUndefined();
   });
 });

@@ -17,8 +17,7 @@ export type Unreadable = {
 
 /** Lists everything that is missing in the ZIP file. Returns nothing if it is complete */
 export function createReport(
-  { failed, incomplete, stop }: Pick<ExportResult, 'failed' | 'incomplete' | 'stop'>,
-  unreadable: Unreadable[],
+  { failed, incomplete, unreadable, stop }: Omit<ExportResult, 'zip' | 'exportedCount'>,
   labels: Labels,
 ): string | undefined {
   const sections = [
@@ -28,11 +27,9 @@ export function createReport(
     ),
     createSection(
       labels.unreadable,
-      unreadable.map(({ group, excerpt, url, reason }) => {
-        const names = [group?.title, excerpt && `"${excerpt}"`].filter(Boolean);
-
-        return `- ${names.join(': ')} (${url}): ${reason}`;
-      }),
+      unreadable.map(
+        (missing) => `- ${describeUnreadable(missing, labels)} (${missing.url}): ${missing.reason}`,
+      ),
     ),
     createSection(
       labels.failedThreads,
@@ -44,7 +41,7 @@ export function createReport(
         `- ${describe(group, thread)}`,
         ...warnings.map(
           ({ excerpt, pageUrl, reason }) =>
-            `  - ${labels.post} "${excerpt}" ${labels.at} ${pageUrl}: ${reason}`,
+            `  - ${labels.post} ${labels.quote(excerpt)} ${labels.at} ${pageUrl}: ${reason}`,
         ),
         ...missingImages.map(
           ({ url, reason }) => `  - ${labels.image} ${labels.at} ${url}: ${reason}`,
@@ -56,6 +53,10 @@ export function createReport(
   return sections.length > 0
     ? [labels.incompleteExport, '', ...sections].join(LINE_BREAK).trimEnd() + LINE_BREAK
     : undefined;
+}
+
+export function describeUnreadable({ group, excerpt }: Unreadable, labels: Labels): string {
+  return [group?.title, excerpt && labels.quote(excerpt)].filter(Boolean).join(': ');
 }
 
 function createSection(title: string, lines: string[]): string[] {

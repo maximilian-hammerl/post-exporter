@@ -4,6 +4,7 @@ import type { Selection } from './exporter/path';
 import type { Unreadable } from './exporter/report';
 import type { Group } from './scraper/group';
 import type { Warning } from './scraper/page';
+import { normalizeSpaces } from './scraper/text';
 import type { Thread } from './scraper/thread';
 
 /** A group and what is known about its threads so far */
@@ -90,5 +91,5 @@ export function findUnreadable(
 }
 
 function normalize(text: string): string {
-  return text.toLowerCase().trim();
+  return normalizeSpaces(text).toLowerCase();
 }

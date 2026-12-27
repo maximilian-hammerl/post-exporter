@@ -29,7 +29,7 @@ const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: FORUM_URL };
 const requestPermission = vi.fn<() => Promise<boolean>>();
 
 async function open() {
-  const page = mount(App);
+  const page = mount(App, { attachTo: document.body });
   await flushPromises();
 
   return page;
@@ -188,7 +188,7 @@ describe('options', () => {
     await (await open()).get('input[type=checkbox]').setValue(false);
     const page = await open();
     await findButton(page, 'Alle auswählen').trigger('click');
-    expect(page.text()).toContain('Wähle HTML- oder Text-Dateien aus.');
+    expect(page.text()).toContain('Wähle HTML- oder Textdateien aus.');
     expect(isDisabled(page, 'Export starten')).toBe(true);
 
     await page.findAll('input[type=checkbox]')[1]!.setValue(true);
@@ -239,14 +239,14 @@ describe('export', () => {
   });
 
   it('saves the ZIP file and shows the result', async () => {
-    const { page, resolve } = await start();
+    const { resolve } = await start();
     const zip = new Blob();
     expect(isClosingPrevented()).toBe(true);
 
-    resolve({ zip, exportedCount: 3, failed: [], incomplete: [] });
+    resolve({ zip, exportedCount: 3, failed: [], incomplete: [], unreadable: [] });
     await flushPromises();
 
-    expect(page.text()).toContain('3 Beiträge wurden exportiert.');
+    expect(document.activeElement?.textContent).toContain('3 Beiträge wurden exportiert.');
     expect(saveFile).toHaveBeenCalledExactlyOnceWith(zip, expect.stringMatching(/\.zip$/));
     expect(scrollTo).toHaveBeenCalled();
     expect(isClosingPrevented()).toBe(false);
@@ -255,7 +255,7 @@ describe('export', () => {
   it('saves nothing if no thread was exported', async () => {
     const { resolve } = await start();
 
-    resolve({ exportedCount: 0, failed: [], incomplete: [] });
+    resolve({ exportedCount: 0, failed: [], incomplete: [], unreadable: [] });
     await flushPromises();
 
     expect(saveFile).not.toHaveBeenCalled();
