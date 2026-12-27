@@ -13,7 +13,7 @@ const SECURITY_POLICY =
   "script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 
 /**
- * The frame shows where a post ends, even if someone imitates the beginning of another one.
+ * The frame shows where a post ends. With crafted HTML, someone can still imitate another post, but not run code.
  * `overflow` cuts off what would cover other posts, for example text with a huge border. Wide tables can be scrolled.
  */
 const STYLES = `

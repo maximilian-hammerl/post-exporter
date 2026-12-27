@@ -3,6 +3,7 @@ import type { LoadImage } from '../exporter/thread-file';
 import type { LoadPage } from '../scraper/page';
 import { decodeHtml } from './decode';
 import { ConnectionLostError, ForumTabError, ImagePermissionError, TemporaryError } from './error';
+import { createServerCheck } from './image-server';
 import { createLimit } from './limit';
 import { load, TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
@@ -42,6 +43,7 @@ const CHECK_PATH = '/groups/mygroups.html';
 export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Connection {
   const limit = createLimit(MAX_REQUESTS);
   const retry = createRetry(() => loadInTab(tabId, new URL(CHECK_PATH, forumUrl)), signal);
+  const checkServer = createServerCheck();
   let lostError: ConnectionLostError | undefined;
 
   function request<Value>(run: () => Promise<Value>): Promise<Value> {
@@ -75,15 +77,17 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
         return { document: new DOMParser().parseFromString(html, 'text/html'), url: file.url };
       }),
     loadImage: (url) =>
-      request(async () => {
-        if (url.origin !== forumUrl.origin) {
-          return loadDirectly(url);
-        }
+      request(() =>
+        checkServer(url, async () => {
+          if (url.origin !== forumUrl.origin) {
+            return loadDirectly(url);
+          }
 
-        const { bytes, contentType } = await loadInTab(tabId, url);
+          const { bytes, contentType } = await loadInTab(tabId, url);
 
-        return new Blob([bytes], { type: contentType });
-      }),
+          return new Blob([bytes], { type: contentType });
+        }),
+      ),
   };
 }
 

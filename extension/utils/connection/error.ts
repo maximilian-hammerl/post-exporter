@@ -49,6 +49,15 @@ export class ImagePermissionError extends Error {
   }
 }
 
+/** The server of an image has not worked for a while, so the image was skipped */
+export class ImageServerError extends Error {
+  override name = 'ImageServerError';
+
+  constructor(readonly url: URL) {
+    super(`Skipped, because "${url.hostname}" cannot be reached`);
+  }
+}
+
 /** Further requests to the forum would fail as well, until the user does something about it */
 export type FatalError = ConnectionLostError | NotLoggedInError;
 

@@ -22,11 +22,16 @@ export function describeSmiley(smiley: Element, labels: Labels): string {
   return name ? `[${labels.smiley}: ${name}]` : `[${labels.smiley}]`;
 }
 
-/** Whether it embeds a video, audio or another file. An `object` without address can contain an `embed` with one */
+/**
+ * Whether it embeds a video, audio or another file. An `object` without address can contain an `embed` with one. Only if it
+ * does not, a `param` counts, which old videos have.
+ */
 export function isMedia(element: Element): boolean {
   return (
     ['iframe', 'video', 'audio', 'embed'].includes(element.localName) ||
-    (element.localName === 'object' && element.hasAttribute('data'))
+    (element.localName === 'object' && element.hasAttribute('data')) ||
+    (element.matches('object > param:is([name=movie i], [name=src i])') &&
+      !element.parentElement?.querySelector('embed'))
   );
 }
 
@@ -36,6 +41,7 @@ export function getMediaName(media: Element, labels: Labels): string {
       return labels.audio;
     case 'embed':
     case 'object':
+    case 'param':
       return labels.file;
     default:
       return labels.video;
@@ -46,7 +52,8 @@ export function findMediaAddress(media: Element, baseUrl: URL): string | undefin
   const source =
     media.getAttribute('src') ??
     media.getAttribute('data') ??
-    media.querySelector('source')?.getAttribute('src');
+    media.querySelector('source')?.getAttribute('src') ??
+    media.getAttribute('value');
   const address = resolveAddress(source?.trim() || 'about:blank', baseUrl);
 
   return /^https?:/.test(address) ? findYouTubePage(address) : undefined;

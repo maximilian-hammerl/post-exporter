@@ -3,6 +3,7 @@ import {
   ForumUnreachableError,
   GroupListError,
   ImagePermissionError,
+  ImageServerError,
   NoForumError,
   TemporaryError,
 } from './connection/error';
@@ -20,6 +21,7 @@ export function describeError(error: unknown, labels: Labels): string {
   if (error instanceof ForumTabError) return labels.forumTabLost;
   if (error instanceof ForumUnreachableError) return labels.forumUnreachable;
   if (error instanceof ImagePermissionError) return labels.noImagePermission(error.url.hostname);
+  if (error instanceof ImageServerError) return labels.noImageServer(error.url.hostname);
   if (error instanceof TemporaryError) return labels.loadingFailed(message);
   if (error instanceof UnexpectedPageError) return labels.unexpectedPage(message);
   // The forum explains it itself

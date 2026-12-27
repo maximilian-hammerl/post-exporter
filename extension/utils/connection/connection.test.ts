@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
 import { connect } from './connection';
-import { ForumTabError, ForumUnreachableError, ImagePermissionError } from './error';
+import {
+  ForumTabError,
+  ForumUnreachableError,
+  ImagePermissionError,
+  ImageServerError,
+} from './error';
 import { answer } from './forum-tab';
 import { TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
@@ -235,6 +240,29 @@ describe('outages', () => {
 
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: offline.message }));
     await expect(loadPage(PAGE_URL)).resolves.toBeDefined();
+  });
+
+  it('skips images of a server that has not worked for several minutes', async () => {
+    const { loadImage } = connect(7, FORUM_URL);
+    fetchFile.mockImplementation(async (url) => {
+      if (String(url) === YOOCO_IMAGE_URL.href) {
+        throw offline;
+      }
+
+      return page;
+    });
+    // Each is tried twice
+    const requests = Promise.allSettled(
+      Array.from({ length: 4 }, () => loadImage(YOOCO_IMAGE_URL)),
+    );
+    await vi.advanceTimersByTimeAsync(3000);
+    await requests;
+
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    fetchFile.mockClear();
+
+    await expect(loadImage(YOOCO_IMAGE_URL)).rejects.toThrow(ImageServerError);
+    expect(fetchFile).not.toHaveBeenCalled();
   });
 
   it('reports that the forum cannot be reached, and then sends no more requests', async () => {

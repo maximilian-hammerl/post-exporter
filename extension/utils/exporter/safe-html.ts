@@ -31,9 +31,13 @@ const ATTRIBUTES = new Set(
 /** Yooco's own boxes. All other classes have no meaning outside the forum */
 const CLASSES = new Set(['quote', 'code']);
 
-/** Without for example `position`, `display` or `text-shadow`, posts can neither cover other posts nor hide something */
+/**
+ * Browsers split some styles into several, such as `white-space` into `white-space-collapse` and `text-wrap-mode`.
+ * Without for example `position`, `display` or `text-shadow`, posts can neither cover other posts nor hide something.
+ */
 const STYLES = new RegExp(
-  '^(background-color|clear|color|float|height|letter-spacing|line-height|max-width|vertical-align|white-space|width|' +
+  '^(background-color|clear|color|float|height|letter-spacing|line-height|max-width|vertical-align|width|' +
+    'white-space(-collapse)?|text-wrap-mode|alignment-baseline|baseline-(shift|source)|' +
     'text-decoration(-line|-style|-color)?|text-indent|text-transform|' +
     '(border|font|list-style|margin|padding|text-align)(-.+)?)$',
 );

@@ -141,6 +141,14 @@ describe('convertToLines', () => {
     ['<audio src="/a.mp3"></audio>', '[Audio unter https://forum.example/a.mp3]'],
     ['<object data="/a.pdf">Alt</object>', '[Datei unter https://forum.example/a.pdf]'],
     ['<object><embed src="/a.swf"></object>', '[Datei unter https://forum.example/a.swf]'],
+    [
+      '<object><param name="movie" value="/a.swf"></object>',
+      '[Datei unter https://forum.example/a.swf]',
+    ],
+    [
+      '<object><param name="movie" value="/a.swf"><embed src="/a.swf"></object>',
+      '[Datei unter https://forum.example/a.swf]',
+    ],
   ])('mentions the file in %s', (html, text) => {
     expect(convert(html)).toEqual([text]);
   });

@@ -41,6 +41,8 @@ const EN = {
   loadingFailed: (details: string) => `Could not be loaded: ${details}`,
   unexpectedPage: (details: string) => `The page looks different than expected (${details})`,
   noImagePermission: (host: string) => `No permission to load images from ${host}`,
+  noImageServer: (host: string) =>
+    `Skipped, because ${host} could not be reached for several minutes`,
   emptyImage: 'The image is empty',
   noImage: (type: string) => `The file is not an image, but "${type}"`,
 };
@@ -85,6 +87,7 @@ const DE: Labels = {
   loadingFailed: (details) => `Konnte nicht geladen werden: ${details}`,
   unexpectedPage: (details) => `Die Seite sieht anders aus als erwartet (${details})`,
   noImagePermission: (host) => `Keine Berechtigung, Bilder von ${host} zu laden`,
+  noImageServer: (host) => `Übersprungen, weil ${host} mehrere Minuten lang nicht erreichbar war`,
   emptyImage: 'Das Bild ist leer',
   noImage: (type) => `Die Datei ist kein Bild, sondern „${type}“`,
 };
