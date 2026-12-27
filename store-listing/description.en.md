@@ -8,7 +8,7 @@ How it works:
 
 For example, you can choose:
 - whether images are downloaded
-- whether HTML or text files are created
+- whether HTML, Word or text files are created
 - whether the newest or oldest posts come first
 
 Your data stays with you:
