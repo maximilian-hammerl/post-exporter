@@ -1,7 +1,7 @@
 import { downloadZip } from 'client-zip';
 
 export type ExportFile = {
-  /** For example `Kochen Gruppe/Suppe Beitrag.html`. Creates the folders as well */
+  /** For example `Kochen Gruppe/Suppe Thema.html`. Creates the folders as well */
   path: string;
   content: string | Blob;
 };

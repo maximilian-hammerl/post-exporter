@@ -49,12 +49,12 @@ const EN = {
   noImage: (type: string) => `The file is not an image, but "${type}"`,
 };
 
-/** Texts in exported files, and all errors. The page uses them as well. In German, threads are "Beiträge" and posts are "Antworten" */
+/** Texts in exported files, and all errors. The page uses them as well. In German, threads are "Themen" and posts are "Beiträge" */
 export type Labels = typeof EN;
 
 const DE: Labels = {
   group: 'Gruppe',
-  thread: 'Beitrag',
+  thread: 'Thema',
   from: 'von',
   on: 'am',
   unknownAuthor: 'Unbekannt',
@@ -68,16 +68,15 @@ const DE: Labels = {
   exportedWith: (program, date) => `Exportiert mit ${program} am ${date}`,
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
-  stopped: 'Der Export ist vorzeitig abgebrochen. Diese Beiträge fehlen:',
-  unreadable:
-    'Gruppen und Beiträge, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
-  failedThreads: 'Beiträge, die nicht exportiert werden konnten:',
-  incompleteThreads: 'Beiträge, die exportiert wurden, aber nicht vollständig:',
-  post: 'Antwort',
+  stopped: 'Der Export ist vorzeitig abgebrochen. Diese Themen fehlen:',
+  unreadable: 'Gruppen und Themen, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
+  failedThreads: 'Themen, die nicht exportiert werden konnten:',
+  incompleteThreads: 'Themen, die exportiert wurden, aber nicht vollständig:',
+  post: 'Beitrag',
   missingPosts: (count) =>
     count === 1
-      ? 'Hinweis: 1 Antwort konnte nicht gelesen werden'
-      : `Hinweis: ${count} Antworten konnten nicht gelesen werden`,
+      ? 'Hinweis: 1 Beitrag konnte nicht gelesen werden'
+      : `Hinweis: ${count} Beiträge konnten nicht gelesen werden`,
   notLoggedIn:
     'Du bist nicht eingeloggt. Melde dich in deinem Forum an und klicke dann dort erneut auf das Symbol des Post Exporters.',
   noForum: 'Öffne zuerst dein Forum und klicke dann dort auf das Symbol des Post Exporters.',

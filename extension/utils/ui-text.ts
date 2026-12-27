@@ -74,7 +74,7 @@ const DE: UiText = {
     'Lass den Tab mit deinem Forum geöffnet und benutze ihn nicht, bis der Export fertig ist. In einem anderen Tab kannst du weiterlesen.',
   privacy: {
     title: 'Datenschutz',
-    data: 'Der Post Exporter liest deine Gruppen und deren Beiträge in diesem Forum. Für einen Export liest er auch die Antworten und Bilder der ausgewählten Beiträge, einschließlich Namen und Datum.',
+    data: 'Der Post Exporter liest deine Gruppen und deren Themen in diesem Forum. Für einen Export liest er auch die Beiträge und Bilder der ausgewählten Themen, einschließlich Namen und Datum.',
     use: 'Er nutzt diese Daten nur für deinen Export und speichert sie nur auf deinem Computer. Niemand sonst erhält sie, auch nicht der Entwickler.',
     images:
       'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne ihn werden sie nicht gespeichert.',
@@ -84,7 +84,7 @@ const DE: UiText = {
   },
   loadingGroups: 'Deine Gruppen werden geladen …',
   loadingThreads: (finished, total) =>
-    `Beiträge werden geladen: ${finished} von ${total} ${total === 1 ? 'Gruppe' : 'Gruppen'} fertig`,
+    `Themen werden geladen: ${finished} von ${total} ${total === 1 ? 'Gruppe' : 'Gruppen'} fertig`,
   noGroups: 'Du bist in keiner Gruppe.',
   unreadableGroups: (count) =>
     count === 1
@@ -92,30 +92,30 @@ const DE: UiText = {
       : `${count} Gruppen konnten nicht gelesen werden:`,
   unreadableThreads: (count) =>
     count === 1
-      ? '1 Beitrag konnte nicht gelesen werden'
-      : `${count} Beiträge konnten nicht gelesen werden`,
-  failedGroup: 'Die Beiträge konnten nicht geladen werden',
+      ? '1 Thema konnte nicht gelesen werden'
+      : `${count} Themen konnten nicht gelesen werden`,
+  failedGroup: 'Die Themen konnten nicht geladen werden',
   options: {
     html: 'HTML-Dateien',
     docx: 'Word-Dateien',
     txt: 'Textdateien',
     images: 'Bilder',
-    newestFirst: 'Neueste Antworten zuerst',
+    newestFirst: 'Neueste Beiträge zuerst',
   },
   missingFormat: 'Wähle mindestens eine Art von Dateien aus.',
-  search: 'Gruppen und Beiträge suchen',
+  search: 'Gruppen und Themen suchen',
   nothingFound: 'Nichts gefunden.',
   selectAll: 'Alle auswählen',
   unselectAll: 'Alle abwählen',
   selectFound: 'Alle Treffer auswählen',
   unselectFound: 'Alle Treffer abwählen',
   loading: 'Lädt …',
-  noThreads: 'Keine Beiträge',
+  noThreads: 'Keine Themen',
   openInForum: 'Im Forum öffnen',
   selectedInGroup: (selected, total) =>
-    `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} ausgewählt`,
+    `${selected} von ${total} ${total === 1 ? 'Thema' : 'Themen'} ausgewählt`,
   selected: (selected, total, groupCount) =>
-    `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} in ${groupCount} ${groupCount === 1 ? 'Gruppe' : 'Gruppen'} ausgewählt`,
+    `${selected} von ${total} ${total === 1 ? 'Thema' : 'Themen'} in ${groupCount} ${groupCount === 1 ? 'Gruppe' : 'Gruppen'} ausgewählt`,
   startExport: 'Export starten',
   cancel: 'Abbrechen',
   confirmCancel: 'Wirklich abbrechen? Alles bisher Exportierte geht verloren.',
@@ -123,11 +123,11 @@ const DE: UiText = {
   continueExport: 'Weiter exportieren',
   cancelled: 'Der Export wurde abgebrochen.',
   progress: (finished, total) =>
-    `${finished} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} exportiert`,
+    `${finished} von ${total} ${total === 1 ? 'Thema' : 'Themen'} exportiert`,
   currentThread: (title, page) => `„${title}“, Seite ${page}`,
   creatingZip: 'Die ZIP-Datei wird erstellt …',
   exported: (count) =>
-    count === 1 ? '1 Beitrag wurde exportiert.' : `${count} Beiträge wurden exportiert.`,
+    count === 1 ? '1 Thema wurde exportiert.' : `${count} Themen wurden exportiert.`,
   saved: (fileName) =>
     `Dein Browser speichert die Datei „${fileName}“, normalerweise im Ordner „Downloads“.`,
   contact: 'Fragen, Probleme oder Ideen? Schreib mir:',

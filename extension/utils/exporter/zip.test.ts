@@ -34,7 +34,7 @@ describe('createZip', () => {
     const text = 'Grüße 😀 '.repeat(1000);
 
     async function* createFiles(): AsyncGenerator<ExportFile> {
-      yield { path: 'Für 😀 Gruppe/Suppe #1 Beitrag.html', content: text };
+      yield { path: 'Für 😀 Gruppe/Suppe #1 Thema.html', content: text };
       yield {
         path: 'Für 😀 Gruppe/001-001.png',
         content: new Blob(['PNG'], { type: 'image/png' }),
@@ -46,7 +46,7 @@ describe('createZip', () => {
 
     expect(zip.type).toBe('application/zip');
     expect(await unzip(zip)).toEqual([
-      { path: 'Für 😀 Gruppe/Suppe #1 Beitrag.html', content: text, isCompressed: true },
+      { path: 'Für 😀 Gruppe/Suppe #1 Thema.html', content: text, isCompressed: true },
       { path: 'Für 😀 Gruppe/001-001.png', content: 'PNG', isCompressed: false },
       { path: 'leer.txt', content: '', isCompressed: expect.any(Boolean) },
     ]);

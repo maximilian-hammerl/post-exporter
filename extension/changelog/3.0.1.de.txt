@@ -1,4 +1,4 @@
-- Nach dem Export steht auf der Seite auch, welche Gruppen und Beiträge nicht gelesen werden konnten
-- Behoben: In seltenen Fällen fehlten Antworten oder Teile davon
+- Nach dem Export steht auf der Seite auch, welche Gruppen und Themen nicht gelesen werden konnten
+- Behoben: In seltenen Fällen fehlten Beiträge oder Teile davon
 - Behoben: Manche Zeilenumbrüche und Links zu alten Videos gingen verloren
 - Behoben: Der Export dauerte sehr lange, wenn ein Server mit Bildern nicht erreichbar war

@@ -118,7 +118,7 @@ describe('list', () => {
       await findButton(page, 'Alle Treffer auswählen').trigger('click');
     }
 
-    expect(page.text()).toContain('2 von 3 Beiträgen in 2 Gruppen ausgewählt');
+    expect(page.text()).toContain('2 von 3 Themen in 2 Gruppen ausgewählt');
 
     await findButton(page, 'Export starten').trigger('click');
 
@@ -148,8 +148,8 @@ describe('list', () => {
     vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
     const page = await open();
 
-    expect(page.text()).toContain('Die Beiträge konnten nicht geladen werden (Gesperrt)');
-    expect(page.text()).toContain('0 von 1 Beitrag in 0 Gruppen ausgewählt');
+    expect(page.text()).toContain('Die Themen konnten nicht geladen werden (Gesperrt)');
+    expect(page.text()).toContain('0 von 1 Thema in 0 Gruppen ausgewählt');
     expect(page.find('[role=alert]').exists()).toBe(false);
   });
 
@@ -251,7 +251,7 @@ describe('export', () => {
     await flushPromises();
 
     expect(document.activeElement?.textContent).toMatch(
-      /3 Beiträge wurden exportiert\..*„Post Exporter .*\.zip“/,
+      /3 Themen wurden exportiert\..*„Post Exporter .*\.zip“/,
     );
     expect(saveFile).toHaveBeenCalledExactlyOnceWith(zip, expect.stringMatching(/\.zip$/));
     expect(scrollTo).toHaveBeenCalled();

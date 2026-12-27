@@ -4,9 +4,9 @@ import { cleanTitle } from './path';
 /** An image that can be saved. Neither path has a file extension, because only the download tells the type */
 export type ForumImage = {
   url: URL;
-  /** For example `Kochen Gruppe/Suppe Beitrag/001-002-Topf` */
+  /** For example `Kochen Gruppe/Suppe Thema/001-002-Topf` */
   path: string;
-  /** Leads from the HTML file of the thread to the image, for example `./Suppe%20Beitrag/001-002-Topf` */
+  /** Leads from the HTML file of the thread to the image, for example `./Suppe%20Thema/001-002-Topf` */
   source: string;
 };
 

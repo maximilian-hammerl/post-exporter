@@ -1,15 +1,15 @@
-Mit Post Exporter sicherst du deine Gruppen, Beiträge und Antworten aus deinem Yooco-Forum auf deinem Computer. So kannst du sie jederzeit lesen, auch ohne das Forum.
+Mit Post Exporter sicherst du deine Gruppen, Themen und Beiträge aus deinem Yooco-Forum auf deinem Computer. So kannst du sie jederzeit lesen, auch ohne das Forum.
 
 So funktioniert es:
 1. Melde dich wie gewohnt in deinem Forum an.
 2. Klicke auf das Symbol von Post Exporter.
-3. Wähle die Gruppen und Beiträge aus, die du exportieren möchtest.
+3. Wähle die Gruppen und Themen aus, die du exportieren möchtest.
 4. Starte den Export und lass das Forum geöffnet, bis er fertig ist.
 
 Du kannst zum Beispiel einstellen:
 - ob Bilder heruntergeladen werden
 - ob HTML-, Word- oder Textdateien erstellt werden
-- ob die neuesten oder die ältesten Antworten zuerst kommen
+- ob die neuesten oder die ältesten Beiträge zuerst kommen
 
 Deine Daten bleiben bei dir:
 - Post Exporter fragt nie nach deinem Passwort.

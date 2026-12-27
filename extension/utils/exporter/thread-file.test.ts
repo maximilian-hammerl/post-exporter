@@ -30,7 +30,7 @@ function create(html: string, options: Partial<FileOptions & ContentOptions>, lo
   const content = new DOMParser().parseFromString(html, 'text/html').body;
 
   return createThreadFiles(
-    { group: ITEM, thread: ITEM, path: 'A Gruppe/Suppe Beitrag' },
+    { group: ITEM, thread: ITEM, path: 'A Gruppe/Suppe Thema' },
     { items: [{ ...ITEM, content }], warnings: [] },
     { ...OPTIONS, ...options },
     LABELS.de,
@@ -49,12 +49,12 @@ describe('createThreadFiles', () => {
     const result = await create(html, {});
 
     expect(getPaths(result)).toEqual([
-      'A Gruppe/Suppe Beitrag/001-001-Topf.png',
-      'A Gruppe/Suppe Beitrag/001-002.png',
-      'A Gruppe/Suppe Beitrag.html',
-      'A Gruppe/Suppe Beitrag.txt',
+      'A Gruppe/Suppe Thema/001-001-Topf.png',
+      'A Gruppe/Suppe Thema/001-002.png',
+      'A Gruppe/Suppe Thema.html',
+      'A Gruppe/Suppe Thema.txt',
     ]);
-    expect(result.files[2]?.content).toContain('src="./Suppe%20Beitrag/001-001-Topf.png"');
+    expect(result.files[2]?.content).toContain('src="./Suppe%20Thema/001-001-Topf.png"');
     expect(result.files[2]?.content).toContain('src="https://a.example/c.png"');
     expect(result.files[3]?.content).toContain('[Topf unter https://forum.example/a.png]');
     expect(result.missingImages).toEqual([]);
@@ -64,8 +64,8 @@ describe('createThreadFiles', () => {
     const result = await create('<img src="/a.png">', { useImageFolder: false, txt: false });
 
     expect(getPaths(result)).toEqual([
-      'A Gruppe/Suppe Beitrag-001-001.png',
-      'A Gruppe/Suppe Beitrag.html',
+      'A Gruppe/Suppe Thema-001-001.png',
+      'A Gruppe/Suppe Thema.html',
     ]);
   });
 
@@ -73,9 +73,9 @@ describe('createThreadFiles', () => {
     const result = await create(html, { html: false, docx: true, txt: false });
 
     expect(getPaths(result)).toEqual([
-      'A Gruppe/Suppe Beitrag/001-001-Topf.png',
-      'A Gruppe/Suppe Beitrag/001-002.png',
-      'A Gruppe/Suppe Beitrag.docx',
+      'A Gruppe/Suppe Thema/001-001-Topf.png',
+      'A Gruppe/Suppe Thema/001-002.png',
+      'A Gruppe/Suppe Thema.docx',
     ]);
   });
 
@@ -86,7 +86,7 @@ describe('createThreadFiles', () => {
     const load = vi.fn<LoadImage>(loadPng);
     const result = await create(html, { ...options, html: false }, load);
 
-    expect(getPaths(result)).toEqual(['A Gruppe/Suppe Beitrag.txt']);
+    expect(getPaths(result)).toEqual(['A Gruppe/Suppe Thema.txt']);
     expect(load).not.toHaveBeenCalled();
   });
 
@@ -108,8 +108,8 @@ describe('createThreadFiles', () => {
     });
 
     expect(getPaths(result)).toEqual([
-      'A Gruppe/Suppe Beitrag/001-004.gif',
-      'A Gruppe/Suppe Beitrag.html',
+      'A Gruppe/Suppe Thema/001-004.gif',
+      'A Gruppe/Suppe Thema.html',
     ]);
     expect(result.files[1]?.content).toContain('src="https://forum.example/a.png"');
     expect(result.files[1]?.content).toContain('src="https://forum.example/c.png"');

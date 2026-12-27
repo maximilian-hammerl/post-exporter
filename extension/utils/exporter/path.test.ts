@@ -29,9 +29,9 @@ describe('createPaths', () => {
     const paths = createPaths(selections, true, LABELS.de);
 
     expect(paths.map(({ path }) => path)).toEqual([
-      'Kochen Gruppe/Suppe Beitrag',
-      'Kochen Gruppe/Kuchen Beitrag',
-      'Spiele Gruppe/Suppe Beitrag',
+      'Kochen Gruppe/Suppe Thema',
+      'Kochen Gruppe/Kuchen Thema',
+      'Spiele Gruppe/Suppe Thema',
     ]);
     expect(paths.map(({ group, thread }) => [group.id, thread.id])).toEqual([
       [5, 1],
@@ -55,8 +55,8 @@ describe('createPaths', () => {
     ];
 
     expect(createPaths(similarSelections, false, LABELS.de).map(({ path }) => path)).toEqual([
-      'A Gruppe-B Gruppe-C (1) Beitrag',
-      'A Gruppe-B Gruppe-C (2) Beitrag',
+      'A Gruppe-B Gruppe-C (1) Thema',
+      'A Gruppe-B Gruppe-C (2) Thema',
     ]);
   });
 
@@ -70,7 +70,7 @@ describe('createPaths', () => {
         true,
         LABELS.de,
       ).map(({ path }) => path),
-    ).toEqual(['Test (5) Gruppe/Suppe Beitrag', 'Test (6) Gruppe/Suppe Beitrag']);
+    ).toEqual(['Test (5) Gruppe/Suppe Thema', 'Test (6) Gruppe/Suppe Thema']);
   });
 
   it.each([
@@ -80,29 +80,29 @@ describe('createPaths', () => {
     ['the same without forbidden characters', ['Haus?', 'Haus'], ['Haus (1)', 'Haus (2)']],
     ['already like an ID', ['Haus', 'Haus', 'Haus (1)'], ['Haus (1)', 'Haus (2)', 'Haus (1) (3)']],
   ])('adds the ID if titles are %s', (_, titles, names) => {
-    expect(createNames(...titles)).toEqual(names.map((name) => `${name} Beitrag`));
+    expect(createNames(...titles)).toEqual(names.map((name) => `${name} Thema`));
   });
 
   it('adds the ID if long titles only differ at the end', () => {
     const start = 'a'.repeat(60);
 
     expect(createNames(`${start}b`, `${start}c`)).toEqual([
-      `${start} (1) Beitrag`,
-      `${start} (2) Beitrag`,
+      `${start} (1) Thema`,
+      `${start} (2) Thema`,
     ]);
   });
 
   it.each([
-    ['Kapitel #2: Wer/Was?', 'Kapitel #2 Wer Was Beitrag'],
-    ['Kapitel 1.5', 'Kapitel 1.5 Beitrag'],
-    ['Grüße 😀 100%', 'Grüße 😀 100% Beitrag'],
-    ['..\\..\\Haus', 'Haus Beitrag'],
-    ['.versteckt', 'versteckt Beitrag'],
-    ['Haus\u202Elmth\u0000\n', 'Haus lmth Beitrag'],
-    ['CON', 'CON Beitrag'],
-    ['???', '(1) Beitrag'],
-    ['', '(1) Beitrag'],
-    ['😀'.repeat(70), `${'😀'.repeat(60)} Beitrag`],
+    ['Kapitel #2: Wer/Was?', 'Kapitel #2 Wer Was Thema'],
+    ['Kapitel 1.5', 'Kapitel 1.5 Thema'],
+    ['Grüße 😀 100%', 'Grüße 😀 100% Thema'],
+    ['..\\..\\Haus', 'Haus Thema'],
+    ['.versteckt', 'versteckt Thema'],
+    ['Haus\u202Elmth\u0000\n', 'Haus lmth Thema'],
+    ['CON', 'CON Thema'],
+    ['???', '(1) Thema'],
+    ['', '(1) Thema'],
+    ['😀'.repeat(70), `${'😀'.repeat(60)} Thema`],
   ])('creates from "%s" the name "%s"', (title, name) => {
     expect(createNames(title)).toEqual([name]);
   });

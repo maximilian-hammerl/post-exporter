@@ -38,6 +38,6 @@ it('lists everything that is missing', () => {
   expect(summary.text()).toContain('Kochen (Gesperrt)');
   expect(summary.text()).toContain('Kochen: Suppe (Status 500)');
   expect(summary.text()).toContain('Kochen: Brot');
-  expect(summary.text()).toContain('Antwort „Hallo“ (Ohne Datum)');
+  expect(summary.text()).toContain('Beitrag „Hallo“ (Ohne Datum)');
   expect(summary.text()).toContain('https://forum.test/ (Status 404)');
 });

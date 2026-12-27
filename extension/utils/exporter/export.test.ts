@@ -96,9 +96,9 @@ describe('exportThreads', () => {
     const result = await run({}, undefined, (value) => progress.push(value));
 
     expect(await getPaths(result.zip)).toEqual([
-      'Kochen Gruppe/Suppe Beitrag.txt',
-      'Kochen Gruppe/Brot Beitrag.txt',
-      'Backen Gruppe/Torte Beitrag.txt',
+      'Kochen Gruppe/Suppe Thema.txt',
+      'Kochen Gruppe/Brot Thema.txt',
+      'Backen Gruppe/Torte Thema.txt',
     ]);
     expect(result).toMatchObject({ exportedCount: 3, failed: [], incomplete: [] });
     expect(result.stop).toBeUndefined();
@@ -128,15 +128,15 @@ describe('exportThreads', () => {
   it('can put all files into one folder', async () => {
     const { zip } = await run({}, undefined, undefined, { useGroupFolders: false });
 
-    expect((await getPaths(zip))[0]).toBe('Kochen Gruppe-Suppe Beitrag.txt');
+    expect((await getPaths(zip))[0]).toBe('Kochen Gruppe-Suppe Thema.txt');
   });
 
   it('continues after a thread that fails', async () => {
     const { zip, exportedCount, failed } = await run({ 11: new Error('Broken') });
 
     expect(await getPaths(zip)).toEqual([
-      'Kochen Gruppe/Brot Beitrag.txt',
-      'Backen Gruppe/Torte Beitrag.txt',
+      'Kochen Gruppe/Brot Thema.txt',
+      'Backen Gruppe/Torte Thema.txt',
       'Unvollständig.txt',
     ]);
     expect(exportedCount).toBe(2);
@@ -173,7 +173,7 @@ describe('exportThreads', () => {
   ])('stops if %s, but keeps finished threads', async (_, error) => {
     const { zip, exportedCount, failed, stop, loaded } = await run({ 12: error });
 
-    expect(await getPaths(zip)).toEqual(['Kochen Gruppe/Suppe Beitrag.txt', 'Unvollständig.txt']);
+    expect(await getPaths(zip)).toEqual(['Kochen Gruppe/Suppe Thema.txt', 'Unvollständig.txt']);
     expect(exportedCount).toBe(1);
     expect(failed).toEqual([]);
     expect(stop?.error).toBe(error);

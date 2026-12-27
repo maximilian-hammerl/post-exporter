@@ -30,32 +30,32 @@ describe('findImages', () => {
   ];
 
   it('puts images into a folder that is named like the thread', () => {
-    const images = findImages(posts, THREAD_URL, 'A Gruppe/Suppe #1 Beitrag', true);
+    const images = findImages(posts, THREAD_URL, 'A Gruppe/Suppe #1 Thema', true);
 
     expect(images.map(({ url, path, source }) => [url.href, path, source])).toEqual([
       [
         'https://forum.example/a.png',
-        'A Gruppe/Suppe #1 Beitrag/002-001-Topf',
-        './Suppe%20%231%20Beitrag/002-001-Topf',
+        'A Gruppe/Suppe #1 Thema/002-001-Topf',
+        './Suppe%20%231%20Thema/002-001-Topf',
       ],
       [
         'https://static2.yooco.de/b.jpg',
-        'A Gruppe/Suppe #1 Beitrag/002-002',
-        './Suppe%20%231%20Beitrag/002-002',
+        'A Gruppe/Suppe #1 Thema/002-002',
+        './Suppe%20%231%20Thema/002-002',
       ],
       [
         'https://forum.example/d.png',
-        'A Gruppe/Suppe #1 Beitrag/003-002',
-        './Suppe%20%231%20Beitrag/003-002',
+        'A Gruppe/Suppe #1 Thema/003-002',
+        './Suppe%20%231%20Thema/003-002',
       ],
     ]);
   });
 
   it('can put images next to the file of the thread', () => {
-    const [image] = findImages(posts, THREAD_URL, 'A Gruppe-Suppe Beitrag', false);
+    const [image] = findImages(posts, THREAD_URL, 'A Gruppe-Suppe Thema', false);
 
-    expect(image?.path).toBe('A Gruppe-Suppe Beitrag-002-001-Topf');
-    expect(image?.source).toBe('./A%20Gruppe-Suppe%20Beitrag-002-001-Topf');
+    expect(image?.path).toBe('A Gruppe-Suppe Thema-002-001-Topf');
+    expect(image?.source).toBe('./A%20Gruppe-Suppe%20Thema-002-001-Topf');
   });
 
   it('returns images that appear several times only once', () => {

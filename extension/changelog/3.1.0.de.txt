@@ -1,3 +1,4 @@
 - Neu: Export als Word-Dateien
 - Neu: Am Ende jeder Datei stehen Datum und Version des Exports
 - Neu: Diese Liste der Änderungen
+- Klarere Begriffe: Themen und Beiträge (vorher Beiträge und Antworten), auch in den Namen der Dateien

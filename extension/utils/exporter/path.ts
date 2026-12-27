@@ -12,7 +12,7 @@ export type Selection = {
 export type ThreadPath = {
   group: Group;
   thread: Thread;
-  /** Without file extension, for example `Beispiel Gruppe/Das alte Haus Beitrag` */
+  /** Without file extension, for example `Beispiel Gruppe/Das alte Haus Thema` */
   path: string;
 };
 

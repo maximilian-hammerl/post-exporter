@@ -54,14 +54,14 @@ describe('GroupItem', () => {
   it('does not look empty if no thread could be read', () => {
     const group = mountGroup({ threads: [], warnings: [WARNING] });
 
-    expect(group.text()).toContain('1 Beitrag konnte nicht gelesen werden');
-    expect(group.text()).not.toContain('Keine Beiträge');
+    expect(group.text()).toContain('1 Thema konnte nicht gelesen werden');
+    expect(group.text()).not.toContain('Keine Themen');
   });
 
   it('does not look empty if its threads could not be loaded', () => {
     const group = mountGroup({ threads: [], error: new Error('Gesperrt') });
 
-    expect(group.text()).toContain('Die Beiträge konnten nicht geladen werden (Gesperrt)');
-    expect(group.text()).not.toContain('Keine Beiträge');
+    expect(group.text()).toContain('Die Themen konnten nicht geladen werden (Gesperrt)');
+    expect(group.text()).not.toContain('Keine Themen');
   });
 });
