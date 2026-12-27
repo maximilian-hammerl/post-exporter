@@ -16,27 +16,28 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Check descriptions, permission reasons, reviewer notes and privacy policy against the finished extension
 - [x] Merge to `main`, because the extension links to the privacy policy there
 - [x] Log in to the demo forum as the reviewer and run one full export in Chrome and Firefox
-- [ ] Download the three ZIP files from the last run of the "Extension" workflow on `main`. The one with the sources is
+- [x] Download the three ZIP files from the last run of the "Extension" workflow on `main`. The one with the sources is
       for Mozilla
 
 ## Chrome
 
-- [ ] Upload the ZIP file and choose the category Tools
-- [ ] Add descriptions, icon and screenshots
-- [ ] Fill in the privacy tab: single purpose, permission reasons, data types and policy link
-- [ ] Enter the test instructions with the reviewer login
-- [ ] Submit for review, which can take from a few days to a few weeks
+- [x] Upload the ZIP file and choose the category Tools
+- [x] Add descriptions, icon and screenshots
+- [x] Fill in the privacy tab: single purpose, permission reasons, data types and policy link
+- [x] Enter the test instructions with the reviewer login
+- [x] Submit for review, which can take from a few days to a few weeks
 
 ## Mozilla
 
 - [ ] Check what the public profile shows
-- [ ] Upload the ZIP file, for desktop only, and the source code with the build instructions
-- [ ] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and
+- [x] Upload the ZIP file, for desktop only, and the source code with the build instructions
+- [x] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and
       `post-exporter-extension@hammerl.dev` as support contact
-- [ ] Enter the test instructions with the reviewer login and submit
+- [x] Enter the test instructions with the reviewer login and submit
 
 ## Afterwards
 
+- [ ] Publish the extension in the Chrome Web Store within 30 days of the approval
 - [ ] Offer the Firefox file signed by Mozilla on GitHub
 - [ ] Add both store links to the README
 - [ ] Set up automatic uploads for later versions
