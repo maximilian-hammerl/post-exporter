@@ -1,9 +1,11 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import ProblemReport from '@/components/ProblemReport.vue';
 import { agreementStorage } from '@/utils/agreement';
 import { type ExportResult, exportThreads } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
+import { logProblem } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
 import { NotLoggedInError } from '@/utils/scraper/error';
 import { loadGroups } from '@/utils/scraper/group';
@@ -296,16 +298,19 @@ describe('export', () => {
 });
 
 describe('problem report', () => {
-  it('contains errors, and is copied as the user edited it', async () => {
+  it('contains errors, also new ones, and is copied as the user edited it', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>();
     vi.stubGlobal('navigator', { userAgent: 'Testbrowser', clipboard: { writeText } });
     vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
     const page = await open();
-    const report = page.get('textarea');
-
-    page.get<HTMLDetailsElement>('details:has(textarea)').element.open = true;
-    await vi.waitFor(() => expect(report.element.value).toContain('Error: Gesperrt'));
+    page.getComponent(ProblemReport).element.open = true;
+    const report = await vi.waitFor(() => page.get('textarea'));
+    expect(report.element.value).toContain('Error: Gesperrt');
     expect(report.element.value).toContain('Testbrowser');
+
+    logProblem(new Error('Kaputt'));
+    await flushPromises();
+    expect(report.element.value).toContain('Error: Kaputt');
 
     await report.setValue('Gekürzt');
     await findButton(page, 'Problembericht kopieren').trigger('click');

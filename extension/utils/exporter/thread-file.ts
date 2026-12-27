@@ -96,10 +96,14 @@ async function downloadImage(url: URL, loadImage: LoadImage, labels: Labels): Pr
     const extension = findImageExtension(content.type);
 
     if (!extension) {
+      logProblem(`Not an image, but "${content.type}"`, url);
+
       return { reason: labels.noImage(content.type) };
     }
 
     if (content.size === 0) {
+      logProblem('Empty image', url);
+
       return { reason: labels.emptyImage };
     }
 

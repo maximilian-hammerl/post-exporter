@@ -8,6 +8,7 @@ it('lists every problem once, with the message even if the browser leaves it out
 
   logProblem(error, new URL('https://forum.test/1'));
   logProblem(error, new URL('https://forum.test/2'));
+  logProblem(new DOMException('Cancelled by the user', 'AbortError'));
 
   expect(createProblemReport({ version: '3.0.1' })).toBe(
     [
@@ -16,4 +17,16 @@ it('lists every problem once, with the message even if the browser leaves it out
       '2x Error: Kaputt\nparsePost@export.js:12:3\nCause: Keine Antwort\nFirst at: https://forum.test/1',
     ].join('\n\n'),
   );
+});
+
+it('leaves out the middle of many problems, because the last one can be why the export ended', () => {
+  for (let number = 1; number <= 60; number++) {
+    logProblem(`Problem ${number}.`);
+  }
+
+  const report = createProblemReport({});
+
+  expect(report).toContain('Problem 1.');
+  expect(report).not.toContain('Problem 30.');
+  expect(report).toContain('Problem 60.');
 });
