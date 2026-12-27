@@ -18,7 +18,7 @@ export function createSubtitle(
     number,
     include.author && `${labels.from} ${author || labels.unknownAuthor}`,
     include.postedAt && `${labels.on} ${formatDate(postedAt)}`,
-  ].filter((part) => typeof part === 'string');
+  ].filter<string>((part) => typeof part === 'string');
 
   if (parts.length === 0) {
     return undefined;

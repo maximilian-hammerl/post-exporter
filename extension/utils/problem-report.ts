@@ -1,4 +1,39 @@
 import { reactive } from 'vue';
+import type { ChosenOptions } from './chosen-option';
+import type { Language } from './language';
+
+/** What else helps to understand a problem. Must not contain anything from the forum */
+export type ProblemStatus = {
+  version: string;
+  browser: string;
+  language: Language;
+  options: ChosenOptions;
+  groups: {
+    total: number;
+    loaded: number;
+    unreadable: number;
+  };
+  threads: {
+    total: number;
+    selected: number;
+    unreadable: number;
+  };
+  /** Only during an export */
+  progress?: {
+    finished: number;
+    total: number;
+    page?: number;
+  };
+  /** Only after an export */
+  result?: {
+    exported: number;
+    incomplete: number;
+    failed: number;
+    /** Only if the export ended early */
+    skipped?: number;
+  };
+  isCancelled: boolean;
+};
 
 type Problem = {
   count: number;
@@ -10,7 +45,7 @@ type Problem = {
 const MAX_PROBLEMS = 25;
 
 /** Everything that went wrong since the page was opened, by description. A problem can affect hundreds of images */
-const problems = reactive(new Map<string, Problem>());
+const problems = reactive<Map<string, Problem>>(new Map<string, Problem>());
 
 /** Remembers an error for the problem report. Nothing is sent or stored */
 export function logProblem(error: unknown, url?: URL): void {
@@ -29,13 +64,9 @@ export function logProblem(error: unknown, url?: URL): void {
   }
 }
 
-/**
- * Creates a text that users can send to the developer. In English, because it is for developers.
- *
- * @param status What else helps to understand a problem. Must not contain anything from the forum
- */
-export function createProblemReport(status: Record<string, unknown>): string {
-  const descriptions = [...problems].map(([description, { count, url }]) =>
+/** Creates a text that users can send to the developer. In English, because it is for developers */
+export function createProblemReport(status: ProblemStatus): string {
+  const descriptions = [...problems].map<string>(([description, { count, url }]) =>
     [`${count}x ${description}`, ...(url ? [`First at: ${url}`] : [])].join('\n'),
   );
 

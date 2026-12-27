@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ForumTabError, ForumUnreachableError } from '../connection/error';
 import { NotLoggedInError } from '../scraper/error';
-import { exportThreads, type Progress } from './export';
+import type { Group } from '../scraper/group';
+import type { Page } from '../scraper/page';
+import type { Thread } from '../scraper/thread';
+import { type ExportResult, exportThreads, type Progress } from './export';
 import { LABELS } from './label';
 import type { ExportOptions } from './option';
 import type { Selection } from './path';
@@ -9,7 +12,7 @@ import type { ExportFile } from './zip';
 
 // jsdom cannot create ZIP files. This contains the paths of the files instead
 vi.mock('./zip', () => ({
-  createZip: async (files: AsyncIterable<ExportFile>) => {
+  createZip: async (files: AsyncIterable<ExportFile>): Promise<Blob> => {
     const paths: string[] = [];
 
     for await (const { path } of files) {
@@ -34,7 +37,7 @@ const OPTIONS: ExportOptions = {
   useGroupFolders: true,
 };
 
-function createItem(id: number, title: string) {
+function createItem(id: number, title: string): Group & Thread {
   const url = new URL(`/forum/x-${id}-t.html`, FORUM_URL);
 
   return { id, title, url, author: 'Anna', postedAt: '2026-08-18T16:03' };
@@ -55,10 +58,10 @@ const FIRST_PAGE = `${createPost('Hallo').replace('#5', '#4')}<div class="pagesB
 /** Exports three threads. The given pages or errors replace the content of single threads */
 async function run(
   pages: Record<number, string | Error> = {},
-  controller = new AbortController(),
+  controller: AbortController = new AbortController(),
   onProgress: (progress: Progress) => void = () => {},
   options: Partial<ExportOptions> = {},
-) {
+): Promise<ExportResult & { loaded: number[] }> {
   const loaded: number[] = [];
   const result = await exportThreads(
     SELECTIONS,
@@ -77,7 +80,7 @@ async function run(
 
         return { document: new DOMParser().parseFromString(page, 'text/html'), url };
       },
-      loadImage: () => Promise.reject(new Error('Not found')),
+      loadImage: () => Promise.reject<Blob>(new Error('Not found')),
     },
     onProgress,
     controller.signal,
@@ -103,7 +106,12 @@ describe('exportThreads', () => {
     expect(result).toMatchObject({ exportedCount: 3, failed: [], incomplete: [] });
     expect(result.stop).toBeUndefined();
     expect(
-      progress.map(({ finished, total, current, page }) => [finished, total, current?.title, page]),
+      progress.map<(string | number | undefined)[]>(({ finished, total, current, page }) => [
+        finished,
+        total,
+        current?.title,
+        page,
+      ]),
     ).toEqual([
       [0, 3, 'Suppe', 1],
       [1, 3, 'Brot', 1],
@@ -140,9 +148,9 @@ describe('exportThreads', () => {
       'Unvollständig.txt',
     ]);
     expect(exportedCount).toBe(2);
-    expect(failed.map(({ group, thread, reason }) => [group.title, thread.title, reason])).toEqual([
-      ['Kochen', 'Suppe', 'Broken'],
-    ]);
+    expect(
+      failed.map<string[]>(({ group, thread, reason }) => [group.title, thread.title, reason]),
+    ).toEqual([['Kochen', 'Suppe', 'Broken']]);
   });
 
   it('lists threads with unreadable posts or missing images', async () => {
@@ -155,10 +163,10 @@ describe('exportThreads', () => {
 
     expect(exportedCount).toBe(3);
     expect(
-      incomplete.map(({ thread, warnings, missingImages }) => [
+      incomplete.map<(string | number | string[])[]>(({ thread, warnings, missingImages }) => [
         thread.title,
         warnings.length,
-        missingImages.map(({ reason }) => reason),
+        missingImages.map<string>(({ reason }) => reason),
       ]),
     ).toEqual([
       ['Suppe', 1, []],
@@ -177,7 +185,7 @@ describe('exportThreads', () => {
     expect(exportedCount).toBe(1);
     expect(failed).toEqual([]);
     expect(stop?.error).toBe(error);
-    expect(stop?.threads.map(({ thread }) => thread.title)).toEqual(['Brot', 'Torte']);
+    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toEqual(['Brot', 'Torte']);
     expect(loaded).toEqual([11, 12]);
   });
 
@@ -192,7 +200,7 @@ describe('exportThreads', () => {
           document: new DOMParser().parseFromString(createPost('Hallo'), 'text/html'),
           url,
         }),
-        loadImage: () => Promise.reject(new Error('Not found')),
+        loadImage: () => Promise.reject<Blob>(new Error('Not found')),
       },
       () => {},
       new AbortController().signal,
@@ -220,14 +228,14 @@ describe('exportThreads', () => {
     });
 
     await expect(run({ 12: FIRST_PAGE }, controller, onProgress)).rejects.toBe(reason);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
     expect(onProgress).toHaveBeenCalledTimes(2);
   });
 
   it('reports no more progress if a request fails because of cancelling', async () => {
     const controller = new AbortController();
     const onProgress = vi.fn<(progress: Progress) => void>();
-    const loadPage = async () => {
+    const loadPage = async (): Promise<never> => {
       controller.abort();
       throw new Error('Failed');
     };
@@ -242,7 +250,7 @@ describe('exportThreads', () => {
     );
 
     await expect(promise).rejects.toBe(controller.signal.reason);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
     expect(onProgress).toHaveBeenCalledOnce();
   });
 
@@ -253,7 +261,7 @@ describe('exportThreads', () => {
       [],
       OPTIONS,
       LABELS.de,
-      { loadPage: () => new Promise(() => {}), loadImage: () => new Promise(() => {}) },
+      { loadPage: () => new Promise<Page>(() => {}), loadImage: () => new Promise<Blob>(() => {}) },
       () => {},
       controller.signal,
     );

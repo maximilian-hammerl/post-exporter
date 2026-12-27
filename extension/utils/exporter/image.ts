@@ -14,7 +14,7 @@ export type ForumImage = {
 const MAX_DESCRIPTION_LENGTH = 30;
 
 /** SVG is missing on purpose: it can contain code, which would run if someone opens the file */
-const EXTENSIONS = new Map([
+const EXTENSIONS = new Map<string, string>([
   ['image/avif', 'avif'],
   ['image/bmp', 'bmp'],
   ['image/gif', 'gif'],
@@ -45,7 +45,9 @@ export function findImages(
   const folder = threadPath.slice(0, threadPath.lastIndexOf('/') + 1);
 
   for (const [postIndex, { content }] of posts.entries()) {
-    for (const [imageIndex, image] of [...content.querySelectorAll('img')].entries()) {
+    for (const [imageIndex, image] of [
+      ...content.querySelectorAll<HTMLImageElement>('img'),
+    ].entries()) {
       const url = findForumImageUrl(image, threadUrl);
 
       if (url && !images.has(url.href)) {
@@ -126,5 +128,5 @@ function pad(number: number): string {
 
 /** Characters such as "#" have a special meaning in addresses */
 function createSource(path: string): string {
-  return `./${path.split('/').map(encodeURIComponent).join('/')}`;
+  return `./${path.split('/').map<string>(encodeURIComponent).join('/')}`;
 }

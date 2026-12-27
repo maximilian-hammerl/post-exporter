@@ -17,9 +17,9 @@ const EN = {
   file: 'File',
   /** As in "Image at https://…" */
   at: 'at',
-  quote: (text: string) => `"${text}"`,
+  quote: (text: string): string => `"${text}"`,
   /** Last line of every file, as in "Exported with Post Exporter 3.0.1 on 27.12.2026" */
-  exportedWith: (program: string, date: string) => `Exported with ${program} on ${date}`,
+  exportedWith: (program: string, date: string): string => `Exported with ${program} on ${date}`,
   /** Name of the file that lists what is missing */
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
@@ -29,7 +29,7 @@ const EN = {
   failedThreads: 'Threads that could not be exported:',
   incompleteThreads: 'Threads that were exported, but not completely:',
   post: 'Post',
-  missingPosts: (count: number) =>
+  missingPosts: (count: number): string =>
     count === 1 ? 'Note: 1 post could not be read' : `Note: ${count} posts could not be read`,
   notLoggedIn:
     'You are not logged in. Log in to your forum, and click the icon of the Post Exporter there again.',
@@ -38,15 +38,16 @@ const EN = {
     'The connection to the tab with your forum was lost. Reload your forum, and click the icon of the Post Exporter there again.',
   forumUnreachable:
     'Your forum cannot be reached. Check your internet connection, and try again later.',
-  groupsFailed: (details: string) =>
+  groupsFailed: (details: string): string =>
     `Your groups could not be loaded. Is this your forum? (${details})`,
-  loadingFailed: (details: string) => `Could not be loaded: ${details}`,
-  unexpectedPage: (details: string) => `The page looks different than expected (${details})`,
-  noImagePermission: (host: string) => `No permission to load images from ${host}`,
-  noImageServer: (host: string) =>
+  loadingFailed: (details: string): string => `Could not be loaded: ${details}`,
+  unexpectedPage: (details: string): string =>
+    `The page looks different than expected (${details})`,
+  noImagePermission: (host: string): string => `No permission to load images from ${host}`,
+  noImageServer: (host: string): string =>
     `Skipped, because ${host} could not be reached for several minutes`,
   emptyImage: 'The image is empty',
-  noImage: (type: string) => `The file is not an image, but "${type}"`,
+  noImage: (type: string): string => `The file is not an image, but "${type}"`,
 };
 
 /** Texts in exported files, and all errors. The page uses them as well. In German, threads are "Themen" and posts are "Beiträge" */

@@ -11,7 +11,7 @@ import { findForumImageUrl } from './image';
 import type { Labels } from './label';
 
 /** Of all other elements, only the content is kept */
-const ELEMENTS = new Set(
+const ELEMENTS = new Set<string>(
   (
     'a abbr address article aside b bdi bdo big blockquote br caption center cite code col colgroup dd del ' +
     'details dfn div dl dt em figcaption figure font footer h1 h2 h3 h4 h5 h6 header hr i img ins kbd li main ' +
@@ -21,7 +21,7 @@ const ELEMENTS = new Set(
 );
 
 /** Addresses are missing here, because they need to be checked */
-const ATTRIBUTES = new Set(
+const ATTRIBUTES = new Set<string>(
   (
     'align alt bgcolor border cellpadding cellspacing color colspan dir face height lang reversed rowspan ' +
     'size start title type valign value width'
@@ -29,7 +29,7 @@ const ATTRIBUTES = new Set(
 );
 
 /** Yooco's own boxes. All other classes have no meaning outside the forum */
-const CLASSES = new Set(['quote', 'code']);
+const CLASSES = new Set<string>(['quote', 'code']);
 
 /**
  * Browsers split some styles into several, such as `white-space` into `white-space-collapse` and `text-wrap-mode`.
@@ -70,7 +70,7 @@ export function copySafely(content: Element, page: Document, options: Options): 
   function copyChildren(source: Node, target: Node): void {
     for (const child of source.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
-        target.appendChild(page.createTextNode(child.nodeValue ?? ''));
+        target.appendChild<Text>(page.createTextNode(child.nodeValue ?? ''));
       } else if (child.nodeType === Node.ELEMENT_NODE) {
         copyElement(child as Element, target);
       }
@@ -83,10 +83,10 @@ export function copySafely(content: Element, page: Document, options: Options): 
     }
 
     if (isMedia(source)) {
-      target.appendChild(createMediaLink(source));
+      target.appendChild<DocumentFragment>(createMediaLink(source));
     } else if (source.localName === 'img' && !images) {
       if (isSmiley(source)) {
-        target.appendChild(page.createTextNode(describeSmiley(source, labels)));
+        target.appendChild<Text>(page.createTextNode(describeSmiley(source, labels)));
       }
     } else if (ELEMENTS.has(source.localName)) {
       const copy = page.createElement(source.localName);
@@ -95,11 +95,15 @@ export function copySafely(content: Element, page: Document, options: Options): 
       copyChildren(source, copy);
 
       // Without its image, a link can be empty
-      if (copy.localName === 'a' && copy.textContent.trim() === '' && !copy.querySelector('img')) {
+      if (
+        copy.localName === 'a' &&
+        copy.textContent.trim() === '' &&
+        !copy.querySelector<HTMLImageElement>('img')
+      ) {
         copy.textContent = findHiddenAddress(source, baseUrl) ?? '';
       }
 
-      target.appendChild(copy);
+      target.appendChild<HTMLElement>(copy);
     } else {
       copyChildren(source, target);
     }
@@ -135,7 +139,7 @@ export function copySafely(content: Element, page: Document, options: Options): 
     const name = getMediaName(media, labels);
 
     if (address) {
-      const link = page.createElement('a');
+      const link = page.createElement<'a'>('a');
       link.href = address;
       link.textContent = address;
       fragment.append(`[${name} ${labels.at} `, link, ']');

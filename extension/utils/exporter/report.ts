@@ -23,32 +23,32 @@ export function createReport(
   const sections = [
     createSection(
       stop ? `${describeError(stop.error, labels)} ${labels.stopped}` : '',
-      stop?.threads.map(({ group, thread }) => `- ${describe(group, thread)}`) ?? [],
+      stop?.threads.map<string>(({ group, thread }) => `- ${describe(group, thread)}`) ?? [],
     ),
     createSection(
       labels.unreadable,
-      unreadable.map(
+      unreadable.map<string>(
         (missing) => `- ${describeUnreadable(missing, labels)} (${missing.url}): ${missing.reason}`,
       ),
     ),
     createSection(
       labels.failedThreads,
-      failed.map(({ group, thread, reason }) => `- ${describe(group, thread)}: ${reason}`),
+      failed.map<string>(({ group, thread, reason }) => `- ${describe(group, thread)}: ${reason}`),
     ),
     createSection(
       labels.incompleteThreads,
-      incomplete.flatMap(({ group, thread, warnings, missingImages }) => [
+      incomplete.flatMap<string>(({ group, thread, warnings, missingImages }) => [
         `- ${describe(group, thread)}`,
-        ...warnings.map(
+        ...warnings.map<string>(
           ({ excerpt, pageUrl, reason }) =>
             `  - ${labels.post} ${labels.quote(excerpt)} ${labels.at} ${pageUrl}: ${reason}`,
         ),
-        ...missingImages.map(
+        ...missingImages.map<string>(
           ({ url, reason }) => `  - ${labels.image} ${labels.at} ${url}: ${reason}`,
         ),
       ]),
     ),
-  ].flat();
+  ].flat<string[][]>();
 
   return sections.length > 0
     ? [labels.incompleteExport, '', ...sections].join(LINE_BREAK).trimEnd() + LINE_BREAK

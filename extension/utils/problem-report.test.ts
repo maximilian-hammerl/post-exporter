@@ -1,5 +1,15 @@
 import { expect, it } from 'vitest';
-import { createProblemReport, logProblem } from './problem-report';
+import { createProblemReport, logProblem, type ProblemStatus } from './problem-report';
+
+const STATUS: ProblemStatus = {
+  version: '3.0.1',
+  browser: 'Testbrowser',
+  language: 'de',
+  options: { html: true, docx: false, txt: false, images: true, newestFirst: false },
+  groups: { total: 1, loaded: 1, unreadable: 0 },
+  threads: { total: 1, selected: 0, unreadable: 0 },
+  isCancelled: false,
+};
 
 it('lists every problem once, with the message even if the browser leaves it out of the stack', () => {
   const error = new Error('Kaputt', { cause: 'Keine Antwort' });
@@ -10,9 +20,9 @@ it('lists every problem once, with the message even if the browser leaves it out
   logProblem(error, new URL('https://forum.test/2'));
   logProblem(new DOMException('Cancelled by the user', 'AbortError'));
 
-  expect(createProblemReport({ version: '3.0.1' })).toBe(
+  expect(createProblemReport(STATUS)).toBe(
     [
-      '{\n  "version": "3.0.1"\n}',
+      JSON.stringify(STATUS, undefined, 2),
       'Different problems: 1',
       '2x Error: Kaputt\nparsePost@export.js:12:3\nCause: Keine Antwort\nFirst at: https://forum.test/1',
     ].join('\n\n'),
@@ -24,7 +34,7 @@ it('leaves out the middle of many problems, because the last one can be why the 
     logProblem(`Problem ${number}.`);
   }
 
-  const report = createProblemReport({});
+  const report = createProblemReport(STATUS);
 
   expect(report).toContain('Problem 1.');
   expect(report).not.toContain('Problem 30.');

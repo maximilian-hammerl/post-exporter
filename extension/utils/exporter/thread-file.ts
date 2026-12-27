@@ -54,8 +54,8 @@ export async function createThreadFiles(
   const downloadedImages = new Map<string, Blob>();
   const missingImages: MissingImage[] = [];
 
-  const downloads = await Promise.all(
-    images.map(({ url }) => downloadImage(url, loadImage, labels)),
+  const downloads = await Promise.all<Download>(
+    images.map<Promise<Download>>(({ url }) => downloadImage(url, loadImage, labels)),
   );
 
   for (const [index, image] of images.entries()) {

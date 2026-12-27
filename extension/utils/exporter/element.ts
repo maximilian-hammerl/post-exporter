@@ -31,7 +31,7 @@ export function isMedia(element: Element): boolean {
     ['iframe', 'video', 'audio', 'embed'].includes(element.localName) ||
     (element.localName === 'object' && element.hasAttribute('data')) ||
     (element.matches('object > param:is([name=movie i], [name=src i])') &&
-      !element.parentElement?.querySelector('embed'))
+      !element.parentElement?.querySelector<HTMLEmbedElement>('embed'))
   );
 }
 
@@ -52,7 +52,7 @@ export function findMediaAddress(media: Element, baseUrl: URL): string | undefin
   const source =
     media.getAttribute('src') ??
     media.getAttribute('data') ??
-    media.querySelector('source')?.getAttribute('src') ??
+    media.querySelector<HTMLSourceElement>('source')?.getAttribute('src') ??
     media.getAttribute('value');
   const address = resolveAddress(source?.trim() || 'about:blank', baseUrl);
 

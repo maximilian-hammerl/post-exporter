@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { expect, it } from 'vitest';
 import { ForumUnreachableError } from '@/utils/connection/error';
+import type { ThreadReport } from '@/utils/exporter/export';
 import { language } from '@/utils/ui-language';
 import ExportSummary from './ExportSummary.vue';
 
@@ -8,7 +9,7 @@ const INFO = { author: 'Anna', postedAt: '2026-08-18T16:03', url: new URL('https
 
 language.value = 'de';
 
-function createReport(id: number, title: string) {
+function createReport(id: number, title: string): ThreadReport {
   return { group: { id: 1, title: 'Kochen', ...INFO }, thread: { id, title, ...INFO } };
 }
 

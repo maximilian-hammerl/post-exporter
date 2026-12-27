@@ -23,7 +23,7 @@ export type Progress = {
   page?: number;
 };
 
-type ThreadReport = {
+export type ThreadReport = {
   group: Group;
   thread: Thread;
 };
@@ -128,7 +128,7 @@ export async function exportThreads(
     }
   }
 
-  const zip = await untilAborted(() => createZip(createFiles()), signal);
+  const zip = await untilAborted<Blob>(() => createZip(createFiles()), signal);
 
   return result.exportedCount > 0 ? { ...result, zip } : result;
 }
@@ -137,12 +137,12 @@ export async function exportThreads(
 async function untilAborted<Value>(run: () => Promise<Value>, signal: AbortSignal): Promise<Value> {
   signal.throwIfAborted();
   const { promise: aborted, reject } = Promise.withResolvers<never>();
-  const onAbort = () => reject(signal.reason);
-  signal.addEventListener('abort', onAbort);
+  const onAbort = (): void => reject(signal.reason);
+  signal.addEventListener<'abort'>('abort', onAbort);
 
   try {
-    return await Promise.race([run(), aborted]);
+    return await Promise.race<Value>([run(), aborted]);
   } finally {
-    signal.removeEventListener('abort', onAbort);
+    signal.removeEventListener<'abort'>('abort', onAbort);
   }
 }

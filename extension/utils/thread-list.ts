@@ -30,7 +30,7 @@ export function searchThreads(entries: GroupEntry[], query: string): GroupEntry[
     return entries;
   }
 
-  return entries.flatMap((entry) => {
+  return entries.flatMap<GroupEntry>((entry) => {
     if (normalize(entry.group.title).includes(text)) {
       return [entry];
     }
@@ -47,7 +47,7 @@ export function createSelections(
   selectedIds: ReadonlySet<number>,
 ): Selection[] {
   return entries
-    .map(({ group, threads }) => ({
+    .map<Selection>(({ group, threads }) => ({
       group,
       threads: threads.filter(({ id }) => selectedIds.has(id)),
     }))
@@ -66,9 +66,10 @@ export function findUnreadable(
   selectedIds: ReadonlySet<number>,
   labels: Labels,
 ): Unreadable[] {
-  const isSelected = ({ threads }: GroupEntry) => threads.every(({ id }) => selectedIds.has(id));
+  const isSelected = ({ threads }: GroupEntry): boolean =>
+    threads.every(({ id }) => selectedIds.has(id));
   const isEverythingSelected = entries.every(isSelected);
-  const unreadable = entries.flatMap((entry) => {
+  const unreadable = entries.flatMap<Unreadable>((entry) => {
     const { group, threads, warnings, error } = entry;
 
     // Without threads, the group itself could not be selected
@@ -78,13 +79,22 @@ export function findUnreadable(
 
     return [
       ...(error ? [{ group, url: group.url, reason: describeError(error, labels) }] : []),
-      ...warnings.map(({ excerpt, pageUrl, reason }) => ({ group, excerpt, url: pageUrl, reason })),
+      ...warnings.map<Unreadable>(({ excerpt, pageUrl, reason }) => ({
+        group,
+        excerpt,
+        url: pageUrl,
+        reason,
+      })),
     ];
   });
 
   return isEverythingSelected
     ? [
-        ...groupWarnings.map(({ excerpt, pageUrl, reason }) => ({ excerpt, url: pageUrl, reason })),
+        ...groupWarnings.map<Unreadable>(({ excerpt, pageUrl, reason }) => ({
+          excerpt,
+          url: pageUrl,
+          reason,
+        })),
         ...unreadable,
       ]
     : unreadable;

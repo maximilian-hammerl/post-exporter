@@ -4,7 +4,7 @@ import { decodeHtml } from './decode';
 const LATIN1 = Uint8Array.from([0x47, 0x72, 0xfc, 0xdf, 0x65]);
 
 function encode(text: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(text, (character) => character.charCodeAt(0));
+  return Uint8Array.from<string>(text, (character) => character.charCodeAt(0));
 }
 
 describe('decodeHtml', () => {

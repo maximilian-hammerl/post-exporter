@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ForumTabError } from '../connection/error';
 import { LABELS } from './label';
 import type { ContentOptions, FileOptions } from './option';
-import { createThreadFiles, type LoadImage } from './thread-file';
+import { createThreadFiles, type LoadImage, type ThreadFiles } from './thread-file';
 
 const ITEM = {
   id: 1,
@@ -26,7 +26,11 @@ const OPTIONS: ContentOptions & FileOptions = {
 const loadPng: LoadImage = async () => new Blob(['PNG'], { type: 'image/png' });
 
 /** Creates the files of a thread with one post */
-function create(html: string, options: Partial<FileOptions & ContentOptions>, load = loadPng) {
+function create(
+  html: string,
+  options: Partial<FileOptions & ContentOptions>,
+  load: LoadImage = loadPng,
+): Promise<ThreadFiles> {
   const content = new DOMParser().parseFromString(html, 'text/html').body;
 
   return createThreadFiles(
@@ -39,7 +43,7 @@ function create(html: string, options: Partial<FileOptions & ContentOptions>, lo
 }
 
 function getPaths({ files }: { files: { path: string }[] }): string[] {
-  return files.map(({ path }) => path);
+  return files.map<string>(({ path }) => path);
 }
 
 describe('createThreadFiles', () => {
@@ -96,7 +100,9 @@ describe('createThreadFiles', () => {
       '/c.png': new Blob([], { type: 'image/png' }),
       '/d.png': new Blob(['GIF'], { type: 'image/gif' }),
     };
-    const images = ['/a.png', '/b.png', '/c.png', '/d.png'].map((path) => `<img src="${path}">`);
+    const images = ['/a.png', '/b.png', '/c.png', '/d.png'].map<string>(
+      (path) => `<img src="${path}">`,
+    );
     const result = await create(images.join(''), { txt: false }, async ({ pathname }) => {
       const answer = answers[pathname];
 
@@ -113,15 +119,17 @@ describe('createThreadFiles', () => {
     ]);
     expect(result.files[1]?.content).toContain('src="https://forum.example/a.png"');
     expect(result.files[1]?.content).toContain('src="https://forum.example/c.png"');
-    expect(result.missingImages.map(({ url, reason }) => [url.pathname, reason])).toEqual([
-      ['/a.png', 'Not found'],
-      ['/b.png', 'Die Datei ist kein Bild, sondern „text/html“'],
-      ['/c.png', 'Das Bild ist leer'],
-    ]);
+    expect(result.missingImages.map<string[]>(({ url, reason }) => [url.pathname, reason])).toEqual(
+      [
+        ['/a.png', 'Not found'],
+        ['/b.png', 'Die Datei ist kein Bild, sondern „text/html“'],
+        ['/c.png', 'Das Bild ist leer'],
+      ],
+    );
   });
 
   it('stops if the forum tab is lost, instead of leaving out the remaining images', async () => {
-    const load: LoadImage = () => Promise.reject(new ForumTabError());
+    const load: LoadImage = () => Promise.reject<Blob>(new ForumTabError());
 
     await expect(create(html, {}, load)).rejects.toThrow(ForumTabError);
   });

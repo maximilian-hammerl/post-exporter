@@ -115,7 +115,7 @@ describe('createTxt', () => {
   });
 
   it('supports extremely long threads', () => {
-    const content = document.createElement('div');
+    const content = document.createElement<'div'>('div');
     content.innerHTML = `<pre>${'Zeile\n'.repeat(200_000)}</pre>`;
     const post = { id: 1, author: 'Anna', postedAt: '2026-08-18T16:03', content };
     const txt = createTxt(GROUP, THREAD, { items: [post], warnings: [] }, NOTHING, LABELS.de);

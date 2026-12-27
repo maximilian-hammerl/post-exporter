@@ -16,6 +16,13 @@ body {
 @layer base {
   html {
     @apply bg-white text-neutral-900 scheme-light-dark dark:bg-neutral-900 dark:text-neutral-100;
+    /* Keeps the page in place when a dialog hides the scrollbar */
+    scrollbar-gutter: stable;
+
+    /* Otherwise, the page scrolls behind the dialog */
+    &:has(dialog[open]) {
+      @apply overflow-hidden;
+    }
   }
 
   button:not(:disabled),

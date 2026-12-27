@@ -20,7 +20,7 @@ export function createRetry(checkForum: () => Promise<unknown>, signal?: AbortSi
 
   async function waitForForum(): Promise<void> {
     for (const delay of DELAYS) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise<void>((resolve) => setTimeout(resolve, delay));
       signal?.throwIfAborted();
 
       if (await isReachable(checkForum)) {

@@ -8,7 +8,7 @@ describe('findMediaAddress', () => {
     ['https://www.youtube-nocookie.com/embed/x', 'https://www.youtube.com/watch?v=x'],
     ['https://www.youtube.com/embed/x?start=90', 'https://www.youtube.com/watch?v=x&t=90'],
   ])('finds for %s the page %s', (source, address) => {
-    const video = document.createElement('div');
+    const video = document.createElement<'div'>('div');
     video.setAttribute('src', source);
 
     expect(findMediaAddress(video, new URL('https://forum.example'))).toBe(address);
@@ -21,7 +21,7 @@ describe('findMediaAddress', () => {
     'https://player.vimeo.com/video/1',
     'https://youtube.com.example/embed/x',
   ])('keeps %s', (source) => {
-    const video = document.createElement('div');
+    const video = document.createElement<'div'>('div');
     video.setAttribute('src', source);
 
     expect(findMediaAddress(video, new URL('https://forum.example'))).toBe(source);

@@ -1,4 +1,4 @@
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GroupEntry } from '@/utils/thread-list';
 import { language } from '@/utils/ui-language';
@@ -14,13 +14,13 @@ const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: INFO.url };
 language.value = 'de';
 enableAutoUnmount(afterEach);
 
-function mountGroup(entry: Partial<GroupEntry> = {}, selectedIds: number[] = []) {
+function mountGroup(entry: Partial<GroupEntry> = {}, selectedIds: number[] = []): VueWrapper {
   const group = { id: 5, title: 'Kochen', ...INFO };
 
   return mount(GroupItem, {
     props: {
       entry: { group, threads: THREADS, warnings: [], isLoading: false, ...entry },
-      selectedIds: new Set(selectedIds),
+      selectedIds: new Set<number>(selectedIds),
       isSearching: false,
     },
   });

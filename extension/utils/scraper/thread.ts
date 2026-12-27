@@ -26,12 +26,12 @@ const NAVIGATION: Navigation = {
 export async function loadThreads(group: Group, loadPage: LoadPage): Promise<Result<Thread>> {
   const listUrl = findListUrl(await openPage(group.url, loadPage));
 
-  return loadItems(listUrl, loadPage, parseThreads, NAVIGATION);
+  return loadItems<Thread>(listUrl, loadPage, parseThreads, NAVIGATION);
 }
 
 /** The thread list has an ID of its own, which only the page of the group contains */
 function findListUrl(groupPage: Page): URL {
-  const path = groupPage.document.querySelector('a.icon.topics')?.getAttribute('href');
+  const path = groupPage.document.querySelector<Element>('a.icon.topics')?.getAttribute('href');
 
   if (!path) {
     throw new UnexpectedPageError(groupPage.url, 'the link to the threads');
@@ -46,30 +46,30 @@ function findListUrl(groupPage: Page): URL {
  * @param pageUrl Address of the page, because its links are relative
  */
 export function parseThreads(page: Document, pageUrl: URL): Result<Thread> {
-  const table = page.querySelector('table.tableForums');
+  const table = page.querySelector<Element>('table.tableForums');
 
   if (!table) {
     throw new UnexpectedPageError(pageUrl, 'the list of threads');
   }
 
-  const rows = [...table.querySelectorAll(':scope > tbody > tr')];
+  const rows = [...table.querySelectorAll<Element>(':scope > tbody > tr')];
 
   if (rows.length === 1 && isEmptyMessage(rows[0]!)) {
     return { items: [], warnings: [] };
   }
 
-  return parseElements(rows, pageUrl, (row) => parseThread(row, pageUrl));
+  return parseElements<Thread>(rows, pageUrl, (row) => parseThread(row, pageUrl));
 }
 
 /** Without threads, the only row says "Dieses Forum ist noch leer." */
 function isEmptyMessage(row: Element): boolean {
-  return row.querySelector(':scope > td *') === null;
+  return row.querySelector<Element>(':scope > td *') === null;
 }
 
 function parseThread(row: Element, pageUrl: URL): Thread {
   // Sticky and unread threads have different classes, but the same structure
-  const link = row.querySelector(':scope > td:first-child > h2 > a');
-  const info = row.querySelector(':scope > td:first-child > span.small');
+  const link = row.querySelector<Element>(':scope > td:first-child > h2 > a');
+  const info = row.querySelector<Element>(':scope > td:first-child > span.small');
 
   if (!link || !info) {
     throw new Error('Cannot read a thread without title or author');

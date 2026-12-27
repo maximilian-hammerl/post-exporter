@@ -3,7 +3,7 @@ const RELEASE_DELAY = 60_000;
 
 /** Saves a file to the downloads of the user */
 export function saveFile(content: Blob, name: string): void {
-  const link = document.createElement('a');
+  const link = document.createElement<'a'>('a');
   link.href = URL.createObjectURL(content);
   link.download = name;
   link.click();

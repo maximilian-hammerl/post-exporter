@@ -13,7 +13,7 @@ export default defineUnlistedScript(() => {
   scope.isPostExporterReady = true;
 
   browser.runtime.onMessage.addListener((request: LoadRequest, _sender, sendResponse) => {
-    void answer(request).then(sendResponse);
+    void answer(request).then<void>(sendResponse);
 
     // Tells the browser to wait for the answer
     return true;

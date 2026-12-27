@@ -5,7 +5,7 @@ export default defineBackground(() => {
     }
 
     try {
-      await browser.scripting.executeScript({
+      await browser.scripting.executeScript<[], void>({
         target: { tabId: tab.id },
         files: ['/forum.js'],
         // Otherwise, nothing would happen until the page has finished loading

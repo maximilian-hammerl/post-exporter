@@ -24,18 +24,20 @@ export function createTxt(
   options: ContentOptions,
   labels: Labels,
 ): string {
-  const postLines = createSections(posts, options, labels).map(({ subtitle, content }) => {
-    const text = convertToLines(content, { baseUrl: thread.url, images: options.images, labels });
+  const postLines = createSections(posts, options, labels).map<string[]>(
+    ({ subtitle, content }) => {
+      const text = convertToLines(content, { baseUrl: thread.url, images: options.images, labels });
 
-    // Two empty lines separate the posts
-    return [...(subtitle ? [subtitle] : []), ...text, '', ''];
-  });
+      // Two empty lines separate the posts
+      return [...(subtitle ? [subtitle] : []), ...text, '', ''];
+    },
+  );
 
   const lines = [
     ...(warnings.length > 0 ? [labels.missingPosts(warnings.length), ''] : []),
     ...createHead(group, options.group, labels),
     ...createHead(thread, options.thread, labels),
-    ...postLines.flat(),
+    ...postLines.flat<string[][]>(),
     createFooter(labels),
     '',
   ];

@@ -16,12 +16,12 @@ const EN = {
     policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.md`,
   },
   loadingGroups: 'Loading your groups …',
-  loadingThreads: (finished: number, total: number) =>
+  loadingThreads: (finished: number, total: number): string =>
     `Loading threads: ${finished} of ${total} ${total === 1 ? 'group' : 'groups'} finished`,
   noGroups: 'You are not in any group.',
-  unreadableGroups: (count: number) =>
+  unreadableGroups: (count: number): string =>
     count === 1 ? '1 group could not be read:' : `${count} groups could not be read:`,
-  unreadableThreads: (count: number) =>
+  unreadableThreads: (count: number): string =>
     count === 1 ? '1 thread could not be read' : `${count} threads could not be read`,
   failedGroup: 'The threads could not be loaded',
   options: {
@@ -41,9 +41,9 @@ const EN = {
   loading: 'Loading …',
   noThreads: 'No threads',
   openInForum: 'Open in forum',
-  selectedInGroup: (selected: number, total: number) =>
+  selectedInGroup: (selected: number, total: number): string =>
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} selected`,
-  selected: (selected: number, total: number, groupCount: number) =>
+  selected: (selected: number, total: number, groupCount: number): string =>
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} in ${groupCount} ${groupCount === 1 ? 'group' : 'groups'} selected`,
   startExport: 'Start export',
   cancel: 'Cancel',
@@ -51,13 +51,13 @@ const EN = {
   discardExport: 'Discard export',
   continueExport: 'Continue export',
   cancelled: 'The export was cancelled.',
-  progress: (finished: number, total: number) =>
+  progress: (finished: number, total: number): string =>
     `${finished} of ${total} ${total === 1 ? 'thread' : 'threads'} exported`,
-  currentThread: (title: string, page: number) => `"${title}", page ${page}`,
+  currentThread: (title: string, page: number): string => `"${title}", page ${page}`,
   creatingZip: 'Creating the ZIP file …',
-  exported: (count: number) =>
+  exported: (count: number): string =>
     count === 1 ? '1 thread was exported.' : `${count} threads were exported.`,
-  saved: (fileName: string) =>
+  saved: (fileName: string): string =>
     `Your browser saves the file "${fileName}", usually in your downloads folder.`,
   contact: 'Questions, problems or ideas? Write to me:',
   problem: {
@@ -69,13 +69,14 @@ const EN = {
     copy: 'Copy problem report',
     copied: 'Copied.',
   },
-  version: (version: string) => `Version ${version}`,
+  version: (version: string): string => `Version ${version}`,
   sourceCode: 'Source code',
+  close: 'Close',
   changelog: 'What is new?',
 };
 
 /** What only the extension's page says. Errors and texts in exported files are in `Labels` */
-type UiText = typeof EN;
+export type UiText = typeof EN;
 
 const DE: UiText = {
   language: 'Sprache',
@@ -151,6 +152,7 @@ const DE: UiText = {
   },
   version: (version) => `Version ${version}`,
   sourceCode: 'Quellcode',
+  close: 'Schließen',
   changelog: 'Was ist neu?',
 };
 

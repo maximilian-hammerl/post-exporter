@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, openPage, parseElements, type Result } from './page';
+import { type LoadPage, loadItems, openPage, type Page, parseElements, type Result } from './page';
 import { loadGroups } from './group';
 import { loadPosts } from './post';
 import { loadThreads } from './thread';
@@ -21,7 +21,7 @@ function createLoadPage(pages: Record<string, string>): LoadPage {
 }
 
 function getIds({ items }: Result<{ id: number }>): number[] {
-  return items.map(({ id }) => id);
+  return items.map<number>(({ id }) => id);
 }
 
 const HEADER_LOGIN = '<form id="head_center_login" action="/login.do"></form>';
@@ -30,7 +30,7 @@ const LOGIN_PAGE = `${HEADER_LOGIN}<div id="content"><h1>Login</h1><div><form ac
 describe('openPage', () => {
   const url = new URL('/page.html', FORUM_URL);
 
-  function open(html: string) {
+  function open(html: string): Promise<Page> {
     return openPage(url, createLoadPage({ '/page.html': html }));
   }
 
@@ -62,19 +62,28 @@ describe('openPage', () => {
 
 describe('loadItems', () => {
   function load(pages: Record<string, string>): Promise<Result<{ id: number }>> {
-    const parse = (page: Document, pageUrl: URL) =>
-      parseElements(page.querySelectorAll('li'), pageUrl, ({ textContent }) => {
-        if (!/^\d+$/.test(textContent)) {
-          throw new Error('Not a number');
-        }
+    const parse = (page: Document, pageUrl: URL): Result<{ id: number }> =>
+      parseElements<{ id: number }>(
+        page.querySelectorAll<HTMLLIElement>('li'),
+        pageUrl,
+        ({ textContent }) => {
+          if (!/^\d+$/.test(textContent)) {
+            throw new Error('Not a number');
+          }
 
-        return { id: Number(textContent) };
-      });
+          return { id: Number(textContent) };
+        },
+      );
 
-    return loadItems(new URL('/list.html', FORUM_URL), createLoadPage(pages), parse, {
-      links: 'nav > a',
-      path: '/list.html',
-    });
+    return loadItems<{ id: number }>(
+      new URL('/list.html', FORUM_URL),
+      createLoadPage(pages),
+      parse,
+      {
+        links: 'nav > a',
+        path: '/list.html',
+      },
+    );
   }
 
   it('loads a single page', async () => {
@@ -272,7 +281,7 @@ describe('loadPosts', () => {
   };
 
   function createThreadPage(ids: number[], links: string, content = ''): string {
-    const posts = ids.map(
+    const posts = ids.map<string>(
       (id) => `
         <div class="forum_postbody"><div class="forum_postbody_content">
           <h2><a href="titel-1001-t.html#${id}">Titel</a></h2>

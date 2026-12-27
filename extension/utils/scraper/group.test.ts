@@ -15,7 +15,7 @@ function parse(html: string): Document {
 
 function createPage(...rows: string[][]): Document {
   const infos = rows
-    .map(([label, value]) => `<tr><td class="label">${label}</td><td>${value}</td></tr>`)
+    .map<string>(([label, value]) => `<tr><td class="label">${label}</td><td>${value}</td></tr>`)
     .join('');
 
   return parse(

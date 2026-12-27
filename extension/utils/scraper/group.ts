@@ -24,7 +24,7 @@ const NAVIGATION: Navigation = {
  * @param forumUrl Any address of the forum, because only its domain is used
  */
 export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Result<Group>> {
-  return loadItems(new URL(GROUPS_PATH, forumUrl), loadPage, parseGroups, NAVIGATION);
+  return loadItems<Group>(new URL(GROUPS_PATH, forumUrl), loadPage, parseGroups, NAVIGATION);
 }
 
 /**
@@ -33,21 +33,21 @@ export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Result<Gr
  * @param pageUrl Address of the page, because its links are relative
  */
 export function parseGroups(page: Document, pageUrl: URL): Result<Group> {
-  const container = page.querySelector('#tab-pane-1 > .tab-page');
+  const container = page.querySelector<Element>('#tab-pane-1 > .tab-page');
 
   if (!container) {
     throw new UnexpectedPageError(pageUrl, 'the list of groups');
   }
 
-  const rows = container.querySelectorAll(':scope > table.table > tbody > tr');
+  const rows = container.querySelectorAll<Element>(':scope > table.table > tbody > tr');
   // The first row contains the column titles
-  const groups = [...rows].filter((row) => !row.querySelector(':scope > th'));
+  const groups = [...rows].filter((row) => !row.querySelector<Element>(':scope > th'));
 
-  return parseElements(groups, pageUrl, (row) => parseGroup(row, pageUrl));
+  return parseElements<Group>(groups, pageUrl, (row) => parseGroup(row, pageUrl));
 }
 
 function parseGroup(row: Element, pageUrl: URL): Group {
-  const link = findValue(row, 'Titel:', 'Title:')?.querySelector('a');
+  const link = findValue(row, 'Titel:', 'Title:')?.querySelector<HTMLAnchorElement>('a');
   const founder = findValue(row, 'Gründer:', 'Founder:');
   const foundedAt = findValue(row, 'Gegründet am:', 'Created:');
 
@@ -68,7 +68,7 @@ function parseGroup(row: Element, pageUrl: URL): Group {
 
 /** Finds the cell next to a German or English label, so that missing or additional rows do not matter */
 function findValue(row: Element, ...labels: string[]): Element | null | undefined {
-  const cells = row.querySelectorAll('table.profileTable > tbody > tr > td.label');
+  const cells = row.querySelectorAll<Element>('table.profileTable > tbody > tr > td.label');
 
   return [...cells].find((cell) => labels.includes(normalizeSpaces(cell.textContent)))
     ?.nextElementSibling;

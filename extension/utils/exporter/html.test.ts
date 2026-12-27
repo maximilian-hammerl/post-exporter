@@ -44,11 +44,15 @@ function parse(html: string): Document {
 function create(options: ContentOptions, warnings: Warning[] = []): Document {
   const { items } = parsePosts(parse(threadPage), THREAD.url);
 
-  return parse(createHtml(GROUP, THREAD, { items, warnings }, options, LABELS.de, new Map()));
+  return parse(
+    createHtml(GROUP, THREAD, { items, warnings }, options, LABELS.de, new Map<string, string>()),
+  );
 }
 
 function getTexts(page: Document, selector: string): string[] {
-  return [...page.querySelectorAll(selector)].map((element) => element.textContent);
+  return [...page.querySelectorAll<Element>(selector)].map<string>(
+    (element) => element.textContent,
+  );
 }
 
 describe('createHtml', () => {
@@ -64,8 +68,8 @@ describe('createHtml', () => {
       'Von Unbekannt am 18.08.2026 16:03',
       `URL: ${THREAD.url}`,
     ]);
-    expect(page.querySelector('body > p > a')?.getAttribute('href')).toBe(GROUP.url.href);
-    expect(page.querySelector('script')).toBeNull();
+    expect(page.querySelector<Element>('body > p > a')?.getAttribute('href')).toBe(GROUP.url.href);
+    expect(page.querySelector<HTMLScriptElement>('script')).toBeNull();
     expect(page.body.lastElementChild?.textContent).toContain('Exportiert mit Post Exporter');
   });
 
@@ -80,7 +84,7 @@ describe('createHtml', () => {
     ]);
     expect(getTexts(page, '.post > .content em')).toEqual(['niemand']);
     expect(getTexts(page, '.quote')).toEqual(['Darin wohnte niemand.']);
-    expect([...page.images].map((image) => image.getAttribute('src'))).toEqual([
+    expect([...page.images].map<string | null>((image) => image.getAttribute('src'))).toEqual([
       'http://static2.yooco.de/n/1/1/u/1/102/storage/Haus.jpg',
       'https://forum.example/images/gespenst.png',
     ]);
@@ -89,8 +93,8 @@ describe('createHtml', () => {
   it('contains only the posts', () => {
     const page = create(NOTHING);
 
-    expect(page.querySelectorAll('.post')).toHaveLength(4);
-    expect(page.querySelector('h2, h3, h4, body > p, img')).toBeNull();
+    expect(page.querySelectorAll<Element>('.post')).toHaveLength(4);
+    expect(page.querySelector<Element>('h2, h3, h4, body > p, img')).toBeNull();
   });
 
   it('can start with the newest post, which keeps its number', () => {

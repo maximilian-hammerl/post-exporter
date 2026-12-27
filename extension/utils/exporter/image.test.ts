@@ -15,7 +15,7 @@ function createPost(html: string): Post {
 /** Finds the name of an image from its description */
 function getName(description: string): string | undefined {
   const post = createPost('<img src="/a.png">');
-  post.content.querySelector('img')?.setAttribute('alt', description);
+  post.content.querySelector<HTMLImageElement>('img')?.setAttribute('alt', description);
 
   return findImages([post], THREAD_URL, 'Suppe', true)[0]?.path.replace('Suppe/', '');
 }
@@ -32,7 +32,7 @@ describe('findImages', () => {
   it('puts images into a folder that is named like the thread', () => {
     const images = findImages(posts, THREAD_URL, 'A Gruppe/Suppe #1 Thema', true);
 
-    expect(images.map(({ url, path, source }) => [url.href, path, source])).toEqual([
+    expect(images.map<string[]>(({ url, path, source }) => [url.href, path, source])).toEqual([
       [
         'https://forum.example/a.png',
         'A Gruppe/Suppe #1 Thema/002-001-Topf',
@@ -64,10 +64,9 @@ describe('findImages', () => {
       createPost('<img src="/a.png#b"><img src="/a.png?b">'),
     ];
 
-    expect(findImages(repeated, THREAD_URL, 'Suppe', true).map(({ path }) => path)).toEqual([
-      'Suppe/001-001',
-      'Suppe/002-002',
-    ]);
+    expect(findImages(repeated, THREAD_URL, 'Suppe', true).map<string>(({ path }) => path)).toEqual(
+      ['Suppe/001-001', 'Suppe/002-002'],
+    );
   });
 
   it.each([
@@ -95,11 +94,11 @@ describe('findImages', () => {
         newestFirst: true,
       },
       LABELS.de,
-      new Map([[image!.url.href, `${image!.source}.png`]]),
+      new Map<string, string>([[image!.url.href, `${image!.source}.png`]]),
     );
     const source = new DOMParser()
       .parseFromString(html, 'text/html')
-      .querySelector('img[alt="Topf"]')
+      .querySelector<Element>('img[alt="Topf"]')
       ?.getAttribute('src');
     const { pathname, hash, search } = new URL(source!, 'file:///C:/A%20Gruppe/file.html');
 
@@ -129,7 +128,7 @@ describe('findForumImageUrl', () => {
     ['https://', undefined],
     ['', undefined],
   ])('finds from "%s" the address %s', (source, address) => {
-    const image = document.createElement('img');
+    const image = document.createElement<'img'>('img');
     image.setAttribute('src', source);
 
     expect(findForumImageUrl(image, THREAD_URL)?.href).toBe(address);

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ForumUnreachableError } from '../connection/error';
+import type { Group } from '../scraper/group';
+import type { Thread } from '../scraper/thread';
 import { LABELS } from './label';
 import { createReport } from './report';
 
-function createItem(id: number, title: string) {
+function createItem(id: number, title: string): Group & Thread {
   const url = new URL(`https://forum.example/${id}`);
 
   return { id, title, url, author: 'Anna', postedAt: '2026-08-18T16:03' };

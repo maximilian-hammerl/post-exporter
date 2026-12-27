@@ -28,8 +28,11 @@ const PNG =
 /** Creates the Word file of a thread with one post */
 async function create(html: string): Promise<ArrayBuffer> {
   const content = new DOMParser().parseFromString(html, 'text/html').body;
-  const images = new Map([
-    ['https://forum.example/a.png', new Blob([Uint8Array.from(atob(PNG), (c) => c.charCodeAt(0))])],
+  const images = new Map<string, Blob>([
+    [
+      'https://forum.example/a.png',
+      new Blob([Uint8Array.from<string>(atob(PNG), (c) => c.charCodeAt(0))]),
+    ],
     ['https://forum.example/broken.webp', new Blob(['RIFF'])],
   ]);
   const posts = { items: [{ ...ITEM, content }], warnings: [] };
@@ -38,10 +41,10 @@ async function create(html: string): Promise<ArrayBuffer> {
   return file.arrayBuffer();
 }
 
-async function read(html: string) {
+async function read(html: string): Promise<(string | undefined)[][]> {
   const { blocks } = await readDocument(await create(html));
 
-  return blocks.map((block) =>
+  return blocks.map<(string | undefined)[]>((block) =>
     block.type === 'paragraph' ? [block.style, block.text] : ['table'],
   );
 }
@@ -52,7 +55,7 @@ async function countImages(html: string): Promise<number> {
     .decode(await create(html))
     .match(/word\/media\/\w+\.png/g);
 
-  return new Set(names).size;
+  return new Set<string>(names).size;
 }
 
 describe('createDocx', () => {

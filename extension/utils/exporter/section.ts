@@ -15,7 +15,7 @@ export type Section = {
  * @param posts Oldest first
  */
 export function createSections(posts: Post[], options: ContentOptions, labels: Labels): Section[] {
-  const sections = posts.map((post, index) => {
+  const sections = posts.map<Section>((post, index) => {
     const number = options.post.number ? `(${index + 1}/${posts.length})` : undefined;
 
     return {

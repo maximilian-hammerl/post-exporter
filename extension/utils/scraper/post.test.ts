@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import threadPage from './fixtures/thread.html?raw';
-import { parsePosts } from './post';
+import { parsePosts, type Post } from './post';
 
 const PAGE_URL = new URL('https://forum.example/forum/das_alte_haus-1001-t.html');
 
@@ -23,7 +23,13 @@ describe('parsePosts', () => {
   });
 
   it('reads ID, author and date of every post', () => {
-    expect(posts.map(({ id, author, postedAt }) => ({ id, author, postedAt }))).toEqual([
+    expect(
+      posts.map<Pick<Post, 'id' | 'author' | 'postedAt'>>(({ id, author, postedAt }) => ({
+        id,
+        author,
+        postedAt,
+      })),
+    ).toEqual([
       { id: 1001, author: 'Anna Beispiel', postedAt: '2026-08-18T16:03' },
       { id: 1005, author: 'Ben am Meer', postedAt: '2026-08-19T09:15' },
       { id: 1009, author: 'Anna Beispiel', postedAt: '2026-08-20T20:30' },
@@ -63,7 +69,7 @@ describe('parsePosts', () => {
     const page = parse(createPost(content) + createPost(READABLE));
     const result = parsePosts(page, PAGE_URL);
 
-    expect(result.items.map(({ id }) => id)).toEqual([2]);
+    expect(result.items.map<number>(({ id }) => id)).toEqual([2]);
     expect(result.warnings).toEqual([
       {
         reason: 'Cannot read a post without heading or author',
@@ -118,7 +124,7 @@ describe('parsePosts', () => {
     const page = parse(createPost(`${READABLE}Vorher${copy}Nachher<p class="signature">Ben</p>`));
     const { items, warnings } = parsePosts(page, PAGE_URL);
 
-    expect(items.map(({ id }) => id)).toEqual([2]);
+    expect(items.map<number>(({ id }) => id)).toEqual([2]);
     expect(items[0]?.content.innerHTML).toBe(`Vorher${copy}Nachher`);
     expect(warnings).toEqual([
       {

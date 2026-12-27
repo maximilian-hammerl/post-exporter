@@ -2,7 +2,7 @@ import pLimit from 'p-limit';
 import { browser } from 'wxt/browser';
 import type { LoadImage } from '../exporter/thread-file';
 import { GROUPS_PATH } from '../scraper/group';
-import type { LoadPage } from '../scraper/page';
+import type { LoadPage, Page } from '../scraper/page';
 import { decodeHtml } from './decode';
 import { ConnectionLostError, ForumTabError, ImagePermissionError, TemporaryError } from './error';
 import { createServerCheck } from './image-server';
@@ -46,7 +46,7 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
   let lostError: ConnectionLostError | undefined;
 
   function request<Value>(run: () => Promise<Value>): Promise<Value> {
-    return limit(async () => {
+    return limit<[], Value>(async () => {
       signal?.throwIfAborted();
 
       // Otherwise, every waiting request would have to find out on its own
@@ -55,7 +55,7 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
       }
 
       try {
-        return await retry(run);
+        return await retry<Value>(run);
       } catch (error) {
         if (error instanceof ConnectionLostError) {
           lostError = error;
@@ -68,7 +68,7 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
 
   return {
     loadPage: (url) =>
-      request(async () => {
+      request<Page>(async () => {
         const file = await loadInTab(tabId, url);
         const html = decodeHtml(file.bytes, file.contentType);
 
@@ -76,8 +76,8 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
         return { document: new DOMParser().parseFromString(html, 'text/html'), url: file.url };
       }),
     loadImage: (url) =>
-      request(() =>
-        checkServer(url, async () => {
+      request<Blob>(() =>
+        checkServer<Blob>(url, async () => {
           if (url.origin !== forumUrl.origin) {
             return loadDirectly(url);
           }
@@ -95,7 +95,9 @@ async function loadInTab(tabId: number, url: URL): Promise<File> {
   let response: LoadResponse | undefined;
 
   try {
-    response = await withTimeout(browser.tabs.sendMessage(tabId, request));
+    response = await withTimeout<LoadResponse | undefined>(
+      browser.tabs.sendMessage<LoadRequest, LoadResponse | undefined>(tabId, request),
+    );
   } catch (error) {
     throw new ForumTabError({ cause: error });
   }
@@ -123,7 +125,7 @@ async function withTimeout<Value>(answer: Promise<Value>): Promise<Value> {
   });
 
   try {
-    return await Promise.race([answer, timeout]);
+    return await Promise.race<Value>([answer, timeout]);
   } finally {
     clearTimeout(timer);
   }

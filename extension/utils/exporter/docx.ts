@@ -38,18 +38,19 @@ export async function createDocx(
   downloadedImages: ReadonlyMap<string, Blob>,
 ): Promise<Blob> {
   // Are large, and most exports do not need them
-  const [{ Document, Packer }, { htmlToContent }] = await Promise.all([
-    import('docx'),
-    import('docx/html'),
-  ]);
+  const [{ Document, Packer }, { htmlToContent }] = await Promise.all<
+    [Promise<typeof import('docx')>, Promise<typeof import('docx/html')>]
+  >([import('docx'), import('docx/html')]);
   // Old posts use other addresses for the same image, for example with http
-  const addresses = new Map([...downloadedImages.keys()].map((address) => [address, address]));
+  const addresses = new Map<string, string>(
+    [...downloadedImages.keys()].map<[string, string]>((address) => [address, address]),
+  );
   const html = createHtml(group, thread, posts, options, labels, addresses);
   // Is never shown, so it does not load images
   const page = new DOMParser().parseFromString(html, 'text/html');
   const wordImages = new Map<string, ArrayBuffer | undefined>();
 
-  for (const image of page.querySelectorAll('img')) {
+  for (const image of page.querySelectorAll<HTMLImageElement>('img')) {
     const source = image.getAttribute('src') ?? '';
 
     if (!wordImages.has(source)) {
@@ -64,7 +65,7 @@ export async function createDocx(
     }
   }
 
-  for (const table of page.querySelectorAll('table')) {
+  for (const table of page.querySelectorAll<HTMLTableElement>('table')) {
     if (isTooWide(table)) {
       table.replaceWith(...splitTable(table));
     }
@@ -134,16 +135,17 @@ async function convertForWord(
 
 function isTooWide(table: HTMLTableElement): boolean {
   return [...table.rows].some(
-    ({ cells }) => [...cells].reduce((count, cell) => count + cell.colSpan, 0) > MAX_COLUMNS,
+    ({ cells }) =>
+      [...cells].reduce<number>((count, cell) => count + cell.colSpan, 0) > MAX_COLUMNS,
   );
 }
 
 /** Puts the content of each cell on its own line, like in TXT files */
 function splitTable(table: HTMLTableElement): Element[] {
-  const cells = [...table.rows].flatMap((row) => [...row.cells]);
+  const cells = [...table.rows].flatMap<HTMLTableCellElement>((row) => [...row.cells]);
 
-  return [...(table.caption ? [table.caption] : []), ...cells].map((cell) => {
-    const line = table.ownerDocument.createElement('div');
+  return [...(table.caption ? [table.caption] : []), ...cells].map<HTMLDivElement>((cell) => {
+    const line = table.ownerDocument.createElement<'div'>('div');
     line.append(...cell.childNodes);
 
     return line;
@@ -163,7 +165,7 @@ function describeImage(image: Element, address: string, labels: Labels): (Node |
     return [`[${name}]`];
   }
 
-  const link = image.ownerDocument.createElement('a');
+  const link = image.ownerDocument.createElement<'a'>('a');
   link.setAttribute('href', address);
   link.textContent = address;
 

@@ -16,16 +16,16 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [threads: Thread[], isSelected: boolean] }>();
 
-const isOpen = ref(props.isSearching);
-const selectedCount = computed(
+const isOpen = ref<boolean>(props.isSearching);
+const selectedCount = computed<number>(
   () => props.entry.threads.filter(({ id }) => props.selectedIds.has(id)).length,
 );
-const isComplete = computed(
+const isComplete = computed<boolean>(
   () => selectedCount.value > 0 && selectedCount.value === props.entry.threads.length,
 );
 
 // Shows what was found right away
-watch(
+watch<boolean>(
   () => props.isSearching,
   (isSearching) => {
     isOpen.value = isSearching;

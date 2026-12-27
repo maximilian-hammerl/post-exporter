@@ -11,7 +11,7 @@ import {
 import type { Labels } from './label';
 
 /** Elements that start on a new line. All others are part of the surrounding line, for example bold text */
-const BLOCKS = new Set(
+const BLOCKS = new Set<string>(
   (
     'address article aside blockquote center dd details div dl dt fieldset figcaption figure footer form ' +
     'h1 h2 h3 h4 h5 h6 header li main nav ol p pre section summary table tbody td tfoot th thead tr ul'
@@ -191,7 +191,7 @@ export function convertToLines(content: Element, options: Options): string[] {
 
 /** Removes spaces at the end of lines, empty lines at the beginning and end, and all but one empty line in a row */
 function cleanLines(lines: string[]): string[] {
-  const trimmedLines = lines.map((line) => line.replaceAll('\u00A0', ' ').trimEnd());
+  const trimmedLines = lines.map<string>((line) => line.replaceAll('\u00A0', ' ').trimEnd());
   const end = trimmedLines.findLastIndex((line) => line !== '') + 1;
 
   return trimmedLines

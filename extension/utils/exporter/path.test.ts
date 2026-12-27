@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Group } from '../scraper/group';
 import type { Thread } from '../scraper/thread';
 import { LABELS } from './label';
-import { createPaths } from './path';
+import { createPaths, type Selection } from './path';
 
 function createItem(id: number, title: string): Group & Thread {
   const url = new URL(`https://forum.example/${id}`);
@@ -12,10 +12,10 @@ function createItem(id: number, title: string): Group & Thread {
 
 /** Creates the names of threads in one group. Their IDs are 1, 2, 3… */
 function createNames(...titles: string[]): string[] {
-  const threads = titles.map((title, index) => createItem(index + 1, title));
+  const threads = titles.map<Group & Thread>((title, index) => createItem(index + 1, title));
 
-  return createPaths([{ group: createItem(1, 'A'), threads }], true, LABELS.de).map(({ path }) =>
-    path.replace('A Gruppe/', ''),
+  return createPaths([{ group: createItem(1, 'A'), threads }], true, LABELS.de).map<string>(
+    ({ path }) => path.replace('A Gruppe/', ''),
   );
 }
 
@@ -28,12 +28,12 @@ describe('createPaths', () => {
   it('creates a folder for every group', () => {
     const paths = createPaths(selections, true, LABELS.de);
 
-    expect(paths.map(({ path }) => path)).toEqual([
+    expect(paths.map<string>(({ path }) => path)).toEqual([
       'Kochen Gruppe/Suppe Thema',
       'Kochen Gruppe/Kuchen Thema',
       'Spiele Gruppe/Suppe Thema',
     ]);
-    expect(paths.map(({ group, thread }) => [group.id, thread.id])).toEqual([
+    expect(paths.map<number[]>(({ group, thread }) => [group.id, thread.id])).toEqual([
       [5, 1],
       [5, 2],
       [6, 3],
@@ -41,7 +41,7 @@ describe('createPaths', () => {
   });
 
   it('can start file names with the group instead', () => {
-    expect(createPaths(selections, false, LABELS.en).map(({ path }) => path)).toEqual([
+    expect(createPaths(selections, false, LABELS.en).map<string>(({ path }) => path)).toEqual([
       'Kochen Group-Suppe Thread',
       'Kochen Group-Kuchen Thread',
       'Spiele Group-Suppe Thread',
@@ -54,10 +54,9 @@ describe('createPaths', () => {
       { group: createItem(6, 'A Gruppe-B'), threads: [createItem(2, 'C')] },
     ];
 
-    expect(createPaths(similarSelections, false, LABELS.de).map(({ path }) => path)).toEqual([
-      'A Gruppe-B Gruppe-C (1) Thema',
-      'A Gruppe-B Gruppe-C (2) Thema',
-    ]);
+    expect(
+      createPaths(similarSelections, false, LABELS.de).map<string>(({ path }) => path),
+    ).toEqual(['A Gruppe-B Gruppe-C (1) Thema', 'A Gruppe-B Gruppe-C (2) Thema']);
   });
 
   it('adds the ID to groups with the same title', () => {
@@ -66,10 +65,10 @@ describe('createPaths', () => {
 
     expect(
       createPaths(
-        groups.map((group) => ({ group, threads })),
+        groups.map<Selection>((group) => ({ group, threads })),
         true,
         LABELS.de,
-      ).map(({ path }) => path),
+      ).map<string>(({ path }) => path),
     ).toEqual(['Test (5) Gruppe/Suppe Thema', 'Test (6) Gruppe/Suppe Thema']);
   });
 
@@ -80,7 +79,7 @@ describe('createPaths', () => {
     ['the same without forbidden characters', ['Haus?', 'Haus'], ['Haus (1)', 'Haus (2)']],
     ['already like an ID', ['Haus', 'Haus', 'Haus (1)'], ['Haus (1)', 'Haus (2)', 'Haus (1) (3)']],
   ])('adds the ID if titles are %s', (_, titles, names) => {
-    expect(createNames(...titles)).toEqual(names.map((name) => `${name} Thema`));
+    expect(createNames(...titles)).toEqual(names.map<string>((name) => `${name} Thema`));
   });
 
   it('adds the ID if long titles only differ at the end', () => {

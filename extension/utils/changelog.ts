@@ -15,9 +15,13 @@ const FILES = import.meta.glob<string>('../changelog/*.txt', {
 
 /** Finds what changed in each version, newest first */
 export function findChanges(language: Language): Changes[] {
-  return Object.entries(FILES)
-    .map(([path, text]) => ({ name: path.split('/').at(-1)!, text }))
-    .filter(({ name }) => name.endsWith(`.${language}.txt`))
-    .map(({ name, text }) => ({ version: name.replace(`.${language}.txt`, ''), text }))
+  const ending = `.${language}.txt`;
+
+  return Object.entries<string>(FILES)
+    .filter(([path]) => path.endsWith(ending))
+    .map<Changes>(([path, text]) => ({
+      version: path.split('/').at(-1)!.replace(ending, ''),
+      text,
+    }))
     .toSorted((a, b) => b.version.localeCompare(a.version, language, { numeric: true }));
 }

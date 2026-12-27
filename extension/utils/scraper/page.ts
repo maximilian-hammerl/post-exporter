@@ -45,12 +45,12 @@ export async function openPage(url: URL, loadPage: LoadPage): Promise<Page> {
   const page = await loadPage(url);
 
   // Yooco answers with status 200 in both cases. The header can contain a login form as well, even on public pages
-  if (page.document.querySelector('#content form[action$="/login.do"]')) {
+  if (page.document.querySelector<Element>('#content form[action$="/login.do"]')) {
     throw new NotLoggedInError(page.url);
   }
 
-  const heading = page.document.querySelector('#content > h1');
-  const reason = page.document.querySelector('#content > pre');
+  const heading = page.document.querySelector<Element>('#content > h1');
+  const reason = page.document.querySelector<Element>('#content > pre');
 
   if (/^(Fehler|Error)$/.test(heading?.textContent.trim() ?? '') && reason) {
     throw new ForumError(page.url, normalizeSpaces(reason.textContent));
@@ -139,11 +139,11 @@ export function parseElements<Item>(
  * Posts can contain any link, and the user is logged in when it is loaded. So the address has to be the expected one.
  */
 function findNextUrl(page: Page, navigation: Navigation, nextNumber: number): URL | undefined {
-  const links = [...page.document.querySelectorAll(navigation.links)].filter(
+  const links = [...page.document.querySelectorAll<Element>(navigation.links)].filter(
     ({ textContent }) => textContent.trim() === '»',
   );
   const link = links.find(
-    ({ parentElement }) => !parentElement?.closest('.forum_postbody_content'),
+    ({ parentElement }) => !parentElement?.closest<Element>('.forum_postbody_content'),
   );
 
   // If a tag in the last post was not closed, the link is inside that post

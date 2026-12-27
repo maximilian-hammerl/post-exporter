@@ -3,12 +3,18 @@ import { inflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { createZip, type ExportFile } from './zip';
 
+type UnzippedFile = {
+  path: string;
+  content: string;
+  isCompressed: boolean;
+};
+
 const COMPRESSED = 8;
 
 /** Reads the list at the end of a ZIP file, and the files it refers to */
-async function unzip(zip: Blob) {
+async function unzip(zip: Blob): Promise<UnzippedFile[]> {
   const bytes = Buffer.from(await zip.arrayBuffer());
-  const files: { path: string; content: string; isCompressed: boolean }[] = [];
+  const files: UnzippedFile[] = [];
 
   for (let entry = bytes.indexOf('PK\u0001\u0002'); entry !== -1;) {
     const method = bytes.readUInt16LE(entry + 10);

@@ -70,7 +70,7 @@ describe('parseThreads', () => {
     const page = parse(createList(`<tr><td>${cell}</td></tr>${READABLE}`));
     const { items, warnings } = parseThreads(page, PAGE_URL);
 
-    expect(items.map(({ id }) => id)).toEqual([2]);
+    expect(items.map<number>(({ id }) => id)).toEqual([2]);
     expect(warnings).toEqual([
       {
         reason: 'Cannot read a thread without title or author',

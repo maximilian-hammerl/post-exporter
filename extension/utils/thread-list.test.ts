@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LABELS } from './exporter/label';
+import type { Thread } from './scraper/thread';
 import { createSelections, findUnreadable, type GroupEntry, searchThreads } from './thread-list';
 
 function createEntry(id: number, title: string, threadTitles: string[]): GroupEntry {
@@ -7,7 +8,7 @@ function createEntry(id: number, title: string, threadTitles: string[]): GroupEn
 
   return {
     group: { id, title, url: new URL(`https://forum.test/groups/group.html?id=${id}`), ...info },
-    threads: threadTitles.map((threadTitle, index) => ({
+    threads: threadTitles.map<Thread>((threadTitle, index) => ({
       id: id * 100 + index,
       title: threadTitle,
       url: new URL(`https://forum.test/forum/x-${id * 100 + index}-t.html`),
@@ -24,8 +25,11 @@ const ENTRIES = [
   createEntry(3, 'Leer', []),
 ];
 
-function getTitles(entries: GroupEntry[]) {
-  return entries.map(({ group, threads }) => [group.title, threads.map(({ title }) => title)]);
+function getTitles(entries: GroupEntry[]): [string, string[]][] {
+  return entries.map<[string, string[]]>(({ group, threads }) => [
+    group.title,
+    threads.map<string>(({ title }) => title),
+  ]);
 }
 
 describe('searchThreads', () => {
@@ -45,14 +49,17 @@ describe('searchThreads', () => {
 
 describe('createSelections', () => {
   it('only contains selected threads and their groups', () => {
-    const selections = createSelections(ENTRIES, new Set([101, 200]));
+    const selections = createSelections(ENTRIES, new Set<number>([101, 200]));
 
-    expect(selections.map(({ group, threads }) => [group.id, threads.map(({ id }) => id)])).toEqual(
-      [
-        [1, [101]],
-        [2, [200]],
-      ],
-    );
+    expect(
+      selections.map<(number | number[])[]>(({ group, threads }) => [
+        group.id,
+        threads.map<number>(({ id }) => id),
+      ]),
+    ).toEqual([
+      [1, [101]],
+      [2, [200]],
+    ]);
   });
 });
 
@@ -65,7 +72,7 @@ describe('findUnreadable', () => {
   const groupWarning = { reason: 'Ohne Titel', excerpt: 'Alte Gruppe', pageUrl };
 
   it('finds everything if everything else is selected', () => {
-    const selectedIds = new Set([100, 101, 200, 201]);
+    const selectedIds = new Set<number>([100, 101, 200, 201]);
 
     expect(findUnreadable(entries, [groupWarning], selectedIds, LABELS.de)).toEqual([
       { excerpt: 'Alte Gruppe', url: pageUrl, reason: 'Ohne Titel' },
@@ -75,12 +82,14 @@ describe('findUnreadable', () => {
   });
 
   it('only finds threads of a group if just that group is selected', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set([100, 101]), LABELS.de)).toEqual([
-      { group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' },
-    ]);
+    expect(findUnreadable(entries, [groupWarning], new Set<number>([100, 101]), LABELS.de)).toEqual(
+      [{ group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' }],
+    );
   });
 
   it('finds nothing if someone selects single threads', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set([100, 200]), LABELS.de)).toEqual([]);
+    expect(findUnreadable(entries, [groupWarning], new Set<number>([100, 200]), LABELS.de)).toEqual(
+      [],
+    );
   });
 });

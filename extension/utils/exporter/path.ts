@@ -9,6 +9,19 @@ export type Selection = {
   threads: Thread[];
 };
 
+type ThreadStart = {
+  group: Group;
+  thread: Thread;
+  /** Folder of the group, or the beginning of the file name */
+  start: string;
+};
+
+type NamedItem = {
+  id: number;
+  title: string;
+  start: string;
+};
+
 export type ThreadPath = {
   group: Group;
   thread: Thread;
@@ -33,41 +46,42 @@ export function createPaths(
   labels: Labels,
 ): ThreadPath[] {
   const groupNames = createNames(
-    selections.map(({ group }) => ({ ...group, start: '' })),
+    selections.map<NamedItem>(({ group }) => ({ ...group, start: '' })),
     labels.group,
   );
-  const threads = selections.flatMap((selection, index) =>
-    selection.threads.map((thread) => ({
+  const threads = selections.flatMap<ThreadStart>((selection, index) =>
+    selection.threads.map<ThreadStart>((thread) => ({
       group: selection.group,
       thread,
       start: `${groupNames[index]}${useFolders ? '/' : '-'}`,
     })),
   );
   const paths = createNames(
-    threads.map(({ thread, start }) => ({ ...thread, start })),
+    threads.map<NamedItem>(({ thread, start }) => ({ ...thread, start })),
     labels.thread,
   );
 
-  return threads.map(({ group, thread }, index) => ({ group, thread, path: paths[index]! }));
+  return threads.map<ThreadPath>(({ group, thread }, index) => ({
+    group,
+    thread,
+    path: paths[index]!,
+  }));
 }
 
 /** Creates for example `Test Gruppe`, or `Test (5) Gruppe` if another name would be the same */
-function createNames(
-  items: { id: number; title: string; start: string }[],
-  ending: string,
-): string[] {
-  const titles = items.map(({ title }) => cleanTitle(title));
+function createNames(items: NamedItem[], ending: string): string[] {
+  const titles = items.map<string>(({ title }) => cleanTitle(title));
   // Without a title, only the ID is left to tell what it is
-  const needsId = titles.map((title) => title === '');
+  const needsId = titles.map<boolean>((title) => title === '');
 
   for (;;) {
-    const names = items.map(
+    const names = items.map<string>(
       ({ id, start }, index) =>
         start + [titles[index], needsId[index] && `(${id})`, ending].filter(Boolean).join(' '),
     );
     // Windows and macOS treat upper and lower case as the same name
-    const keys = names.map((name) => name.normalize('NFC').toLowerCase());
-    const conflicts = keys.flatMap((key, index) =>
+    const keys = names.map<string>((name) => name.normalize('NFC').toLowerCase());
+    const conflicts = keys.flatMap<number>((key, index) =>
       !needsId[index] && keys.indexOf(key) !== keys.lastIndexOf(key) ? [index] : [],
     );
 
@@ -83,7 +97,7 @@ function createNames(
 }
 
 /** Removes what file names must not contain */
-export function cleanTitle(title: string, maxLength = MAX_TITLE_LENGTH): string {
+export function cleanTitle(title: string, maxLength: number = MAX_TITLE_LENGTH): string {
   const allowedTitle = normalizeSpaces(title.replaceAll(FORBIDDEN, ' '));
 
   // Names that start with a dot are hidden on macOS and Linux. Counts characters, so that emojis are not cut in half

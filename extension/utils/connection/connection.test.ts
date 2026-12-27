@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
+import type { Page } from '../scraper/page';
 import { connect } from './connection';
 import {
   ForumTabError,
@@ -49,13 +50,13 @@ afterEach(() => {
 describe('loadPage', () => {
   it('loads a page through the forum tab, without using the cache', async () => {
     const finalUrl = 'https://forum.example/groups/mygroups.html?p=1';
-    const bytes = Uint8Array.from('<p>Grüße</p>', (character) => character.charCodeAt(0));
+    const bytes = Uint8Array.from<string>('<p>Grüße</p>', (character) => character.charCodeAt(0));
     const content = new Blob([bytes], { type: 'text/html; charset=ISO-8859-1' });
     fetchFile.mockResolvedValue(createResponse(content, 200, finalUrl));
 
     const page = await connect(7, FORUM_URL).loadPage(PAGE_URL);
 
-    expect(page.document.querySelector('p')?.textContent).toBe('Grüße');
+    expect(page.document.querySelector<HTMLParagraphElement>('p')?.textContent).toBe('Grüße');
     expect(page.url.href).toBe(finalUrl);
     expect(sendMessage).toHaveBeenCalledWith(7, { url: PAGE_URL.href });
     expect(fetchFile).toHaveBeenCalledWith(
@@ -94,17 +95,17 @@ describe('loadPage', () => {
 
   it('stops waiting for a frozen forum tab, and then sends no more requests', async () => {
     vi.useFakeTimers();
-    sendMessage.mockReturnValue(new Promise(() => {}));
+    sendMessage.mockReturnValue(new Promise<LoadResponse | undefined>(() => {}));
     const { loadPage } = connect(7, FORUM_URL);
     const onError = vi.fn<(error: unknown) => void>();
-    const requests = Array.from({ length: 6 }, () => loadPage(PAGE_URL).catch(onError));
+    const requests = Array.from({ length: 6 }, () => loadPage(PAGE_URL).catch<void>(onError));
 
     // The forum tab reaches its own limit first
     await vi.advanceTimersByTimeAsync(TIMEOUT + 1000);
     expect(onError).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(TIMEOUT);
-    await Promise.all(requests);
+    await Promise.all<void | Page>(requests);
 
     expect(onError).toHaveBeenCalledTimes(6);
     expect(onError).toHaveBeenLastCalledWith(expect.any(ForumTabError));
@@ -173,7 +174,7 @@ describe('loadImage', () => {
   });
 
   it('loads at most four files at the same time', async () => {
-    fetchFile.mockReturnValue(new Promise(() => {}));
+    fetchFile.mockReturnValue(new Promise<Partial<Response>>(() => {}));
     const { loadImage } = connect(7, FORUM_URL);
 
     for (let number = 0; number < 10; number++) {
@@ -219,7 +220,7 @@ describe('outages', () => {
 
     await vi.advanceTimersByTimeAsync(2000);
 
-    await expect(Promise.all(requests)).resolves.toHaveLength(2);
+    await expect(Promise.all<Promise<Blob>[]>(requests)).resolves.toHaveLength(2);
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -233,7 +234,7 @@ describe('outages', () => {
       return page;
     });
     const onError = vi.fn<(error: unknown) => void>();
-    const request = loadImage(YOOCO_IMAGE_URL).catch(onError);
+    const request = loadImage(YOOCO_IMAGE_URL).catch<void>(onError);
 
     await vi.advanceTimersByTimeAsync(3000);
     await request;
@@ -270,7 +271,7 @@ describe('outages', () => {
     const { loadImage, loadPage } = connect(7, FORUM_URL);
     fetchFile.mockRejectedValue(offline);
     const onError = vi.fn<(error: unknown) => void>();
-    const request = loadPage(PAGE_URL).catch(onError);
+    const request = loadPage(PAGE_URL).catch<void>(onError);
 
     await vi.advanceTimersByTimeAsync(42_000);
     await request;
@@ -285,7 +286,7 @@ describe('outages', () => {
   it('notices if the forum tab is lost while waiting', async () => {
     fetchFile.mockRejectedValue(offline);
     const onError = vi.fn<(error: unknown) => void>();
-    const request = connect(7, FORUM_URL).loadPage(PAGE_URL).catch(onError);
+    const request = connect(7, FORUM_URL).loadPage(PAGE_URL).catch<void>(onError);
     await vi.advanceTimersByTimeAsync(1000);
     sendMessage.mockRejectedValue(new Error('Receiving end does not exist'));
 
@@ -299,7 +300,9 @@ describe('outages', () => {
     const controller = new AbortController();
     fetchFile.mockRejectedValue(offline);
     const onError = vi.fn<(error: unknown) => void>();
-    const request = connect(7, FORUM_URL, controller.signal).loadPage(PAGE_URL).catch(onError);
+    const request = connect(7, FORUM_URL, controller.signal)
+      .loadPage(PAGE_URL)
+      .catch<void>(onError);
     await vi.advanceTimersByTimeAsync(1000);
     controller.abort();
 

@@ -11,22 +11,23 @@ import {
 } from 'vue';
 import pLimit from 'p-limit';
 import { version } from '@/package.json';
+import ChangelogDialog from '@/components/ChangelogDialog.vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
-import ProblemReport from '@/components/ProblemReport.vue';
+import ProblemReportDialog from '@/components/ProblemReportDialog.vue';
 import { agreementStorage } from '@/utils/agreement';
-import { findChanges } from '@/utils/changelog';
-import { optionStorage } from '@/utils/chosen-option';
-import { connect } from '@/utils/connection/connection';
+import { type ChosenOptions, optionStorage } from '@/utils/chosen-option';
+import { connect, type Connection } from '@/utils/connection/connection';
 import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { describeError } from '@/utils/describe-error';
 import { getErrorMessage } from '@/utils/error-message';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
 import type { ExportOptions } from '@/utils/exporter/option';
+import type { Language } from '@/utils/language';
 import { CONTACT_EMAIL, REPOSITORY_URL } from '@/utils/link';
-import { logProblem } from '@/utils/problem-report';
+import { logProblem, type ProblemStatus } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
 import { loadGroups } from '@/utils/scraper/group';
 import type { LoadPage, Warning } from '@/utils/scraper/page';
@@ -41,7 +42,7 @@ import { labels, language, languageStorage, uiText } from '@/utils/ui-language';
 
 // Users cannot change these yet
 const HEAD = { author: true, postedAt: true, url: true };
-const FIXED_OPTIONS: Omit<ExportOptions, keyof typeof optionStorage.fallback> = {
+const FIXED_OPTIONS: Omit<ExportOptions, keyof ChosenOptions> = {
   group: HEAD,
   thread: HEAD,
   post: { number: true, author: true, postedAt: true },
@@ -57,12 +58,12 @@ const parameters = new URLSearchParams(location.search);
 
 /** Unknown until it is loaded */
 const hasAgreed = ref<boolean>();
-const areGroupsLoading = ref(true);
+const areGroupsLoading = ref<boolean>(true);
 const entries = shallowRef<GroupEntry[]>([]);
 const groupWarnings = shallowRef<Warning[]>([]);
-const query = ref('');
-const selectedIds = ref(new Set<number>());
-const options = ref({ ...optionStorage.fallback });
+const query = ref<string>('');
+const selectedIds = ref<Set<number>>(new Set<number>());
+const options = ref<ChosenOptions>({ ...optionStorage.fallback });
 /** Something that concerns the whole page */
 const error = shallowRef<unknown>();
 
@@ -71,30 +72,33 @@ const progress = shallowRef<Progress>();
 const result = shallowRef<Omit<ExportResult, 'zip'>>();
 const fileName = ref<string>();
 /** Whether the user is asked if they really want to cancel. The export continues until they confirm */
-const isCancelling = ref(false);
-const isCancelled = ref(false);
-const outcome = useTemplateRef('outcome');
+const isCancelling = ref<boolean>(false);
+const isCancelled = ref<boolean>(false);
+const isReportOpen = ref<boolean>(false);
+const isChangelogOpen = ref<boolean>(false);
+const outcome = useTemplateRef<HTMLElement>('outcome');
 
-const foundEntries = computed(() => searchThreads(entries.value, query.value));
-const isSearching = computed(() => query.value.trim() !== '');
-const hasNoFormat = computed(
+const foundEntries = computed<GroupEntry[]>(() => searchThreads(entries.value, query.value));
+const isSearching = computed<boolean>(() => query.value.trim() !== '');
+const hasNoFormat = computed<boolean>(
   () => !options.value.html && !options.value.docx && !options.value.txt,
 );
-const threadCount = computed(() =>
-  entries.value.reduce((count, { threads }) => count + threads.length, 0),
+const threadCount = computed<number>(() =>
+  entries.value.reduce<number>((count, { threads }) => count + threads.length, 0),
 );
-const selectedGroupCount = computed(
+const selectedGroupCount = computed<number>(
   () =>
     entries.value.filter(({ threads }) => threads.some(({ id }) => selectedIds.value.has(id)))
       .length,
 );
-const loadedCount = computed(() => entries.value.filter(({ isLoading }) => !isLoading).length);
+const loadedCount = computed<number>(
+  () => entries.value.filter(({ isLoading }) => !isLoading).length,
+);
 // Otherwise, "select all" and the export would leave out threads that appear later
-const isLoading = computed(
+const isLoading = computed<boolean>(
   () => areGroupsLoading.value || loadedCount.value < entries.value.length,
 );
-/** For problem reports. Only numbers and settings, nothing from the forum */
-const status = computed(() => ({
+const status = computed<ProblemStatus>(() => ({
   version,
   browser: navigator.userAgent,
   language: language.value,
@@ -107,7 +111,7 @@ const status = computed(() => ({
   threads: {
     total: threadCount.value,
     selected: selectedIds.value.size,
-    unreadable: entries.value.reduce((count, { warnings }) => count + warnings.length, 0),
+    unreadable: entries.value.reduce<number>((count, { warnings }) => count + warnings.length, 0),
   },
   progress: progress.value && {
     finished: progress.value.finished,
@@ -123,21 +127,30 @@ const status = computed(() => ({
   isCancelled: isCancelled.value,
 }));
 
-function openConnection(signal?: AbortSignal) {
+function openConnection(signal?: AbortSignal): Connection & { forumUrl: URL } {
   const forumUrl = parseForumUrl(parameters.get('url') ?? '');
 
   return { forumUrl, ...connect(Number(parameters.get('tab')), forumUrl, signal) };
 }
 
-async function loadList() {
+async function loadList(): Promise<void> {
   try {
     const { forumUrl, loadPage } = openConnection();
     const { items, warnings } = await loadGroups(forumUrl, loadPage);
     groupWarnings.value = warnings;
-    entries.value = items.map((group) => ({ group, threads: [], warnings: [], isLoading: true }));
+    entries.value = items.map<GroupEntry>((group) => ({
+      group,
+      threads: [],
+      warnings: [],
+      isLoading: true,
+    }));
     areGroupsLoading.value = false;
     const limit = pLimit(MAX_LOADING_GROUPS);
-    await Promise.all(entries.value.map((entry) => limit(() => loadEntry(entry, loadPage))));
+    await Promise.all<void>(
+      entries.value.map<Promise<void>>((entry) =>
+        limit<[], void>(() => loadEntry(entry, loadPage)),
+      ),
+    );
   } catch (cause) {
     logProblem(cause);
     error.value =
@@ -150,7 +163,7 @@ async function loadList() {
 }
 
 /** A group that cannot be loaded does not affect the others */
-async function loadEntry(entry: GroupEntry, loadPage: LoadPage) {
+async function loadEntry(entry: GroupEntry, loadPage: LoadPage): Promise<void> {
   const loadedEntry: GroupEntry = { ...entry, isLoading: false };
 
   try {
@@ -166,12 +179,12 @@ async function loadEntry(entry: GroupEntry, loadPage: LoadPage) {
     }
   }
 
-  entries.value = entries.value.map((other) =>
+  entries.value = entries.value.map<GroupEntry>((other) =>
     other.group.id === entry.group.id ? loadedEntry : other,
   );
 }
 
-function select(threads: Thread[], isSelected: boolean) {
+function select(threads: Thread[], isSelected: boolean): void {
   for (const { id } of threads) {
     if (isSelected) {
       selectedIds.value.add(id);
@@ -181,14 +194,14 @@ function select(threads: Thread[], isSelected: boolean) {
   }
 }
 
-function selectFound(isSelected: boolean) {
+function selectFound(isSelected: boolean): void {
   select(
-    foundEntries.value.flatMap(({ threads }) => threads),
+    foundEntries.value.flatMap<Thread>(({ threads }) => threads),
     isSelected,
   );
 }
 
-async function startExport() {
+async function startExport(): Promise<void> {
   const { signal } = (controller.value = new AbortController());
   error.value = undefined;
   result.value = undefined;
@@ -196,7 +209,7 @@ async function startExport() {
   isCancelling.value = false;
   isCancelled.value = false;
   // The browser then asks before it closes the page, which would lose everything exported so far
-  window.onbeforeunload = (event) => event.preventDefault();
+  window.onbeforeunload = (event: BeforeUnloadEvent): void => event.preventDefault();
 
   try {
     // Before anything else, because browsers only ask right after a click. If the user refuses, the result says so
@@ -239,7 +252,7 @@ async function startExport() {
   }
 }
 
-async function agree() {
+async function agree(): Promise<void> {
   hasAgreed.value = true;
   await agreementStorage.setValue(true);
   await loadList();
@@ -255,8 +268,8 @@ onMounted(async () => {
     await loadList();
   }
 });
-watch(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
-watch(language, (value) => languageStorage.setValue(value));
+watch<ChosenOptions>(options, (value) => optionStorage.setValue({ ...value }), { deep: true });
+watch<Language>(language, (value) => languageStorage.setValue(value));
 watchEffect(() => {
   document.documentElement.lang = language.value;
 });
@@ -425,23 +438,26 @@ watchEffect(() => {
         <a :href="`mailto:${CONTACT_EMAIL}`" target="_blank" class="underline">{{
           CONTACT_EMAIL
         }}</a>
+        ·
+        <button type="button" class="underline" @click="isReportOpen = true">
+          {{ uiText.problem.title }}
+        </button>
       </p>
-      <ProblemReport :status="status" />
       <p>
         {{ uiText.version(version) }} ·
+        <button type="button" class="underline" @click="isChangelogOpen = true">
+          {{ uiText.changelog }}
+        </button>
+        ·
         <a :href="uiText.privacy.policyUrl" target="_blank" class="underline">{{
           uiText.privacy.policy
         }}</a>
         ·
         <a :href="REPOSITORY_URL" target="_blank" class="underline">{{ uiText.sourceCode }}</a>
       </p>
-      <details>
-        <summary>{{ uiText.changelog }}</summary>
-        <div v-for="changes in findChanges(language)" :key="changes.version" class="mt-3">
-          <h2 class="font-medium">{{ uiText.version(changes.version) }}</h2>
-          <p class="whitespace-pre-line">{{ changes.text }}</p>
-        </div>
-      </details>
     </div>
+
+    <ProblemReportDialog v-model:is-open="isReportOpen" :status="status" />
+    <ChangelogDialog v-model:is-open="isChangelogOpen" />
   </main>
 </template>

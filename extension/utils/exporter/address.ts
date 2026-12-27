@@ -20,7 +20,7 @@ export function findLinkAddress(link: Element, baseUrl: URL): string | undefined
 export function findHiddenAddress(link: Element, baseUrl: URL): string | undefined {
   const address = findLinkAddress(link, baseUrl);
   const text = link.textContent.trim();
-  const image = link.querySelector('img');
+  const image = link.querySelector<HTMLImageElement>('img');
 
   // Nobody can see links without content
   if (!address || (text === '' && !image)) {

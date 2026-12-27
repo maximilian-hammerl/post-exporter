@@ -1,9 +1,14 @@
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import {
+  type DOMWrapper,
+  enableAutoUnmount,
+  flushPromises,
+  mount,
+  type VueWrapper,
+} from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import ProblemReport from '@/components/ProblemReport.vue';
 import { agreementStorage } from '@/utils/agreement';
-import { type ExportResult, exportThreads } from '@/utils/exporter/export';
+import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
 import { logProblem } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
@@ -28,16 +33,24 @@ const CAKE = { id: 12, title: 'Kuchen', ...INFO };
 const CHESS = { id: 21, title: 'Schach', ...INFO };
 const WARNING = { reason: 'Ohne Autor', excerpt: 'Brot', pageUrl: FORUM_URL };
 
+type RunningExport = {
+  page: VueWrapper;
+  resolve: (result: ExportResult) => void;
+  reject: (reason: unknown) => void;
+  onProgress: (progress: Progress) => void;
+  signal: AbortSignal;
+};
+
 const requestPermission = vi.fn<() => Promise<boolean>>();
 
-async function open() {
+async function open(): Promise<VueWrapper> {
   const page = mount(App, { attachTo: document.body });
   await flushPromises();
 
   return page;
 }
 
-function findButton(page: VueWrapper, text: string) {
+function findButton(page: VueWrapper, text: string): DOMWrapper<HTMLButtonElement> {
   return page.findAll('button').find((button) => button.text() === text)!;
 }
 
@@ -54,6 +67,8 @@ beforeEach(async () => {
   await agreementStorage.setValue(true);
   Object.assign(fakeBrowser, { permissions: { request: requestPermission } });
   vi.stubGlobal('scrollTo', vi.fn<() => void>());
+  // Do not exist in jsdom
+  Object.assign(HTMLDialogElement.prototype, { showModal() {}, close() {} });
   history.replaceState(undefined, '', `?tab=1&url=${FORUM_URL}`);
   vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [] });
   vi.mocked(loadThreads).mockImplementation(async ({ id }) =>
@@ -206,7 +221,7 @@ describe('options', () => {
 
 describe('export', () => {
   /** Starts an export that waits until the test decides how it ends */
-  async function start() {
+  async function start(): Promise<RunningExport> {
     const { promise, resolve, reject } = Promise.withResolvers<ExportResult>();
     vi.mocked(exportThreads).mockReturnValue(promise);
     const page = await open();
@@ -303,8 +318,8 @@ describe('problem report', () => {
     vi.stubGlobal('navigator', { userAgent: 'Testbrowser', clipboard: { writeText } });
     vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
     const page = await open();
-    page.getComponent(ProblemReport).element.open = true;
-    const report = await vi.waitFor(() => page.get('textarea'));
+    await findButton(page, 'Problem melden').trigger('click');
+    const report = page.get('textarea');
     expect(report.element.value).toContain('Error: Gesperrt');
     expect(report.element.value).toContain('Testbrowser');
 

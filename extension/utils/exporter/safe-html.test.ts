@@ -9,7 +9,7 @@ function copy(html: string, images = true): string {
     copySafely(source.body, page, {
       baseUrl: new URL('https://forum.example/forum/titel-1-t.html'),
       images,
-      savedImages: new Map([
+      savedImages: new Map<string, string>([
         ['https://static2.yooco.de/Topf.jpg', './Suppe/001-001.jpg'],
         ['https://forum.example/images/smilies/cry.gif', './Suppe/001-002.gif'],
       ]),

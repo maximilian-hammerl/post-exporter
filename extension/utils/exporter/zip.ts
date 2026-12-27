@@ -16,7 +16,9 @@ export function createZip(files: AsyncIterable<ExportFile>): Promise<Blob> {
   return downloadZip(createEntries(files), { compress: ['text/*'] }).blob();
 }
 
-async function* createEntries(files: AsyncIterable<ExportFile>) {
+async function* createEntries(
+  files: AsyncIterable<ExportFile>,
+): AsyncGenerator<{ name: string; input: string | Blob }> {
   for await (const { path, content } of files) {
     yield { name: path, input: content };
   }

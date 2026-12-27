@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue';
 import { storage } from 'wxt/utils/storage';
-import { LABELS } from './exporter/label';
+import { type Labels, LABELS } from './exporter/label';
 import type { Language } from './language';
-import { UI_TEXTS } from './ui-text';
+import { UI_TEXTS, type UiText } from './ui-text';
 
 /** Follows the browser until the user chooses a language */
 export const languageStorage = storage.defineItem<Language>('local:language', {
@@ -10,6 +10,6 @@ export const languageStorage = storage.defineItem<Language>('local:language', {
 });
 
 /** Language of the page and of exported files */
-export const language = ref(languageStorage.fallback);
-export const uiText = computed(() => UI_TEXTS[language.value]);
-export const labels = computed(() => LABELS[language.value]);
+export const language = ref<Language>(languageStorage.fallback);
+export const uiText = computed<UiText>(() => UI_TEXTS[language.value]);
+export const labels = computed<Labels>(() => LABELS[language.value]);
