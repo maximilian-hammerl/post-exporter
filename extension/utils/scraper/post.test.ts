@@ -61,10 +61,6 @@ describe('parsePosts', () => {
     expect(page.body.innerHTML).toBe(before);
   });
 
-  it('returns nothing for a page without posts', () => {
-    expect(parsePosts(parse('<h1>Titel</h1>'), PAGE_URL)).toEqual({ items: [], warnings: [] });
-  });
-
   it.each([
     [
       'heading',
@@ -112,6 +108,15 @@ describe('parsePosts', () => {
     const { items } = parsePosts(parse(createPost(content)), PAGE_URL);
 
     expect(items[0]?.content.innerHTML).toBe('<p>Eins</p><b>Zwei</b>');
+  });
+
+  it.each([
+    ['in a quote', '<div class="quote">Hallo<p class="signature">Anna</p></div>Danke!', ''],
+    ['before the real one', '<p class="signature">Anna</p>Danke!', '<p class="signature">Ben</p>'],
+  ])('keeps text after a copied signature %s', (_, content, signature) => {
+    const { items } = parsePosts(parse(createPost(READABLE + content + signature)), PAGE_URL);
+
+    expect(items[0]?.content.innerHTML).toBe(content);
   });
 
   it('does not read a copied post as a real one, but keeps it as text', () => {

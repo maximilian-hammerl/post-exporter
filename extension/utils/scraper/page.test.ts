@@ -102,13 +102,17 @@ describe('loadItems', () => {
     expect(getIds(items)).toEqual([1]);
   });
 
-  it('returns an item only once if it moved to the next page', async () => {
+  it('finds an item that moves to the first page while loading, and returns no item twice', async () => {
+    const link = '<nav><a href="list.html?p=2">»</a></nav>';
+    const firstPages = [`<li>1</li><li>2</li>${link}`, `<li>4</li><li>1</li>${link}`];
     const items = await load({
-      '/list.html': '<li>1</li><li>2</li><nav><a href="list.html?p=2">»</a></nav>',
+      get '/list.html'() {
+        return firstPages.shift()!;
+      },
       '/list.html?p=2': '<li>2</li><li>3</li>',
     });
 
-    expect(getIds(items)).toEqual([1, 2, 3]);
+    expect(getIds(items)).toEqual([1, 2, 3, 4]);
   });
 
   it('collects the warnings of all pages', async () => {
@@ -149,18 +153,6 @@ describe('loadItems', () => {
 
     expect(getIds(items)).toEqual([1]);
   });
-
-  it.each(['<h1>Wartungsarbeiten</h1>', ''])(
-    'stops with an error if the next page is not from the forum: "%s"',
-    async (html) => {
-      const pages = {
-        '/list.html': '<li>1</li><nav><a href="list.html?p=2">»</a></nav>',
-        '/list.html?p=2': html,
-      };
-
-      await expect(load(pages)).rejects.toThrow('Cannot find the content of page 2');
-    },
-  );
 
   it('continues after a page on which nothing could be read', async () => {
     const { items, warnings } = await load({
@@ -289,7 +281,7 @@ describe('loadPosts', () => {
         </div></div>`,
     );
 
-    return `<div id="content">${posts.join('')}<div class="pagesBar">${links}</div></div>`;
+    return `<div id="content"><h1 class="left">Titel</h1>${posts.join('')}<div class="pagesBar">${links}</div></div>`;
   }
 
   it('loads the posts of all pages', async () => {
@@ -323,9 +315,34 @@ describe('loadPosts', () => {
   });
 
   it('rejects a thread without posts', async () => {
-    const loadPage = createLoadPage({ '/forum/titel-1001-t.html': '<h1>Titel</h1>' });
+    const loadPage = createLoadPage({ '/forum/titel-1001-t.html': createThreadPage([], '') });
 
     await expect(loadPosts(thread, loadPage)).rejects.toThrow(UnexpectedPageError);
+  });
+
+  it('does not confuse a message with the end of the thread', async () => {
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1001],
+        '<a href="show_thread.html?id=1001&amp;p=2">»</a>',
+      ),
+      '/forum/show_thread.html?id=1001&p=2': '<div id="content"><h1>Zu viele Zugriffe</h1></div>',
+    });
+
+    await expect(loadPosts(thread, loadPage)).rejects.toThrow(UnexpectedPageError);
+  });
+
+  it('finds the next page if a tag in the last post was not closed', async () => {
+    const loadPage = createLoadPage({
+      '/forum/titel-1001-t.html': createThreadPage(
+        [1001],
+        '<a href="show_thread.html?id=1001&amp;p=2">»</a>',
+        '<div><div>',
+      ),
+      '/forum/show_thread.html?id=1001&p=2': createThreadPage([1005], ''),
+    });
+
+    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005]);
   });
 
   it('ignores page links that are part of a post', async () => {

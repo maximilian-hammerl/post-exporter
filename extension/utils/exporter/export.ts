@@ -81,6 +81,8 @@ export async function exportThreads(
 
       try {
         const posts = await loadPosts(thread, (url) => {
+          // The export has already failed, but this can still be running
+          signal.throwIfAborted();
           page++;
           onProgress({ finished: index, total: paths.length, current: thread, page });
 
@@ -109,6 +111,8 @@ export async function exportThreads(
       result.exportedCount++;
       yield* threadFiles.files;
     }
+
+    signal.throwIfAborted();
 
     if (!result.stop) {
       onProgress({ finished: paths.length, total: paths.length });

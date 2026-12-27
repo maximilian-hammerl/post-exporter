@@ -33,6 +33,8 @@ export type Navigation = {
   links: string;
   /** Path of all pages except the first */
   path: string;
+  /** ID of the thread. Only posts need it, because only they can contain page links */
+  id?: number;
 };
 
 const EXCERPT_LENGTH = 100;
@@ -59,7 +61,8 @@ export async function openPage(url: URL, loadPage: LoadPage): Promise<Page> {
 /**
  * Loads a page and all pages after it, and reads the items of each.
  *
- * @param parse Reads the items of one page
+ * @param parse Reads the items of one page. Has to fail on other pages, for example about maintenance, because they must
+ *   not look like the end of the list
  */
 export async function loadItems<Item extends { id: number }>(
   firstUrl: URL,
@@ -70,29 +73,35 @@ export async function loadItems<Item extends { id: number }>(
   // An item can move to the next page while the pages are loading, and would then appear twice
   const items = new Map<number, Item>();
   const warnings: Warning[] = [];
+  let hasMoved = false;
   let url: URL | undefined = firstUrl;
 
   for (let pageNumber = 1; url; pageNumber++) {
     const page: Page = await openPage(url, loadPage);
     const result = parse(page.document, page.url);
 
-    // The last page can disappear while the pages are loading. Yooco then shows an empty page, which links to yet
+    // The last page can disappear while the pages are loading. Yooco then shows an empty page, which can link to yet
     // another page, and so on
     if (result.items.length === 0 && result.warnings.length === 0) {
-      // Other pages, for example about maintenance, must not look like the end of the list
-      if (!page.document.querySelector('#content')) {
-        throw new UnexpectedPageError(page.url, `the content of page ${pageNumber}`);
-      }
-
       break;
     }
 
     for (const item of result.items) {
+      hasMoved ||= items.has(item.id);
       items.set(item.id, item);
     }
 
     warnings.push(...result.warnings);
     url = findNextUrl(page, navigation, pageNumber + 1);
+  }
+
+  // A new reply moves its thread to the first page, which was already read, and other threads to the next page
+  if (hasMoved) {
+    const page = await openPage(firstUrl, loadPage);
+
+    for (const item of parse(page.document, page.url).items) {
+      items.set(item.id, item);
+    }
   }
 
   return { items: [...items.values()], warnings };
@@ -125,21 +134,26 @@ export function parseElements<Item>(
 /**
  * Finds the "»" link, which the last page does not have.
  *
- * Posts can contain any link, and the user is logged in when it is loaded. So links in posts are ignored, and the
- * address has to be the expected one.
+ * Posts can contain any link, and the user is logged in when it is loaded. So the address has to be the expected one.
  */
 function findNextUrl(page: Page, navigation: Navigation, nextNumber: number): URL | undefined {
-  const link = [...page.document.querySelectorAll(navigation.links)].find(
-    ({ textContent, parentElement }) =>
-      textContent.trim() === '»' && !parentElement?.closest('.forum_postbody_content'),
+  const links = [...page.document.querySelectorAll(navigation.links)].filter(
+    ({ textContent }) => textContent.trim() === '»',
+  );
+  const link = links.find(
+    ({ parentElement }) => !parentElement?.closest('.forum_postbody_content'),
   );
 
+  // If a tag in the last post was not closed, the link is inside that post
   if (!link) {
-    return undefined;
+    const nextUrl = new URL(`${navigation.path}?id=${navigation.id}&p=${nextNumber}`, page.url);
+
+    return links.some((nested) => getUrl(nested, page)?.href === nextUrl.href)
+      ? nextUrl
+      : undefined;
   }
 
-  const path = link.getAttribute('href') ?? '';
-  const url = URL.canParse(path, page.url) ? new URL(path, page.url) : undefined;
+  const url = getUrl(link, page);
 
   if (
     url?.origin !== page.url.origin ||
@@ -151,4 +165,10 @@ function findNextUrl(page: Page, navigation: Navigation, nextNumber: number): UR
   }
 
   return url;
+}
+
+function getUrl(link: Element, page: Page): URL | undefined {
+  const address = link.getAttribute('href') ?? '';
+
+  return URL.canParse(address, page.url) ? new URL(address, page.url) : undefined;
 }

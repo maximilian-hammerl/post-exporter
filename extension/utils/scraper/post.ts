@@ -18,7 +18,8 @@ const NAVIGATION: Navigation = {
 
 /** Loads all posts of a thread, oldest first. Forums can be set to show the newest first instead */
 export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Result<Post>> {
-  const { items, warnings } = await loadItems(thread.url, loadPage, parsePosts, NAVIGATION);
+  const navigation = { ...NAVIGATION, id: thread.id };
+  const { items, warnings } = await loadItems(thread.url, loadPage, parsePosts, navigation);
 
   // Every thread has at least one post
   if (items.length === 0 && warnings.length === 0) {
@@ -31,6 +32,11 @@ export async function loadPosts(thread: Thread, loadPage: LoadPage): Promise<Res
 /** Reads the posts of one page of a thread, in the order of the page */
 export function parsePosts(page: Document, pageUrl: URL): Result<Post> {
   const elements = page.querySelectorAll('div.forum_postbody > div.forum_postbody_content');
+
+  // Every page of a thread has this heading, even an empty one. The headings of messages have no class
+  if (elements.length === 0 && !page.querySelector('#content > h1.left')) {
+    throw new UnexpectedPageError(pageUrl, 'the thread');
+  }
 
   return parseElements(elements, pageUrl, parsePost);
 }
@@ -70,10 +76,11 @@ function parseId(heading: Element): number {
 /**
  * Copies everything between author and signature, including text and images that are not nested in another element.
  * Signatures often continue in elements after the one marked as signature, so nothing after it belongs to the post.
+ * Copied text can contain signatures of others, so only the last one counts, and none in a quote.
  */
 function copyContent(element: Element, info: Element): HTMLElement {
   // Is nested deeper if a tag in the post was not closed. Copied posts can contain signatures of their own
-  const signature = [...element.querySelectorAll('.signature')].find(
+  const signature = [...element.querySelectorAll('.signature:not(.quote *)')].findLast(
     (candidate) => candidate.closest(CONTENT) === element,
   );
   const range = element.ownerDocument.createRange();

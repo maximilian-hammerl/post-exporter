@@ -48,6 +48,9 @@ function createPost(content: string): string {
   return `<div class="forum_postbody"><div class="forum_postbody_content"><h2><a href="#5">Re</a></h2><span class="forum_postbody_small">von Anna am 18.08.2026 16:03</span>${content}</div></div>`;
 }
 
+/** The first of two pages */
+const FIRST_PAGE = `${createPost('Hallo').replace('#5', '#4')}<div class="pagesBar"><a href="/forum/show_thread.html?p=2">»</a></div>`;
+
 /** Exports three threads. The given pages or errors replace the content of single threads */
 async function run(
   pages: Record<number, string | Error> = {},
@@ -110,8 +113,7 @@ describe('exportThreads', () => {
 
   it('reports every page of a thread', async () => {
     const pages: unknown[] = [];
-    const link = '<div class="pagesBar"><a href="/forum/show_thread.html?p=2">»</a></div>';
-    await run({ 11: createPost('Hallo') + link }, undefined, ({ current, page }) =>
+    await run({ 11: FIRST_PAGE }, undefined, ({ current, page }) =>
       pages.push([current?.title, page]),
     );
 
@@ -216,7 +218,7 @@ describe('exportThreads', () => {
       }
     });
 
-    await expect(run({}, controller, onProgress)).rejects.toBe(reason);
+    await expect(run({ 12: FIRST_PAGE }, controller, onProgress)).rejects.toBe(reason);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(onProgress).toHaveBeenCalledTimes(2);
   });
