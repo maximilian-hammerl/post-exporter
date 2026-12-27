@@ -229,7 +229,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl space-y-6 px-4 pt-8">
+  <main class="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-4 pt-8">
     <header class="space-y-3">
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-semibold">Post Exporter</h1>
@@ -380,7 +380,8 @@ watchEffect(() => {
       </template>
     </footer>
 
-    <div class="space-y-2 pb-6 text-sm text-neutral-600 dark:text-neutral-400">
+    <!-- At the bottom of the window if the page is short -->
+    <div class="mt-auto space-y-2 pb-6 text-sm text-neutral-600 dark:text-neutral-400">
       <p>
         {{ uiText.contact }}
         <!-- The address is visible, because the link does nothing without an email program -->
