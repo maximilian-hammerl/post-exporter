@@ -39,7 +39,10 @@ function isChecked(event: Event): boolean {
 
 <template>
   <li class="border-b border-neutral-200 last:border-b-0 dark:border-neutral-700">
-    <div class="flex items-center gap-3 px-4">
+    <!-- Shows that a click anywhere on the button opens the group -->
+    <div
+      class="flex items-center gap-3 px-4 has-[button:hover]:bg-neutral-100 dark:has-[button:hover]:bg-neutral-800"
+    >
       <input
         type="checkbox"
         class="size-4 shrink-0 accent-turquoise"
@@ -51,34 +54,40 @@ function isChecked(event: Event): boolean {
       />
       <button
         type="button"
-        class="flex min-w-0 grow items-center gap-3 py-3 text-left"
+        class="flex min-w-0 grow items-center gap-3 py-2 text-left"
         :aria-expanded="isOpen"
         @click="isOpen = !isOpen"
       >
-        <span class="min-w-0 grow font-medium wrap-anywhere">{{ entry.group.title }}</span>
-        <span class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400">
-          <template v-if="entry.isLoading">{{ uiText.loading }}</template>
-          <template v-else-if="entry.threads.length > 0">
-            {{ uiText.selectedInGroup(selectedCount, entry.threads.length) }}
-          </template>
-          <template v-else-if="!entry.error && entry.warnings.length === 0">
-            {{ uiText.noThreads }}
-          </template>
-        </span>
-        <span aria-hidden="true" class="transition-transform" :class="{ 'rotate-90': isOpen }"
+        <span
+          aria-hidden="true"
+          class="w-3 shrink-0 pb-1 text-center text-2xl leading-none transition-transform"
+          :class="{ 'rotate-90': isOpen }"
           >›</span
         >
+        <span class="min-w-0 wrap-anywhere">
+          <span class="font-medium">{{ entry.group.title }}</span>
+          <span class="block text-sm text-neutral-600 dark:text-neutral-400">
+            <template v-if="entry.isLoading">{{ uiText.loading }}</template>
+            <template v-else-if="entry.threads.length > 0">
+              {{ uiText.selectedInGroup(selectedCount, entry.threads.length) }}
+            </template>
+            <template v-else-if="!entry.error && entry.warnings.length === 0">
+              {{ uiText.noThreads }}
+            </template>
+          </span>
+        </span>
       </button>
       <a
         :href="entry.group.url.href"
         target="_blank"
+        class="icon-link"
         rel="noreferrer"
         :title="uiText.openInForum"
         :aria-label="`${entry.group.title}: ${uiText.openInForum}`"
         >↗</a
       >
     </div>
-    <p v-if="entry.error" class="px-11 pb-3 text-sm text-red-700 dark:text-red-400">
+    <p v-if="entry.error" class="pr-4 pb-3 pl-17 text-sm text-red-700 dark:text-red-400">
       {{ uiText.failedGroup }}
       <!-- Otherwise, the page already explains it at the top -->
       <template v-if="!isFatalError(entry.error)"
@@ -87,7 +96,7 @@ function isChecked(event: Event): boolean {
     </p>
     <details
       v-if="entry.warnings.length > 0"
-      class="px-11 pb-3 text-sm text-red-700 dark:text-red-400"
+      class="pr-4 pb-3 pl-17 text-sm text-red-700 dark:text-red-400"
     >
       <summary>{{ uiText.unreadableThreads(entry.warnings.length) }}</summary>
       <ul class="list-disc pl-5">
@@ -101,7 +110,7 @@ function isChecked(event: Event): boolean {
       <li
         v-for="thread in entry.threads"
         :key="thread.id"
-        class="flex items-center gap-3 pr-4 pl-11 [contain-intrinsic-size:auto_3rem] [content-visibility:auto]"
+        class="flex items-center gap-3 pr-4 pl-17 [contain-intrinsic-size:auto_3rem] [content-visibility:auto]"
       >
         <label class="flex min-w-0 grow items-center gap-3 py-1">
           <input
@@ -120,6 +129,7 @@ function isChecked(event: Event): boolean {
         <a
           :href="thread.url.href"
           target="_blank"
+          class="icon-link"
           rel="noreferrer"
           :title="uiText.openInForum"
           :aria-label="`${thread.title}: ${uiText.openInForum}`"

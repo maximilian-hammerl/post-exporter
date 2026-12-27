@@ -66,6 +66,7 @@ const error = shallowRef<unknown>();
 const controller = shallowRef<AbortController>();
 const progress = shallowRef<Progress>();
 const result = shallowRef<Omit<ExportResult, 'zip'>>();
+const fileName = ref<string>();
 /** Whether the user is asked if they really want to cancel. The export continues until they confirm */
 const isCancelling = ref(false);
 const isCancelled = ref(false);
@@ -76,6 +77,11 @@ const isSearching = computed(() => query.value.trim() !== '');
 const hasNoFormat = computed(() => !options.value.html && !options.value.txt);
 const threadCount = computed(() =>
   entries.value.reduce((count, { threads }) => count + threads.length, 0),
+);
+const selectedGroupCount = computed(
+  () =>
+    entries.value.filter(({ threads }) => threads.some(({ id }) => selectedIds.value.has(id)))
+      .length,
 );
 const loadedCount = computed(() => entries.value.filter(({ isLoading }) => !isLoading).length);
 // Otherwise, "select all" and the export would leave out threads that appear later
@@ -150,6 +156,7 @@ async function startExport() {
   const { signal } = (controller.value = new AbortController());
   error.value = undefined;
   result.value = undefined;
+  fileName.value = undefined;
   isCancelling.value = false;
   isCancelled.value = false;
   // The browser then asks before it closes the page, which would lose everything exported so far
@@ -175,7 +182,8 @@ async function startExport() {
     result.value = rest;
 
     if (zip) {
-      saveFile(zip, `Post Exporter ${new Date().toLocaleDateString('sv')}.zip`);
+      fileName.value = `Post Exporter ${new Date().toLocaleDateString('sv')}.zip`;
+      saveFile(zip, fileName.value);
     }
   } catch (cause) {
     if (signal.aborted) {
@@ -243,7 +251,7 @@ watchEffect(() => {
         {{ describeError(error, labels) }}
       </p>
       <p v-if="isCancelled" role="status">{{ uiText.cancelled }}</p>
-      <ExportSummary v-if="result" :result="result" />
+      <ExportSummary v-if="result" :result="result" :file-name="fileName" />
     </div>
 
     <details v-if="groupWarnings.length > 0" open class="text-red-700 dark:text-red-400">
@@ -289,7 +297,10 @@ watchEffect(() => {
         </button>
       </div>
       <p v-if="foundEntries.length === 0">{{ uiText.nothingFound }}</p>
-      <ul v-else class="rounded-lg border border-neutral-300 dark:border-neutral-700">
+      <ul
+        v-else
+        class="overflow-hidden rounded-lg border border-neutral-300 dark:border-neutral-700"
+      >
         <GroupItem
           v-for="entry in foundEntries"
           :key="entry.group.id"
@@ -352,7 +363,7 @@ watchEffect(() => {
               ? uiText.loadingThreads(loadedCount, entries.length)
               : hasNoFormat
                 ? uiText.missingFormat
-                : uiText.selected(selectedIds.size, threadCount)
+                : uiText.selected(selectedIds.size, threadCount, selectedGroupCount)
           }}
         </p>
         <button

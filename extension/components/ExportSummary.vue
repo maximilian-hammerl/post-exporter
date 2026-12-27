@@ -4,12 +4,22 @@ import type { ExportResult } from '@/utils/exporter/export';
 import { describeUnreadable } from '@/utils/exporter/report';
 import { labels, uiText } from '@/utils/ui-language';
 
-defineProps<{ result: Omit<ExportResult, 'zip'> }>();
+defineProps<{
+  result: Omit<ExportResult, 'zip'>;
+  /** Missing if no thread was exported */
+  fileName?: string;
+}>();
 </script>
 
 <template>
-  <section class="space-y-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
-    <p class="font-medium">{{ uiText.exported(result.exportedCount) }}</p>
+  <section
+    class="space-y-3 rounded-lg border p-4"
+    :class="
+      fileName ? 'border-turquoise bg-turquoise/15' : 'border-neutral-300 dark:border-neutral-700'
+    "
+  >
+    <p class="text-xl font-semibold">{{ uiText.exported(result.exportedCount) }}</p>
+    <p v-if="fileName" class="wrap-anywhere">{{ uiText.saved(fileName) }}</p>
     <template v-if="result.stop">
       <p class="text-red-700 dark:text-red-400">{{ describeError(result.stop.error, labels) }}</p>
       <h2 class="font-medium">{{ labels.stopped }}</h2>

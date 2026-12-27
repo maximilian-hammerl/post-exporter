@@ -40,9 +40,10 @@ const EN = {
   loading: 'Loading …',
   noThreads: 'No threads',
   openInForum: 'Open in forum',
-  selectedInGroup: (selected: number, total: number) => `${selected} of ${total}`,
-  selected: (selected: number, total: number) =>
+  selectedInGroup: (selected: number, total: number) =>
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} selected`,
+  selected: (selected: number, total: number, groupCount: number) =>
+    `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} in ${groupCount} ${groupCount === 1 ? 'group' : 'groups'} selected`,
   startExport: 'Start export',
   cancel: 'Cancel',
   confirmCancel: 'Really cancel? Everything exported so far will be lost.',
@@ -55,6 +56,8 @@ const EN = {
   creatingZip: 'Creating the ZIP file …',
   exported: (count: number) =>
     count === 1 ? '1 thread was exported.' : `${count} threads were exported.`,
+  saved: (fileName: string) =>
+    `Your browser saves the file "${fileName}", usually in your downloads folder.`,
   version: (version: string) => `Version ${version}`,
 };
 
@@ -104,9 +107,10 @@ const DE: UiText = {
   loading: 'Lädt …',
   noThreads: 'Keine Beiträge',
   openInForum: 'Im Forum öffnen',
-  selectedInGroup: (selected, total) => `${selected} von ${total}`,
-  selected: (selected, total) =>
+  selectedInGroup: (selected, total) =>
     `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} ausgewählt`,
+  selected: (selected, total, groupCount) =>
+    `${selected} von ${total} ${total === 1 ? 'Beitrag' : 'Beiträgen'} in ${groupCount} ${groupCount === 1 ? 'Gruppe' : 'Gruppen'} ausgewählt`,
   startExport: 'Export starten',
   cancel: 'Abbrechen',
   confirmCancel: 'Wirklich abbrechen? Alles bisher Exportierte geht verloren.',
@@ -119,6 +123,8 @@ const DE: UiText = {
   creatingZip: 'Die ZIP-Datei wird erstellt …',
   exported: (count) =>
     count === 1 ? '1 Beitrag wurde exportiert.' : `${count} Beiträge wurden exportiert.`,
+  saved: (fileName) =>
+    `Dein Browser speichert die Datei „${fileName}“, normalerweise im Ordner „Downloads“.`,
   version: (version) => `Version ${version}`,
 };
 
