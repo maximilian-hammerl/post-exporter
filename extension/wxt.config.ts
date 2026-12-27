@@ -5,7 +5,8 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
-  vite: () => ({ plugins: [tailwindcss()] }),
+  // Not minified, so that problem reports show where in the code an error happened
+  vite: () => ({ plugins: [tailwindcss()], build: { minify: false } }),
   hooks: {
     // Most licences require that they are included. WXT builds each entrypoint on its own, so each needs its own file
     'vite:build:extendConfig': ([entrypoint], config) => {

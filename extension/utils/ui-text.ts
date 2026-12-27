@@ -60,6 +60,15 @@ const EN = {
   saved: (fileName: string) =>
     `Your browser saves the file "${fileName}", usually in your downloads folder.`,
   contact: 'Questions, problems or ideas? Write to me:',
+  problem: {
+    title: 'Report a problem',
+    send: 'Send me this report by email, and describe what you expected and what happened instead.',
+    content:
+      'It can contain addresses, titles and usernames from your forum. Remove what you do not want to share. Nothing is sent automatically.',
+    report: 'Problem report',
+    copy: 'Copy problem report',
+    copied: 'Copied.',
+  },
   version: (version: string) => `Version ${version}`,
   sourceCode: 'Source code',
   changelog: 'What is new?',
@@ -131,6 +140,15 @@ const DE: UiText = {
   saved: (fileName) =>
     `Dein Browser speichert die Datei „${fileName}“, normalerweise im Ordner „Downloads“.`,
   contact: 'Fragen, Probleme oder Ideen? Schreib mir:',
+  problem: {
+    title: 'Problem melden',
+    send: 'Schick mir diesen Bericht per E-Mail und beschreibe, was du erwartet hast und was stattdessen passiert ist.',
+    content:
+      'Er kann Adressen, Titel und Benutzernamen aus deinem Forum enthalten. Entferne, was du nicht weitergeben möchtest. Nichts wird automatisch gesendet.',
+    report: 'Problembericht',
+    copy: 'Problembericht kopieren',
+    copied: 'Kopiert.',
+  },
   version: (version) => `Version ${version}`,
   sourceCode: 'Quellcode',
   changelog: 'Was ist neu?',

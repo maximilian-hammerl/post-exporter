@@ -294,3 +294,24 @@ describe('export', () => {
     expect(page.get('[role=alert]').text()).toBe('Kaputt');
   });
 });
+
+describe('problem report', () => {
+  it('contains errors, and is copied as the user edited it', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>();
+    vi.stubGlobal('navigator', { userAgent: 'Testbrowser', clipboard: { writeText } });
+    vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
+    const page = await open();
+    const report = page.get('textarea');
+
+    page.get<HTMLDetailsElement>('details:has(textarea)').element.open = true;
+    await vi.waitFor(() => expect(report.element.value).toContain('Error: Gesperrt'));
+    expect(report.element.value).toContain('Testbrowser');
+
+    await report.setValue('Gekürzt');
+    await findButton(page, 'Problembericht kopieren').trigger('click');
+    await flushPromises();
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('Gekürzt');
+    expect(page.text()).toContain('Kopiert.');
+  });
+});

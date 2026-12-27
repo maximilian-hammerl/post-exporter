@@ -14,6 +14,7 @@ import { version } from '@/package.json';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
+import ProblemReport from '@/components/ProblemReport.vue';
 import { agreementStorage } from '@/utils/agreement';
 import { findChanges } from '@/utils/changelog';
 import { optionStorage } from '@/utils/chosen-option';
@@ -25,6 +26,7 @@ import { getErrorMessage } from '@/utils/error-message';
 import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
 import type { ExportOptions } from '@/utils/exporter/option';
 import { CONTACT_EMAIL, REPOSITORY_URL } from '@/utils/link';
+import { logProblem } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
 import { loadGroups } from '@/utils/scraper/group';
 import type { LoadPage, Warning } from '@/utils/scraper/page';
@@ -91,6 +93,35 @@ const loadedCount = computed(() => entries.value.filter(({ isLoading }) => !isLo
 const isLoading = computed(
   () => areGroupsLoading.value || loadedCount.value < entries.value.length,
 );
+/** For problem reports. Only numbers and settings, nothing from the forum */
+const status = computed(() => ({
+  version,
+  browser: navigator.userAgent,
+  language: language.value,
+  options: options.value,
+  groups: {
+    total: entries.value.length,
+    loaded: loadedCount.value,
+    unreadable: groupWarnings.value.length,
+  },
+  threads: {
+    total: threadCount.value,
+    selected: selectedIds.value.size,
+    unreadable: entries.value.reduce((count, { warnings }) => count + warnings.length, 0),
+  },
+  progress: progress.value && {
+    finished: progress.value.finished,
+    total: progress.value.total,
+    page: progress.value.page,
+  },
+  result: result.value && {
+    exported: result.value.exportedCount,
+    incomplete: result.value.incomplete.length,
+    failed: result.value.failed.length,
+    skipped: result.value.stop?.threads.length,
+  },
+  isCancelled: isCancelled.value,
+}));
 
 function openConnection(signal?: AbortSignal) {
   const forumUrl = parseForumUrl(parameters.get('url') ?? '');
@@ -108,6 +139,7 @@ async function loadList() {
     const limit = pLimit(MAX_LOADING_GROUPS);
     await Promise.all(entries.value.map((entry) => limit(() => loadEntry(entry, loadPage))));
   } catch (cause) {
+    logProblem(cause);
     error.value =
       isFatalError(cause) || cause instanceof NoForumError
         ? cause
@@ -126,6 +158,7 @@ async function loadEntry(entry: GroupEntry, loadPage: LoadPage) {
     loadedEntry.threads = items;
     loadedEntry.warnings = warnings;
   } catch (cause) {
+    logProblem(cause, entry.group.url);
     loadedEntry.error = cause;
 
     if (isFatalError(cause)) {
@@ -192,6 +225,7 @@ async function startExport() {
     if (signal.aborted) {
       isCancelled.value = true;
     } else {
+      logProblem(cause);
       error.value = cause;
     }
   } finally {
@@ -392,6 +426,7 @@ watchEffect(() => {
           CONTACT_EMAIL
         }}</a>
       </p>
+      <ProblemReport :status="status" />
       <p>
         {{ uiText.version(version) }} ·
         <a :href="uiText.privacy.policyUrl" target="_blank" class="underline">{{

@@ -1,5 +1,6 @@
 import { ConnectionLostError } from '../connection/error';
 import { describeError } from '../describe-error';
+import { logProblem } from '../problem-report';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createDocx } from './docx';
@@ -107,6 +108,8 @@ async function downloadImage(url: URL, loadImage: LoadImage, labels: Labels): Pr
     if (error instanceof ConnectionLostError) {
       throw error;
     }
+
+    logProblem(error, url);
 
     return { reason: describeError(error, labels) };
   }

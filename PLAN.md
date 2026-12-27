@@ -21,6 +21,7 @@ has in their browser, so Post Exporter no longer handles passwords.
 
 - Export as DOCX, one file per thread. Off by default
 - List of changes in the footer. One text file per version and language, also for the version notes at Mozilla and GitHub
+- Problem report in the footer, which users can check, change and send themselves
 
 **Later, if there is demand**
 
@@ -35,8 +36,8 @@ has in their browser, so Post Exporter no longer handles passwords.
 
 - Phones
 - Safari: distribution normally requires Apple's paid developer programme
-- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can write to the
-  contact address on the page
+- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can
+  send a problem report themselves
 - Help dialogs, accepting the licence at the start, and lists of the selected and the exported threads. The page is
   simple enough without them
 

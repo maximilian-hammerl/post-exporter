@@ -1,7 +1,7 @@
 # Privacy Policy
 
 Post Exporter is a browser extension that saves content from your Yooco forum on your computer. The
-developer does not receive any of this data.
+developer does not receive any of this data, unless you send it yourself.
 
 Responsible for the extension and this policy: Maximilian Hammerl
 ([post-exporter-extension@hammerl.dev](mailto:post-exporter-extension@hammerl.dev)).
@@ -38,8 +38,13 @@ these images from their original address. The servers there then receive your IP
 
 ## If you contact the developer
 
-If you write to the developer, your message and contact details are used only to answer you (legitimate
-interest, Art. 6(1)(f) GDPR) and are deleted when they are no longer needed.
+If you write to the developer, your message and contact details are used only to answer you and to fix the
+problem you describe (legitimate interest, Art. 6(1)(f) GDPR) and are deleted when they are no longer
+needed.
+
+The extension can create a problem report for your message. It contains technical details, such as your
+browser, your settings and error messages, and can contain addresses, titles and usernames from your forum.
+You can read and change it first, and it is only sent if you send it yourself.
 
 ## Browser stores
 

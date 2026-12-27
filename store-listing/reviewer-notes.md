@@ -34,4 +34,4 @@ The result is in `.output/firefox-mv3`. The code is bundled by WXT and Vite.
 
 Only for Mozilla. Check the version of Vue before uploading.
 
-The validation warning "Unsafe assignment to innerHTML" comes from the Vue runtime (@vue/runtime-dom 3.5.48), which is included unmodified and minified. The extension's own code does not assign innerHTML and does not use v-html. Content from forum posts is never inserted into the extension's page as HTML.
+The validation warning "Unsafe assignment to innerHTML" comes from the Vue runtime (@vue/runtime-dom 3.5.48), which is included unmodified. The extension's own code does not assign innerHTML and does not use v-html. Content from forum posts is never inserted into the extension's page as HTML.

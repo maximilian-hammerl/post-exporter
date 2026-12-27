@@ -1,3 +1,4 @@
+import { logProblem } from '../problem-report';
 import type { Group } from '../scraper/group';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
@@ -123,7 +124,10 @@ async function convertForWord(
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
 
     return await (await canvas.convertToBlob()).arrayBuffer();
-  } catch {
+  } catch (error) {
+    // The address can also contain the whole image
+    logProblem(error, source.startsWith('data:') ? undefined : new URL(source));
+
     return undefined;
   }
 }
