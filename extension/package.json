@@ -1,6 +1,6 @@
 {
   "name": "post-exporter",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "private": true,
   "description": "Export threads and posts of Yooco forums",
   "type": "module",
