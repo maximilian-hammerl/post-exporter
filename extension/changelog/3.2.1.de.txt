@@ -1,0 +1,2 @@
+- „Problem melden“ und „Was ist neu?“ öffnen sich jetzt über der Seite, damit sie nicht mehr springt
+- Behoben: Im Problembericht konnten Angaben fehlen

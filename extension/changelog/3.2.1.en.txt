@@ -1,0 +1,2 @@
+- "Report a problem" and "What is new?" now open on top of the page, so that it no longer jumps
+- Fixed: details could be missing in the problem report
