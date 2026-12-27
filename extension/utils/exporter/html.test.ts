@@ -66,6 +66,7 @@ describe('createHtml', () => {
     ]);
     expect(page.querySelector('body > p > a')?.getAttribute('href')).toBe(GROUP.url.href);
     expect(page.querySelector('script')).toBeNull();
+    expect(page.body.lastElementChild?.textContent).toContain('Exportiert mit Post Exporter');
   });
 
   it('contains the posts with their formatting', () => {

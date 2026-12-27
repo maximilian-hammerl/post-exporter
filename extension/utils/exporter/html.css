@@ -1,0 +1,26 @@
+img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.post {
+  margin-bottom: 1em;
+  padding: 1em;
+  border: 1px solid #ccc;
+}
+.post > h4 {
+  margin-top: 0;
+}
+.content {
+  overflow: auto hidden;
+}
+.quote,
+.code {
+  margin: 0.5em 0;
+  padding: 0.5em 1em;
+  border-left: 3px solid #ccc;
+  background: #f5f5f5;
+}
+.code {
+  font-family: monospace;
+  white-space: pre-wrap;
+}

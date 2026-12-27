@@ -2,6 +2,8 @@ import type { Group } from '../scraper/group';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import type { Thread } from '../scraper/thread';
+import { createFooter } from './footer';
+import styles from './html.css?raw';
 import type { Labels } from './label';
 import type { ContentOptions, HeadOptions } from './option';
 import { copySafely, type SavedImages } from './safe-html';
@@ -11,19 +13,6 @@ import { createSubtitle } from './subtitle';
 /** Second line of defence: even if a post contained code, browsers would not run it */
 const SECURITY_POLICY =
   "script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
-
-/**
- * The frame shows where a post ends. With crafted HTML, someone can still imitate another post, but not run code.
- * `overflow` cuts off what would cover other posts, for example text with a huge border. Wide tables can be scrolled.
- */
-const STYLES = `
-img { max-width: 100%; object-fit: contain; }
-.post { margin-bottom: 1em; padding: 1em; border: 1px solid #ccc; }
-.post > h4 { margin-top: 0; }
-.content { overflow: auto hidden; }
-.quote, .code { margin: 0.5em 0; padding: 0.5em 1em; border-left: 3px solid #ccc; background: #f5f5f5; }
-.code { font-family: monospace; white-space: pre-wrap; }
-`;
 
 /**
  * Creates the content of an HTML file.
@@ -83,7 +72,9 @@ export function createHtml(
   policy.setAttribute('http-equiv', 'Content-Security-Policy');
   policy.setAttribute('content', SECURITY_POLICY);
   page.head.prepend(charset, policy);
-  page.head.append(createElement('style', STYLES));
+  // The frame shows where a post ends. With crafted HTML, someone can still imitate another post, but not run code.
+  // `overflow` cuts off what would cover other posts, for example text with a huge border. Wide tables can be scrolled.
+  page.head.append(createElement('style', styles));
 
   const elements = [
     ...(warnings.length > 0 ? [createElement('p', labels.missingPosts(warnings.length))] : []),
@@ -112,6 +103,8 @@ export function createHtml(
     post.append(safeContent);
     elements.push(post);
   }
+
+  elements.push(createElement('footer', createFooter(labels)));
 
   for (const element of elements) {
     page.body.append(element, '\n');

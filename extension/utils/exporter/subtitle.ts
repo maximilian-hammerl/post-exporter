@@ -30,7 +30,7 @@ export function createSubtitle(
 }
 
 /** Writes `2026-08-18T16:03` as `18.08.2026 16:03`, like the forum */
-function formatDate(postedAt: string): string {
+export function formatDate(postedAt: string): string {
   const [date = '', time] = postedAt.split('T');
   const formattedDate = date.split('-').toReversed().join('.');
 

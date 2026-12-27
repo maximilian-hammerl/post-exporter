@@ -2,6 +2,7 @@ import type { Group } from '../scraper/group';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import type { Thread } from '../scraper/thread';
+import { createFooter } from './footer';
 import type { Labels } from './label';
 import type { ContentOptions, HeadOptions } from './option';
 import { convertToLines } from './plain-text';
@@ -35,9 +36,11 @@ export function createTxt(
     ...createHead(group, options.group, labels),
     ...createHead(thread, options.thread, labels),
     ...postLines.flat(),
+    createFooter(labels),
+    '',
   ];
 
-  return lines.join(LINE_BREAK).trimEnd() + LINE_BREAK;
+  return lines.join(LINE_BREAK);
 }
 
 function createHead(

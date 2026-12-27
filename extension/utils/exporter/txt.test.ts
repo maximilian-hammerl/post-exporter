@@ -72,6 +72,9 @@ describe('createTxt', () => {
       '',
       '(4/4) von Ben am Meer am 21.08.2026 07:00',
       '',
+      '',
+      expect.stringMatching(/^Exportiert mit Post Exporter [\d.]+ am \d\d\.\d\d\.\d{4}$/),
+      '',
     ]);
   });
 
@@ -82,6 +85,7 @@ describe('createTxt', () => {
       '> Darin wohnte niemand.',
       'Doch, ein Gespenst!',
       'Und was nun?',
+      expect.stringContaining('Post Exporter'),
     ]);
   });
 

@@ -18,6 +18,8 @@ const EN = {
   /** As in "Image at https://…" */
   at: 'at',
   quote: (text: string) => `"${text}"`,
+  /** Last line of every file, as in "Exported with Post Exporter 3.0.1 on 27.12.2026" */
+  exportedWith: (program: string, date: string) => `Exported with ${program} on ${date}`,
   /** Name of the file that lists what is missing */
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
@@ -63,6 +65,7 @@ const DE: Labels = {
   file: 'Datei',
   at: 'unter',
   quote: (text) => `„${text}“`,
+  exportedWith: (program, date) => `Exportiert mit ${program} am ${date}`,
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
   stopped: 'Der Export ist vorzeitig abgebrochen. Diese Beiträge fehlen:',
