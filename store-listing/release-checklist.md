@@ -8,7 +8,6 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Add the German and English summaries to the extension, because Chrome takes its summary from there
 - [x] Remove the options for authors, dates and links from the descriptions, because the extension does not have them
 - [x] Take 1 to 5 screenshots, 1280×800, in German and English. They are in `screenshots/`
-- [ ] Optional: small promo image for Chrome, 440×280
 
 ## Release day: prepare
 
@@ -29,7 +28,7 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 
 ## Mozilla
 
-- [ ] Check what the public profile shows
+- [x] Check what the public profile shows
 - [x] Upload the ZIP file, for desktop only, and the source code with the build instructions
 - [x] Add texts, screenshots, the categories Download Management and Social & Communication, the MIT licence and
       `post-exporter-extension@hammerl.dev` as support contact
