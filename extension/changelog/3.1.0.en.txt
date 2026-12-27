@@ -1,3 +1,4 @@
 - New: export as Word files
 - New: every file ends with the date and version of the export
 - New: this list of changes
+- New: revised logo, now also at the top of the page

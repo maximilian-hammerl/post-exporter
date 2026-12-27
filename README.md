@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Post Exporter" width="60%" src="screenshots/logo.png">
+  <img alt="Post Exporter" width="60%" src="screenshots/logo.svg">
 </p>
 
 **Post Exporter** is a browser extension that saves groups, threads and posts of your [Yooco](https://www.yooco.de) forum

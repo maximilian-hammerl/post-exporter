@@ -13,10 +13,14 @@ export default defineConfig({
     },
     'build:publicAssets': (_, files) => {
       files.push(
-        // Not in these files, because they only list code and not styles
+        // Not in these files, because they only list code and not styles or fonts
         {
           absoluteSrc: resolve('node_modules/tailwindcss/LICENSE'),
           relativeDest: 'licenses/tailwindcss.txt',
+        },
+        {
+          absoluteSrc: resolve('node_modules/@fontsource/solway/LICENSE'),
+          relativeDest: 'licenses/solway.txt',
         },
         // WXT's own package does not contain its licence, but this one from the same project does
         {

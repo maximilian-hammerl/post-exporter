@@ -1,6 +1,9 @@
 @import 'tailwindcss';
+@import '@fontsource/solway/latin-800.css';
 
 @theme {
+  /* As in the logo. Too bold for other texts */
+  --font-title: 'Solway', serif;
   /* As in the icon */
   --color-turquoise: #76dbd1;
 }

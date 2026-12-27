@@ -28,7 +28,8 @@ To try a build:
 
 - `entrypoints/`: the parts of the extension that the browser starts
 - `assets/icon.svg`: the original of the icon. The PNG files in `public/icon/` are created from it by hand.
-  The one with 128 pixels has 16 transparent pixels on each side, because the Chrome Web Store asks for that
+  The one with 128 pixels has 16 transparent pixels on each side, because the Chrome Web Store asks for that.
+  The letters are shapes from the font Solway, as in `../screenshots/logo.svg`
 - `components/`: parts of the extension's page
 - `changelog/`: what is new for users, as plain text. Every version needs a file for each language, otherwise a test fails
 - `utils/connection/`: loads pages and images through the forum tab, and images from Yooco

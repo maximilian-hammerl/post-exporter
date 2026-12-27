@@ -25,6 +25,7 @@
     "check:fix": "pnpm verify:fix && pnpm test"
   },
   "dependencies": {
+    "@fontsource/solway": "6.0.0",
     "client-zip": "2.6.0",
     "docx": "9.21.0",
     "p-limit": "7.3.3",

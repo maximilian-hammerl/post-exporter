@@ -232,7 +232,10 @@ watchEffect(() => {
   <main class="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-4 pt-8">
     <header class="space-y-3">
       <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-semibold">Post Exporter</h1>
+        <div class="flex items-center gap-3">
+          <img src="@/assets/icon.svg" alt="" class="size-10 rounded-lg" />
+          <h1 class="font-title text-2xl font-extrabold">Post Exporter</h1>
+        </div>
         <select
           v-model="language"
           class="rounded-md border border-neutral-400 bg-white px-2 py-1 dark:border-neutral-600 dark:bg-neutral-900"
