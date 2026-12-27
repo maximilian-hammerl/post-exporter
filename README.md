@@ -24,11 +24,12 @@ Phones and Safari are not supported.
 4. Start the export. Keep the tab with your forum open, and do not use it until the export is finished. You can read on in
    another tab.
 
-You get a ZIP file. Extract it, and open the HTML files in your browser.
+You get a ZIP file. Extract it, and open the HTML files in your browser or the Word files in Word.
 
 ## Good to know
 
-- **Formats:** HTML files, which keep the formatting of posts, and plain text files.
+- **Formats:** HTML and Word files, which keep the formatting of posts, and plain text files. Word files contain their
+  images.
 - **Images:** Those of the forum and of Yooco are downloaded. Images on other websites are only linked.
 - **Missing content:** If something could not be exported, the ZIP file contains a list of it.
 - **Limits:** You can only export what you can see in your forum yourself. Exports cannot be imported into a forum.

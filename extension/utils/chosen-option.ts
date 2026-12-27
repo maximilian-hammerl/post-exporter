@@ -2,9 +2,9 @@ import { storage } from 'wxt/utils/storage';
 import type { ExportOptions } from './exporter/option';
 
 /** The options that users can change */
-type ChosenOptions = Pick<ExportOptions, 'html' | 'txt' | 'images' | 'newestFirst'>;
+type ChosenOptions = Pick<ExportOptions, 'html' | 'docx' | 'txt' | 'images' | 'newestFirst'>;
 
 /** Remembers the options for the next export */
 export const optionStorage = storage.defineItem<ChosenOptions>('local:options', {
-  fallback: { html: true, txt: false, images: true, newestFirst: false },
+  fallback: { html: true, docx: false, txt: false, images: true, newestFirst: false },
 });

@@ -2,6 +2,7 @@ import { ConnectionLostError } from '../connection/error';
 import { describeError } from '../describe-error';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
+import { createDocx } from './docx';
 import { createHtml } from './html';
 import { findImageExtension, findImages } from './image';
 import type { Labels } from './label';
@@ -25,12 +26,12 @@ export type MissingImage = {
 
 export type ThreadFiles = {
   files: ExportFile[];
-  /** Images that could not be saved. HTML files contain their original address instead */
+  /** Images that could not be saved. HTML and Word files contain their original address instead */
   missingImages: MissingImage[];
 };
 
 /**
- * Creates all files of one thread: HTML, TXT and images.
+ * Creates all files of one thread: HTML, Word, TXT and images. Word files also contain the images themselves.
  *
  * A missing image does not stop it, but a lost connection does. Otherwise, all remaining images would be missing.
  */
@@ -46,7 +47,10 @@ export async function createThreadFiles(
       ? findImages(posts.items, thread.url, path, options.useImageFolder)
       : [];
   const files: ExportFile[] = [];
+  // Leads from their original address to the saved copy, for HTML files
   const savedImages = new Map<string, string>();
+  // By their original address, for Word files, which contain the images themselves
+  const downloadedImages = new Map<string, Blob>();
   const missingImages: MissingImage[] = [];
 
   const downloads = await Promise.all(
@@ -61,12 +65,18 @@ export async function createThreadFiles(
     } else {
       files.push({ path: `${image.path}.${download.extension}`, content: download.content });
       savedImages.set(image.url.href, `${image.source}.${download.extension}`);
+      downloadedImages.set(image.url.href, download.content);
     }
   }
 
   if (options.html) {
     const content = createHtml(group, thread, posts, options, labels, savedImages);
     files.push({ path: `${path}.html`, content });
+  }
+
+  if (options.docx) {
+    const content = await createDocx(group, thread, posts, options, labels, downloadedImages);
+    files.push({ path: `${path}.docx`, content });
   }
 
   if (options.txt) {

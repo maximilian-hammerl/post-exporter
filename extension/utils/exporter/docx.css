@@ -1,0 +1,26 @@
+/* Is added to the styles of the HTML file, but only for Word files */
+
+/* Word only has frames around paragraphs, not around whole posts */
+.post {
+  padding: 0;
+  border: none;
+}
+
+.post > h4 {
+  margin: 18pt 0 6pt;
+}
+
+p {
+  margin-bottom: 8pt;
+}
+
+/* Otherwise, it looks like a single quote */
+.quote .quote {
+  margin-left: 18pt;
+}
+
+/* Must fit on a page. Without frames, floating images would reach into the next post */
+img {
+  max-height: 900px;
+  float: none !important;
+}

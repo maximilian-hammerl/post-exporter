@@ -192,13 +192,13 @@ describe('options', () => {
     await (await open()).get('input[type=checkbox]').setValue(false);
     const page = await open();
     await findButton(page, 'Alle auswählen').trigger('click');
-    expect(page.text()).toContain('Wähle HTML- oder Textdateien aus.');
+    expect(page.text()).toContain('Wähle mindestens eine Art von Dateien aus.');
     expect(isDisabled(page, 'Export starten')).toBe(true);
 
     await page.findAll('input[type=checkbox]')[1]!.setValue(true);
     await findButton(page, 'Export starten').trigger('click');
 
-    expect(vi.mocked(exportThreads).mock.lastCall![2]).toMatchObject({ html: false, txt: true });
+    expect(vi.mocked(exportThreads).mock.lastCall![2]).toMatchObject({ html: false, docx: true });
   });
 });
 
@@ -222,7 +222,7 @@ describe('export', () => {
 
   it.each([true, false])('asks for access to images if they are exported: %s', async (images) => {
     const page = await open();
-    await page.findAll('input[type=checkbox]')[2]!.setValue(images);
+    await page.findAll('input[type=checkbox]')[3]!.setValue(images);
     await findButton(page, 'Alle auswählen').trigger('click');
 
     // Without waiting, because browsers only ask right after the click

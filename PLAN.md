@@ -17,12 +17,15 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Progress, cancelling, and a list of threads that failed and why
 - German and English, with a switch. Follows the browser at first
 
+**Added after v1**
+
+- Export as DOCX, one file per thread. Off by default
+
 **Later, if there is demand**
 
 - The other options of the desktop app: which group, thread and post details to include, whether to download images,
   folder layout
 - Keep the threads exported so far when an export is cancelled, like the desktop app
-- DOCX export
 - Custom templates
 - Downloading images hosted on other sites (needs an extra permission)
 - Microsoft's Edge store. Until then, Edge users install from the Chrome Web Store
@@ -82,6 +85,7 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |
 | One ZIP file                      | Works in every supported browser; writing to a folder does not work in Firefox |
+| `docx` for Word files             | Converts the HTML that is created anyway, and downloads nothing itself. Its part for HTML is new, so test updates with real posts. |
 | Few parallel requests             | The desktop app starts all threads at once; this is kinder to the forum       |
 
 The forum tab must stay open and on the forum during an export. The UI has to say so and handle it being closed.
@@ -120,6 +124,9 @@ These changes are intended:
   only differ in upper and lower case get an ID
 - **Images:** each is saved once per thread, numbers start at 1, and descriptions are cut after 30 characters. SVG images
   stay links, because they can contain code. So do addresses of Yooco's pages and actions, such as `/logout.do`
+- **Last line:** every file says when and with which version it was exported
+- **Word:** images that Word cannot show, such as WebP, become PNG. Images that were not downloaded become links, instead of
+  stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames
 - **Details:** names, dates, links and post numbers are always included. In the desktop app, they were off by default
 - **Cancelling** asks first, and then discards the export. The desktop app kept the threads it had already saved
 

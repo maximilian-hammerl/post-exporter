@@ -32,6 +32,6 @@ To try a build:
 - `components/`: parts of the extension's page
 - `utils/connection/`: loads pages and images through the forum tab, and images from Yooco
 - `utils/scraper/`: reads groups, threads and posts from pages of the forum
-- `utils/exporter/`: creates HTML and TXT files, their names and those of images, and the ZIP file
+- `utils/exporter/`: creates HTML, Word and TXT files, their names and those of images, and the ZIP file
 
 Test pages in `utils/scraper/fixtures/` must not contain real names, IDs or texts.

@@ -1,0 +1,90 @@
+import { readDocument } from 'docx/editor';
+import { describe, expect, it } from 'vitest';
+import { createDocx } from './docx';
+import { LABELS } from './label';
+import type { ContentOptions } from './option';
+
+const HEAD = { author: false, postedAt: false, url: false };
+
+const OPTIONS: ContentOptions = {
+  group: HEAD,
+  thread: HEAD,
+  post: { number: true, author: true, postedAt: false },
+  images: true,
+  newestFirst: false,
+};
+
+const ITEM = {
+  id: 1,
+  title: 'Suppe',
+  url: new URL('https://forum.example/forum/suppe-1-t.html'),
+  author: 'Anna',
+  postedAt: '2026-08-18T16:03',
+};
+
+const PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
+
+/** Creates the Word file of a thread with one post */
+async function create(html: string): Promise<ArrayBuffer> {
+  const content = new DOMParser().parseFromString(html, 'text/html').body;
+  const images = new Map([
+    ['https://forum.example/a.png', new Blob([Uint8Array.from(atob(PNG), (c) => c.charCodeAt(0))])],
+    ['https://forum.example/broken.webp', new Blob(['RIFF'])],
+  ]);
+  const posts = { items: [{ ...ITEM, content }], warnings: [] };
+  const file = await createDocx(ITEM, ITEM, posts, OPTIONS, LABELS.de, images);
+
+  return file.arrayBuffer();
+}
+
+async function read(html: string) {
+  const { blocks } = await readDocument(await create(html));
+
+  return blocks.map((block) =>
+    block.type === 'paragraph' ? [block.style, block.text] : ['table'],
+  );
+}
+
+/** The names of files in a ZIP file, and a Word file is one, are not compressed */
+async function countImages(html: string): Promise<number> {
+  const names = new TextDecoder('latin1')
+    .decode(await create(html))
+    .match(/word\/media\/\w+\.png/g);
+
+  return new Set(names).size;
+}
+
+describe('createDocx', () => {
+  it('contains titles, posts, lists and tables', async () => {
+    expect(
+      await read(
+        '<h1>Null</h1><p>Eins <b>zwei</b></p><ol><li>Drei</li></ol><table><tr><td>Vier</td></tr></table>',
+      ),
+    ).toEqual([
+      ['Heading3', 'Suppe'],
+      ['Title', 'Suppe'],
+      ['Heading1', '(1/1) von Anna'],
+      ['Heading2', 'Null'],
+      [undefined, 'Eins zwei'],
+      ['ListParagraph', 'Drei'],
+      ['table'],
+      [undefined, expect.stringContaining('Exportiert mit Post Exporter')],
+    ]);
+  });
+
+  it('contains downloaded images, each only once, and images in the post itself', async () => {
+    expect(await countImages('<img src="/a.png"><p><img src="/a.png"></p>')).toBe(1);
+    expect(await countImages(`<img src="data:image/png;base64,${PNG}">`)).toBe(1);
+  });
+
+  it.each([
+    ['<img src="https://a.example/b.png" alt="Topf">', '[Topf unter https://a.example/b.png]'],
+    ['<img src="/broken.webp">', '[Bild unter https://forum.example/broken.webp]'],
+    ['<img src="data:image/webp;base64,UklGRg==" alt="Topf">', '[Topf]'],
+    ['Hallo <img src="/images/smilies/cry.gif">', 'Hallo [Smiley: cry]'],
+  ])('replaces %s, which it cannot contain, by text', async (html, text) => {
+    expect((await read(html)).at(-2)).toEqual([undefined, text]);
+    expect(await countImages(html)).toBe(0);
+  });
+});

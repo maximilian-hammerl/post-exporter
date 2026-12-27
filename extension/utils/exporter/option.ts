@@ -22,8 +22,9 @@ export type ContentOptions = {
 /** Which files an export contains. At least one of the formats is needed */
 export type FileOptions = {
   html: boolean;
+  docx: boolean;
   txt: boolean;
-  /** Without it, HTML files load the images from the forum */
+  /** Without it, HTML files load the images from the forum, and Word files link to them */
   saveImages: boolean;
   /** Whether the images of a thread get their own folder. Otherwise, they are next to its file */
   useImageFolder: boolean;

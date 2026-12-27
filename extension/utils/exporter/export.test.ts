@@ -27,6 +27,7 @@ const OPTIONS: ExportOptions = {
   images: true,
   newestFirst: false,
   html: false,
+  docx: false,
   txt: true,
   saveImages: true,
   useImageFolder: true,

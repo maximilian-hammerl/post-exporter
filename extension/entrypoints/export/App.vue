@@ -74,7 +74,9 @@ const outcome = useTemplateRef('outcome');
 
 const foundEntries = computed(() => searchThreads(entries.value, query.value));
 const isSearching = computed(() => query.value.trim() !== '');
-const hasNoFormat = computed(() => !options.value.html && !options.value.txt);
+const hasNoFormat = computed(
+  () => !options.value.html && !options.value.docx && !options.value.txt,
+);
 const threadCount = computed(() =>
   entries.value.reduce((count, { threads }) => count + threads.length, 0),
 );

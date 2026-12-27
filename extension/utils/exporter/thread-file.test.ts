@@ -17,6 +17,7 @@ const OPTIONS: ContentOptions & FileOptions = {
   images: true,
   newestFirst: false,
   html: true,
+  docx: false,
   txt: true,
   saveImages: true,
   useImageFolder: true,
@@ -65,6 +66,16 @@ describe('createThreadFiles', () => {
     expect(getPaths(result)).toEqual([
       'A Gruppe/Suppe Beitrag-001-001.png',
       'A Gruppe/Suppe Beitrag.html',
+    ]);
+  });
+
+  it('creates Word files and images', async () => {
+    const result = await create(html, { html: false, docx: true, txt: false });
+
+    expect(getPaths(result)).toEqual([
+      'A Gruppe/Suppe Beitrag/001-001-Topf.png',
+      'A Gruppe/Suppe Beitrag/001-002.png',
+      'A Gruppe/Suppe Beitrag.docx',
     ]);
   });
 
