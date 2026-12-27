@@ -14,8 +14,12 @@ Requires Node.js and pnpm in the versions from [package.json](package.json).
 | `pnpm dev:firefox`   | The same for Firefox                                       |
 | `pnpm check`         | Checks formatting, lint rules and types, and runs tests    |
 | `pnpm check:fix`     | The same, but fixes formatting and lint errors if possible |
-| `pnpm build`         | Builds the extension for Chrome in `.output/`              |
-| `pnpm build:firefox` | The same for Firefox                                       |
+| `pnpm build`         | Builds the extension for Chrome and Firefox in `.output/`  |
+| `pnpm build:chrome`  | Only for Chrome                                            |
+| `pnpm build:firefox` | Only for Firefox                                           |
+| `pnpm zip`           | Creates the ZIP files for Chrome and Firefox in `.output/` |
+| `pnpm zip:chrome`    | Only for Chrome                                            |
+| `pnpm zip:firefox`   | Only for Firefox, with the source code Mozilla requires    |
 
 To try a build:
 

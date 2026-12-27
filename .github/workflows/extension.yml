@@ -21,8 +21,7 @@ defaults:
 jobs:
   check-and-build:
     name: Check and Build
-    # Mozilla's reviewers build the extension on this version too
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
@@ -41,9 +40,7 @@ jobs:
 
       - run: pnpm check
 
-      - run: pnpm run zip
-
-      - run: pnpm run zip:firefox
+      - run: pnpm zip
 
       # The files for the stores
       - uses: actions/upload-artifact@v7
@@ -53,3 +50,35 @@ jobs:
           # `.output` counts as hidden
           include-hidden-files: true
           if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.event_name == 'push'
+    needs: check-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: post-exporter
+          path: extension/files
+
+      # Published releases cannot be changed. Every change after that needs a new version
+      - name: Release new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+
+          if gh release view "v$version"; then
+            echo "This version is already released"
+            exit
+          fi
+
+          notes=$(cat "changelog/$version.de.txt"; echo; echo ---; echo; cat "changelog/$version.en.txt")
+          gh release create "v$version" files/*-chrome.zip files/*-firefox.zip \
+            --target "$GITHUB_SHA" --title "Release $version" --notes "$notes"
