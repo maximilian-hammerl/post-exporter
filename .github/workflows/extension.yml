@@ -79,6 +79,5 @@ jobs:
             exit
           fi
 
-          notes=$(cat "changelog/$version.de.txt"; echo; echo ---; echo; cat "changelog/$version.en.txt")
           gh release create "v$version" files/*-chrome.zip files/*-firefox.zip \
-            --target "$GITHUB_SHA" --title "Release $version" --notes "$notes"
+            --target "$GITHUB_SHA" --title "Release $version" --notes-file "changelog/$version.en.txt"
