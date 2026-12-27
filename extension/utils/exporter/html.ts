@@ -37,7 +37,7 @@ export function createHtml(
   { items: posts, warnings }: Result<Post>,
   options: ContentOptions,
   labels: Labels,
-  savedImages: SavedImages = new Map(),
+  savedImages: SavedImages,
 ): string {
   // Is never shown, so it neither loads images nor runs anything
   const page = document.implementation.createHTMLDocument(thread.title);

@@ -9,6 +9,7 @@ import {
   watch,
   watchEffect,
 } from 'vue';
+import pLimit from 'p-limit';
 import { version } from '@/package.json';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
@@ -16,7 +17,6 @@ import PrivacyNotice from '@/components/PrivacyNotice.vue';
 import { agreementStorage } from '@/utils/agreement';
 import { optionStorage } from '@/utils/chosen-option';
 import { connect } from '@/utils/connection/connection';
-import { createLimit } from '@/utils/connection/limit';
 import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { describeError } from '@/utils/describe-error';
@@ -96,7 +96,7 @@ async function loadList() {
     groupWarnings.value = warnings;
     entries.value = items.map((group) => ({ group, threads: [], warnings: [], isLoading: true }));
     areGroupsLoading.value = false;
-    const limit = createLimit(MAX_LOADING_GROUPS);
+    const limit = pLimit(MAX_LOADING_GROUPS);
     await Promise.all(entries.value.map((entry) => limit(() => loadEntry(entry, loadPage))));
   } catch (cause) {
     error.value =

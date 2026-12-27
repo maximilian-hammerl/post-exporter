@@ -1,10 +1,11 @@
+import pLimit from 'p-limit';
 import { browser } from 'wxt/browser';
 import type { LoadImage } from '../exporter/thread-file';
+import { GROUPS_PATH } from '../scraper/group';
 import type { LoadPage } from '../scraper/page';
 import { decodeHtml } from './decode';
 import { ConnectionLostError, ForumTabError, ImagePermissionError, TemporaryError } from './error';
 import { createServerCheck } from './image-server';
-import { createLimit } from './limit';
 import { load, TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
 import { createRetry } from './retry';
@@ -29,9 +30,6 @@ const MAX_REQUESTS = 4;
  */
 const ANSWER_TIMEOUT = TIMEOUT + 30_000;
 
-/** Every forum has it. Loaded to check whether the forum can be reached */
-const CHECK_PATH = '/groups/mygroups.html';
-
 /**
  * Connects the extension's page to a forum. Short outages only cause a delay. Once the forum tab or the forum is lost, all
  * further requests fail. The user then has to start again.
@@ -41,8 +39,9 @@ const CHECK_PATH = '/groups/mygroups.html';
  * @param signal Stops all requests that are still waiting
  */
 export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Connection {
-  const limit = createLimit(MAX_REQUESTS);
-  const retry = createRetry(() => loadInTab(tabId, new URL(CHECK_PATH, forumUrl)), signal);
+  const limit = pLimit(MAX_REQUESTS);
+  // Every forum has the page with the groups
+  const retry = createRetry(() => loadInTab(tabId, new URL(GROUPS_PATH, forumUrl)), signal);
   const checkServer = createServerCheck();
   let lostError: ConnectionLostError | undefined;
 
@@ -92,7 +91,7 @@ export function connect(tabId: number, forumUrl: URL, signal?: AbortSignal): Con
 }
 
 async function loadInTab(tabId: number, url: URL): Promise<File> {
-  const request: LoadRequest = { type: 'load', url: url.href };
+  const request: LoadRequest = { url: url.href };
   let response: LoadResponse | undefined;
 
   try {
@@ -112,7 +111,7 @@ async function loadInTab(tabId: number, url: URL): Promise<File> {
   return {
     url: new URL(response.url),
     contentType: response.contentType,
-    bytes: Uint8Array.from(atob(response.content), (character) => character.charCodeAt(0)),
+    bytes: Uint8Array.fromBase64(response.content),
   };
 }
 

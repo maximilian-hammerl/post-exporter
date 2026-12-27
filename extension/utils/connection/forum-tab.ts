@@ -17,7 +17,9 @@ export async function answer({ url }: LoadRequest): Promise<LoadResponse> {
       throw new Error(`The file is too large (${Math.round(size / 1024 / 1024)} MB)`);
     }
 
-    return { ...file, isLoaded: true, content: await encode(file.content) };
+    const bytes = new Uint8Array(await file.content.arrayBuffer());
+
+    return { ...file, isLoaded: true, content: bytes.toBase64() };
   } catch (error) {
     return {
       isLoaded: false,
@@ -25,18 +27,4 @@ export async function answer({ url }: LoadRequest): Promise<LoadResponse> {
       isTemporary: error instanceof TemporaryError,
     };
   }
-}
-
-/** Encodes as Base64 */
-function encode(content: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener('load', () => {
-      // Looks like `data:image/png;base64,iVBORw0…`
-      const dataUrl = String(reader.result);
-      resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
-    });
-    reader.addEventListener('error', () => reject(reader.error));
-    reader.readAsDataURL(content);
-  });
 }

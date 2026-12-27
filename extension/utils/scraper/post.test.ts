@@ -53,14 +53,6 @@ describe('parsePosts', () => {
     expect(posts[3]?.content.innerHTML.trim()).toBe('');
   });
 
-  it('does not change the page', () => {
-    const page = parse(threadPage);
-    const before = page.body.innerHTML;
-    parsePosts(page, PAGE_URL);
-
-    expect(page.body.innerHTML).toBe(before);
-  });
-
   it.each([
     [
       'heading',

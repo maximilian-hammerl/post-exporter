@@ -21,6 +21,7 @@ describe('convertToLines', () => {
       ['Er sagte nie, wirklich nie.'],
     ],
     ['line breaks', 'Eins<br>Zwei', ['Eins', 'Zwei']],
+    ['headings', '<h2>Eins</h2>Zwei', ['Eins', 'Zwei']],
     ['empty lines', 'Eins<br><br>Zwei', ['Eins', '', 'Zwei']],
     [
       'empty lines from paragraphs',

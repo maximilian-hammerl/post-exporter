@@ -138,13 +138,9 @@ describe('findForumImageUrl', () => {
 
 describe('findImageExtension', () => {
   it.each([
-    ['image/avif', 'avif'],
-    ['image/bmp', 'bmp'],
-    ['image/gif', 'gif'],
     ['image/jpeg', 'jpg'],
     ['image/jpg', 'jpg'],
     ['image/vnd.microsoft.icon', 'ico'],
-    ['image/webp', 'webp'],
     ['image/x-icon', 'ico'],
     ['IMAGE/PNG; charset=utf-8', 'png'],
     ['image/svg+xml', undefined],

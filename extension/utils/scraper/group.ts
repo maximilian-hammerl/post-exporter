@@ -11,9 +11,11 @@ export type Group = AuthorAndDate & {
   url: URL;
 };
 
+export const GROUPS_PATH = '/groups/mygroups.html';
+
 const NAVIGATION: Navigation = {
   links: '#tab-pane-1 > .tab-page > .pagesBar > span > a',
-  path: '/groups/mygroups.html',
+  path: GROUPS_PATH,
 };
 
 /**
@@ -22,7 +24,7 @@ const NAVIGATION: Navigation = {
  * @param forumUrl Any address of the forum, because only its domain is used
  */
 export function loadGroups(forumUrl: URL, loadPage: LoadPage): Promise<Result<Group>> {
-  return loadItems(new URL('/groups/mygroups.html', forumUrl), loadPage, parseGroups, NAVIGATION);
+  return loadItems(new URL(GROUPS_PATH, forumUrl), loadPage, parseGroups, NAVIGATION);
 }
 
 /**

@@ -1,6 +1,5 @@
 /** Sent from the extension's page to the script in the forum tab. Messages can only contain JSON, so no `URL` */
 export type LoadRequest = {
-  type: 'load';
   url: string;
 };
 

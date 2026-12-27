@@ -11,12 +11,12 @@ export type ExportFile = {
  *
  * @param files Are requested one after another, so they can be created while the ZIP file is being written
  */
-export function createZip(files: AsyncIterable<ExportFile> | Iterable<ExportFile>): Promise<Blob> {
+export function createZip(files: AsyncIterable<ExportFile>): Promise<Blob> {
   // Only compresses text, because images are already compressed
   return downloadZip(createEntries(files), { compress: ['text/*'] }).blob();
 }
 
-async function* createEntries(files: AsyncIterable<ExportFile> | Iterable<ExportFile>) {
+async function* createEntries(files: AsyncIterable<ExportFile>) {
   for await (const { path, content } of files) {
     yield { name: path, input: content };
   }

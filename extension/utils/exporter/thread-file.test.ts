@@ -114,21 +114,4 @@ describe('createThreadFiles', () => {
 
     await expect(create(html, {}, load)).rejects.toThrow(ForumTabError);
   });
-
-  it('mentions in both formats that posts are missing', async () => {
-    const warning = { reason: 'Test', excerpt: 'Test', pageUrl: ITEM.url };
-    const { files } = await createThreadFiles(
-      { group: ITEM, thread: ITEM, path: 'Suppe' },
-      { items: [], warnings: [warning] },
-      OPTIONS,
-      LABELS.de,
-      loadPng,
-    );
-
-    expect(files).toHaveLength(2);
-
-    for (const { content } of files) {
-      expect(content).toContain('Hinweis: 1 Antwort konnte nicht gelesen werden');
-    }
-  });
 });

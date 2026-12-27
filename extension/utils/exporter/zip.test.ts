@@ -32,30 +32,23 @@ async function unzip(zip: Blob) {
 describe('createZip', () => {
   it('contains all files, and only compresses text', async () => {
     const text = 'Grüße 😀 '.repeat(1000);
-    const zip = await createZip([
-      { path: 'Für 😀 Gruppe/Suppe #1 Beitrag.html', content: text },
-      { path: 'Für 😀 Gruppe/001-001.png', content: new Blob(['PNG'], { type: 'image/png' }) },
-      { path: 'leer.txt', content: '' },
-    ]);
+
+    async function* createFiles(): AsyncGenerator<ExportFile> {
+      yield { path: 'Für 😀 Gruppe/Suppe #1 Beitrag.html', content: text };
+      yield {
+        path: 'Für 😀 Gruppe/001-001.png',
+        content: new Blob(['PNG'], { type: 'image/png' }),
+      };
+      yield { path: 'leer.txt', content: '' };
+    }
+
+    const zip = await createZip(createFiles());
 
     expect(zip.type).toBe('application/zip');
     expect(await unzip(zip)).toEqual([
       { path: 'Für 😀 Gruppe/Suppe #1 Beitrag.html', content: text, isCompressed: true },
       { path: 'Für 😀 Gruppe/001-001.png', content: 'PNG', isCompressed: false },
       { path: 'leer.txt', content: '', isCompressed: expect.any(Boolean) },
-    ]);
-  });
-
-  it('accepts files that are created one after another', async () => {
-    async function* createFiles(): AsyncGenerator<ExportFile> {
-      yield { path: 'a.txt', content: 'Eins' };
-      await Promise.resolve();
-      yield { path: 'b.txt', content: 'Zwei' };
-    }
-
-    expect((await unzip(await createZip(createFiles()))).map(({ content }) => content)).toEqual([
-      'Eins',
-      'Zwei',
     ]);
   });
 

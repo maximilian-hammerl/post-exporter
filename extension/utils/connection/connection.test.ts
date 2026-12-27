@@ -49,14 +49,15 @@ afterEach(() => {
 describe('loadPage', () => {
   it('loads a page through the forum tab, without using the cache', async () => {
     const finalUrl = 'https://forum.example/groups/mygroups.html?p=1';
-    const content = new Blob(['<p>Grüße 😀</p>'], { type: 'text/html; charset=utf-8' });
+    const bytes = Uint8Array.from('<p>Grüße</p>', (character) => character.charCodeAt(0));
+    const content = new Blob([bytes], { type: 'text/html; charset=ISO-8859-1' });
     fetchFile.mockResolvedValue(createResponse(content, 200, finalUrl));
 
     const page = await connect(7, FORUM_URL).loadPage(PAGE_URL);
 
-    expect(page.document.querySelector('p')?.textContent).toBe('Grüße 😀');
+    expect(page.document.querySelector('p')?.textContent).toBe('Grüße');
     expect(page.url.href).toBe(finalUrl);
-    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'load', url: PAGE_URL.href });
+    expect(sendMessage).toHaveBeenCalledWith(7, { url: PAGE_URL.href });
     expect(fetchFile).toHaveBeenCalledWith(
       PAGE_URL.href,
       expect.objectContaining({
@@ -193,8 +194,8 @@ describe('outages', () => {
   });
 
   it('waits until the forum can be reached again', async () => {
-    fetchFile.mockRejectedValueOnce(offline);
     fetchFile.mockResolvedValueOnce(createResponse(new Blob(), 503));
+    fetchFile.mockRejectedValueOnce(offline);
     fetchFile.mockResolvedValue(page);
     const request = connect(7, FORUM_URL).loadPage(PAGE_URL);
 

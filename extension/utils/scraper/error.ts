@@ -2,7 +2,7 @@
 export class NotLoggedInError extends Error {
   override name = 'NotLoggedInError';
 
-  constructor(readonly url: URL) {
+  constructor(url: URL) {
     super(`Not logged in, so the forum does not show "${url}"`);
   }
 }
@@ -13,7 +13,7 @@ export class ForumError extends Error {
 
   /** @param reason What the forum says, in the language of the forum */
   constructor(
-    readonly url: URL,
+    url: URL,
     readonly reason: string,
   ) {
     super(`The forum does not show "${url}": ${reason}`);
@@ -25,10 +25,7 @@ export class UnexpectedPageError extends Error {
   override name = 'UnexpectedPageError';
 
   /** @param missing What should have been on the page */
-  constructor(
-    readonly url: URL,
-    readonly missing: string,
-  ) {
+  constructor(url: URL, missing: string) {
     super(`Cannot find ${missing} on "${url}"`);
   }
 }

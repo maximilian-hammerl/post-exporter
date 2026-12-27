@@ -95,6 +95,7 @@ describe('list', () => {
   });
 
   it('exports everything, and passes on what could not be read', async () => {
+    vi.mocked(loadGroups).mockResolvedValue({ items: [COOKING, GAMES], warnings: [WARNING] });
     const page = await open();
 
     await findButton(page, 'Alle auswählen').trigger('click');
@@ -105,7 +106,7 @@ describe('list', () => {
       { group: COOKING, threads: [SOUP, CAKE] },
       { group: GAMES, threads: [CHESS] },
     ]);
-    expect(unreadable).toHaveLength(1);
+    expect(unreadable).toHaveLength(2);
   });
 
   it('only selects what was found, and keeps what was selected before', async () => {
@@ -145,6 +146,7 @@ describe('list', () => {
     vi.mocked(loadThreads).mockRejectedValueOnce(new Error('Gesperrt'));
     const page = await open();
 
+    expect(page.text()).toContain('Die Beiträge konnten nicht geladen werden (Gesperrt)');
     expect(page.text()).toContain('0 von 1 Beitrag ausgewählt');
     expect(page.find('[role=alert]').exists()).toBe(false);
   });

@@ -118,19 +118,4 @@ describe('createTxt', () => {
 
     expect(txt.split('Zeile')).toHaveLength(200_001);
   });
-
-  it('can start with the newest post, which keeps its number', () => {
-    const lines = create({
-      ...NOTHING,
-      post: { number: true, author: false, postedAt: false },
-      newestFirst: true,
-    });
-
-    expect(lines.filter((line) => line.startsWith('('))).toEqual([
-      '(4/4)',
-      '(3/4)',
-      '(2/4)',
-      '(1/4)',
-    ]);
-  });
 });

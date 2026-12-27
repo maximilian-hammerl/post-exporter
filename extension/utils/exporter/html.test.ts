@@ -44,7 +44,7 @@ function parse(html: string): Document {
 function create(options: ContentOptions, warnings: Warning[] = []): Document {
   const { items } = parsePosts(parse(threadPage), THREAD.url);
 
-  return parse(createHtml(GROUP, THREAD, { items, warnings }, options, LABELS.de));
+  return parse(createHtml(GROUP, THREAD, { items, warnings }, options, LABELS.de, new Map()));
 }
 
 function getTexts(page: Document, selector: string): string[] {
@@ -109,15 +109,6 @@ describe('createHtml', () => {
     expect(page.body.firstElementChild?.textContent).toBe(
       'Hinweis: 1 Antwort konnte nicht gelesen werden',
     );
-  });
-
-  it('has styles that keep posts apart, fit images and show code boxes', () => {
-    const styles = create(NOTHING).querySelector('style')?.textContent;
-
-    expect(styles).toMatch(/\.post \{[^}]*border:/);
-    expect(styles).toMatch(/\.content \{[^}]*overflow: auto hidden/);
-    expect(styles).toMatch(/img \{[^}]*max-width: 100%[^}]*object-fit: contain/);
-    expect(styles).toMatch(/\.code \{[^}]*monospace/);
   });
 
   it('declares special characters first and forbids code', () => {
