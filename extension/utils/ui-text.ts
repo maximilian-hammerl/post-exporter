@@ -4,13 +4,13 @@ import { REPOSITORY_URL } from './link';
 const EN = {
   language: 'Language',
   keepTabOpen:
-    'Keep the tab with your forum open, and do not use it until the export is finished. You can read on in another tab.',
+    'Keep the tab with your forum open, and do not use it until the export is finished. You can keep using other tabs.',
   privacy: {
     title: 'Privacy',
-    data: 'The Post Exporter reads your groups and their threads in this forum. For an export, it also reads the posts and images of the threads you selected, including names and dates.',
-    use: 'It only uses this data for your export, and only saves it on your computer. Nobody else receives it, not even the developer.',
+    data: 'The Post Exporter reads your groups and their threads in this forum. For an export, it also reads the posts and images of the threads you selected, including usernames and dates.',
+    use: 'The Post Exporter only uses this data for your export, and only saves it on your computer. Nobody else receives your data, not even the developer.',
     images:
-      'When you export images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without it, they are not saved.',
+      'When you export images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without this access, they are not saved.',
     agree: 'Agree and continue',
     policy: 'Privacy policy',
     policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.md`,
@@ -71,13 +71,13 @@ type UiText = typeof EN;
 const DE: UiText = {
   language: 'Sprache',
   keepTabOpen:
-    'Lass den Tab mit deinem Forum geöffnet und benutze ihn nicht, bis der Export fertig ist. In einem anderen Tab kannst du weiterlesen.',
+    'Lass den Tab mit deinem Forum geöffnet und benutze ihn nicht, bis der Export fertig ist. Andere Tabs kannst du weiter benutzen.',
   privacy: {
     title: 'Datenschutz',
-    data: 'Der Post Exporter liest deine Gruppen und deren Themen in diesem Forum. Für einen Export liest er auch die Beiträge und Bilder der ausgewählten Themen, einschließlich Namen und Datum.',
-    use: 'Er nutzt diese Daten nur für deinen Export und speichert sie nur auf deinem Computer. Niemand sonst erhält sie, auch nicht der Entwickler.',
+    data: 'Der Post Exporter liest deine Gruppen und deren Themen in diesem Forum. Für einen Export liest er auch die Beiträge und Bilder der ausgewählten Themen, einschließlich Benutzernamen und Datum.',
+    use: 'Der Post Exporter nutzt diese Daten nur für deinen Export und speichert sie nur auf deinem Computer. Niemand sonst erhält deine Daten, auch nicht der Entwickler.',
     images:
-      'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne ihn werden sie nicht gespeichert.',
+      'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne diesen Zugriff werden sie nicht gespeichert.',
     agree: 'Zustimmen und fortfahren',
     policy: 'Datenschutzerklärung',
     policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.de.md`,
