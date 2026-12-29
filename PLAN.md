@@ -232,7 +232,10 @@ Build workflow, store listings, privacy policy, links to the stores in the READM
   needed. Check that the file signed for the store can be reused on GitHub and still updates through the store
 - **GitHub:** the "Extension" workflow releases every new version on `main` automatically, with the files for Chrome and
   Firefox and the list of changes. Published releases cannot be changed (immutable releases), so the version number is
-  set last. Uploads to the stores will become further jobs of this workflow
+  set last
+- **Uploads to the stores:** the same workflow submits every new version to the Chrome Web Store. If that fails, use
+  "Re-run failed jobs", because "Re-run all jobs" finds the finished release and uploads nothing. Texts and images are
+  still changed by hand. Mozilla follows after its first approval
 - **Desktop app:** marked as no longer maintained, its workflows are removed. Existing downloads stay available
 - **Versions:** the extension starts with 3.0.0, because the desktop app ended with 2.27. Tags have to look like `v3.0.0`:
   the desktop app reads the latest release on GitHub when it starts, and does not get past its second page if it cannot

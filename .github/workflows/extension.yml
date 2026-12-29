@@ -58,6 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      released: ${{ steps.release.outputs.released }}
 
     steps:
       - uses: actions/checkout@v7
@@ -69,6 +71,7 @@ jobs:
 
       # Published releases cannot be changed. Every change after that needs a new version
       - name: Release new version
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -81,3 +84,43 @@ jobs:
 
           gh release create "v$version" files/*-chrome.zip files/*-firefox.zip \
             --target "$GITHUB_SHA" --title "Release $version" --notes-file "changelog/$version.en.txt"
+
+          echo "released=true" >> "$GITHUB_OUTPUT"
+
+  chrome-web-store:
+    name: Chrome Web Store
+    needs: release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: extension/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: extension/package.json
+          cache: pnpm
+          cache-dependency-path: extension/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: post-exporter
+          path: extension/files
+
+      # Only uploads new versions. Otherwise, it only checks that the login still works
+      - name: Submit new version for review
+        env:
+          DRY_RUN: ${{ needs.release.outputs.released != 'true' }}
+          CHROME_API_VERSION: v2
+          CHROME_EXTENSION_ID: pcfinjdjamkhcllodocmhenbdjncgemd
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          # A newer version replaces one that is still waiting for its review
+          CHROME_CANCEL_PENDING: true
+        run: pnpm wxt submit --chrome-zip files/*-chrome.zip
