@@ -23,23 +23,38 @@ has in their browser, so Post Exporter no longer handles passwords.
 - List of changes in the footer. One text file per version and language, also for the version notes at Mozilla and GitHub
 - Problem report in the footer, which users can check, change and send themselves
 
-**Later, if there is demand**
+**Planned**
 
-- The other options of the desktop app: which group, thread and post details to include, whether to download images,
-  folder layout
-- Keep the threads exported so far when an export is cancelled, like the desktop app
+- Keep finished threads after cancelling, like the desktop app
+- Save images from other websites. Needs an extra permission, only requested when a user turns the option on
+- Leave out group and thread titles, usernames, dates, links or post numbers
+- Keep image links without downloading the images
+- Thank the helpers that the desktop app named, in the README or the footer. Ask them first whether they still want that
+
+**Open, if users ask for it**
+
+- Turn off folders per group or for images
 - Custom templates
-- Downloading images hosted on other sites (needs an extra permission)
+- Help dialog that explains the page step by step, because many users are not very technical
+- Open a thread in the forum from the result of an export
+- Save SVG images. They can contain code, so it has to be removed first. Until then, they stay links
+- Keep more of the original HTML of the posts, such as embedded videos, as far as it is safe
+- Sentry or other telemetry, if users prefer it over sending reports by email. It could also provide data for debugging
+  and improving Post Exporter. Needs the consent of the users and changes to the privacy policies
 - Microsoft's Edge store. Until then, Edge users install from the Chrome Web Store
 
 **Not planned**
 
-- Phones
+- Choosing the export folder and opening it afterwards: Firefox cannot write to a folder. The browser can ask where to
+  save the ZIP file
+- A separate list of the selected threads: selecting and exporting are on the same page, which shows how many threads are
+  selected
+- A list of all exported threads: the result shows their number and lists every thread with a problem, and the ZIP file
+  contains the rest
+- Accepting the licence at the start: the MIT licence allows everyone to use Post Exporter without agreeing to anything
+  first
+- Phones: Chrome on Android and iPhones does not support extensions, and the page is made for larger screens
 - Safari: distribution normally requires Apple's paid developer programme
-- Sentry or other telemetry, unless good reasons outweigh the downsides. Instead, users can
-  send a problem report themselves
-- Help dialogs, accepting the licence at the start, and lists of the selected and the exported threads. The page is
-  simple enough without them
 
 ## Browsers
 
