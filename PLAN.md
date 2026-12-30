@@ -11,7 +11,8 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Load all groups and threads of the logged-in user, and select which to export
 - Export as HTML and TXT
 - The most important options: HTML or TXT, images, reversed post order
-- Download images hosted by the forum or Yooco; keep links to images hosted elsewhere
+- Download images hosted by the forum or Yooco. All others are not saved: HTML files load them from their original
+  address, and Word and TXT files only contain the address
 - Forums with the standard Yooco design and forums with a design of their own
 - Save everything as one ZIP file
 - Progress, cancelling, and a list of threads that failed and why
@@ -26,8 +27,9 @@ has in their browser, so Post Exporter no longer handles passwords.
 **Planned**
 
 - Keep finished threads after cancelling, like the desktop app
-- Save images from other websites. Needs an extra permission, only requested when a user turns the option on
-- Leave out group and thread titles, usernames, dates, links or post numbers
+- Save images from other websites. Needs optional access to all websites, only requested when a user turns the option on,
+  and changes to the privacy policies and store texts
+- Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
 - Keep image links without downloading the images
 - Thank the helpers that the desktop app named, in the README or the footer. Ask them first whether they still want that
 
@@ -37,7 +39,8 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Custom templates
 - Help dialog that explains the page step by step, because many users are not very technical
 - Open a thread in the forum from the result of an export
-- Save SVG images. They can contain code, so it has to be removed first. Until then, they stay links
+- Save SVG images. They can contain code, so it has to be removed first. Until then, they are treated like images from
+  other websites
 - Keep more of the original HTML of the posts, such as embedded videos, as far as it is safe
 - Sentry or other telemetry, if users prefer it over sending reports by email. It could also provide data for debugging
   and improving Post Exporter. Needs the consent of the users and changes to the privacy policies
@@ -62,7 +65,7 @@ has in their browser, so Post Exporter no longer handles passwords.
 |-----------------|-------------------------------------------------------------------|
 | Chrome, Edge    | Supported                                                         |
 | Firefox         | Supported                                                         |
-| Opera           | Installed from the Chrome Web Store, quick test before a release  |
+| Opera           | Should work from the Chrome Web Store, but is not tested          |
 | Safari          | Not supported; Mac users can export with Chrome, Edge or Firefox  |
 
 ## Stack
@@ -119,14 +122,14 @@ Checked on Rollenspielhimmel: groups, thread lists and posts still have the stru
 
 ### Differences from the desktop app
 
-The C# code (Git tag `v2.27`) is the reference for behaviour, except where it has gaps:
+The C# code (Git tag `v2.27`) is the reference for behaviour, except where it has gaps. The extension closes all of them:
 
 - An image placed directly in a post, not nested in another element, is not found. It is neither downloaded nor
   removed when images are turned off
-- An image whose URL has no file extension is not downloaded. Use the content type of the response instead
+- An image whose URL has no file extension is not downloaded. The extension uses the content type of the response
 - Image paths are not encoded in HTML files, so images break if a title contains, for example, `#`
 - Images that are not downloaded keep their original address. If it is relative, it does not work in the exported
-  file. Make it absolute
+  file. The extension makes it absolute
 
 These changes are intended:
 
@@ -140,7 +143,7 @@ These changes are intended:
 - **File names:** forbidden characters become spaces, dots are kept, titles are cut after 60 characters, and names that
   only differ in upper and lower case get an ID
 - **Images:** each is saved once per thread, numbers start at 1, and descriptions are cut after 30 characters. SVG images
-  stay links, because they can contain code. So do addresses of Yooco's pages and actions, such as `/logout.do`
+  are not saved, because they can contain code. Neither are addresses of Yooco's pages and actions, such as `/logout.do`
 - **Last line:** every file says when and with which version it was exported
 - **Word:** images that Word cannot show, such as WebP, become PNG. Images that were not downloaded become links, instead of
   stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames.
@@ -203,8 +206,7 @@ other labels and dates such as `12/26/2026 05:49 PM`. Other languages of Yooco a
 Port `Scraper.cs`, tested against saved forum pages. Names and content in these pages are anonymised before they are
 committed, because the repository is public.
 
-Check whether the "newest first" setting of a forum changes the order of the original pages. If it does, sort posts
-by their ID.
+Forums can be set to show the newest posts first, so posts are sorted by their ID.
 
 **Done when** tests cover groups, threads, posts, pagination, sticky and new threads, being logged out, and pages
 with an unexpected structure.
