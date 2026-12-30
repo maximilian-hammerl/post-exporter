@@ -149,9 +149,9 @@ The code of the desktop app is in the Git tag `v2.27`.
 
 ## Milestones
 
-Milestones 1 to 4 are finished. For milestone 5, the extension is in the Chrome Web Store and waits for its review at
-Mozilla. The beta with 5 testers is over, and versions 3.0.1 to 3.1.0 contain the changes from their feedback. What is
-left is in the [release checklist](store-listing/release-checklist.md).
+Milestones 1 to 4 are finished. For milestone 5, the extension is in the Chrome Web Store and on Firefox Add-ons.
+The beta with 5 testers is over, and versions 3.0.1 to 3.1.0 contain the changes from their feedback. What is left is in
+the [release checklist](store-listing/release-checklist.md).
 
 ### 1. Prototype
 

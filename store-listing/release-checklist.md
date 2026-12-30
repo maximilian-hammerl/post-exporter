@@ -41,7 +41,7 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
       on a grey area
 - [ ] Offer the Firefox file signed by Mozilla on GitHub
 - [x] Add the link to the Chrome Web Store to the README
-- [ ] Add the link to Mozilla's store to the README
+- [x] Add the link to Mozilla's store to the README
 - [x] Upload 3.2.1 to the Chrome Web Store by hand, with the new descriptions, icon and screenshots
 - [x] Set up automatic uploads to the Chrome Web Store
 - [ ] Set up automatic uploads to Mozilla

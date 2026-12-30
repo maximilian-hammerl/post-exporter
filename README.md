@@ -13,8 +13,7 @@ on your computer. You can then read them at any time, even without the forum.
 
 - **Chrome and Edge:** Install it from the
   [Chrome Web Store](https://chromewebstore.google.com/detail/post-exporter/pcfinjdjamkhcllodocmhenbdjncgemd).
-- **Firefox:** Not available yet, because Mozilla is still reviewing it. Until then, you can
-  [build it yourself](extension/README.md).
+- **Firefox:** Install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/post-exporter/).
 
 Phones and Safari are not supported.
 
