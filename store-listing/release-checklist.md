@@ -43,4 +43,7 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Add the link to Mozilla's store to the README
 - [x] Upload 3.2.1 to the Chrome Web Store by hand, with the new descriptions, icon and screenshots
 - [x] Set up automatic uploads to the Chrome Web Store
-- [ ] Set up automatic uploads to Mozilla
+- [x] Set up automatic uploads to Mozilla
+- [x] Upload 3.2.1 to Mozilla by hand, with the source code and the changes since 3.0.0
+- [ ] Update description, icon, screenshots and privacy policy at Mozilla, as soon as 3.2.1 is approved
+- [ ] After the first automatic upload: check what arrived in both stores, and the login in the notes for reviewers
