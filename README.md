@@ -2,6 +2,11 @@
   <img alt="Post Exporter" width="60%" src="screenshots/logo.svg">
 </p>
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/pcfinjdjamkhcllodocmhenbdjncgemd?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/post-exporter/pcfinjdjamkhcllodocmhenbdjncgemd)
+[![Firefox Add-ons](https://img.shields.io/amo/v/post-exporter?label=Firefox%20Add-ons)](https://addons.mozilla.org/firefox/addon/post-exporter/)
+[![Build](https://img.shields.io/github/actions/workflow/status/maximilian-hammerl/post-exporter/extension.yml?branch=main&label=Build)](https://github.com/maximilian-hammerl/post-exporter/actions/workflows/extension.yml)
+[![License](https://img.shields.io/github/license/maximilian-hammerl/post-exporter?label=License)](LICENSE.md)
+
 **Post Exporter** is a browser extension that saves groups, threads and posts of your [Yooco](https://www.yooco.de) forum
 on your computer. You can then read them at any time, even without the forum.
 
