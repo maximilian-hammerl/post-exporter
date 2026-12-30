@@ -24,26 +24,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: extension/package.json
 
-      - uses: actions/setup-node@v7
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: extension/package.json
           cache: pnpm
           cache-dependency-path: extension/pnpm-lock.yaml
 
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
 
       - run: pnpm check
 
       - run: pnpm zip
 
       # The files for the stores
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: post-exporter
           path: extension/.output/*.zip
@@ -62,9 +66,10 @@ jobs:
       released: ${{ steps.release.outputs.released }}
 
     steps:
-      - uses: actions/checkout@v7
+      - *checkout
 
-      - uses: actions/download-artifact@v8
+      - &download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: post-exporter
           path: extension/files
@@ -93,24 +98,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: extension/package.json
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: extension/package.json
-          cache: pnpm
-          cache-dependency-path: extension/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: post-exporter
-          path: extension/files
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *download
 
       # Only uploads new versions. Otherwise, it only checks that the login still works
       - name: Submit new version for review
@@ -124,3 +116,49 @@ jobs:
           # A newer version replaces one that is still waiting for its review
           CHROME_CANCEL_PENDING: true
         run: pnpm wxt submit --chrome-zip files/*-chrome.zip
+
+  firefox-add-ons:
+    name: Firefox Add-ons
+    needs: release
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *download
+
+      # Mozilla does not keep the notes for reviewers from the previous version
+      - name: Create version and reviewer notes
+        env:
+          REVIEWER_USERNAME: ${{ secrets.REVIEWER_USERNAME }}
+          REVIEWER_PASSWORD: ${{ secrets.REVIEWER_PASSWORD }}
+        run: |
+          # Without the login, reviewers could not test
+          : "${REVIEWER_USERNAME:?}" "${REVIEWER_PASSWORD:?}"
+
+          version=$(jq -r .version package.json)
+          sed -n '/^## Test instructions/,$p' ../store-listing/reviewer-notes.md > files/reviewer-notes.md
+
+          jq -n --rawfile de "changelog/$version.de.txt" --rawfile en "changelog/$version.en.txt" \
+            --rawfile notes files/reviewer-notes.md '{
+              version: {
+                compatibility: ["firefox"],
+                release_notes: { de: $de, "en-US": $en },
+                approval_notes: ($notes
+                  | split("[USERNAME]") | join($ENV.REVIEWER_USERNAME)
+                  | split("[PASSWORD]") | join($ENV.REVIEWER_PASSWORD))
+              }
+            }' > files/metadata.json
+
+      # Only uploads new versions. Otherwise, it only checks that the login still works
+      - name: Submit new version for review
+        env:
+          DRY_RUN: ${{ needs.release.outputs.released != 'true' }}
+          FIREFOX_EXTENSION_ID: post-exporter-extension@hammerl.dev
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+        run: |
+          pnpm wxt submit --firefox-zip files/*-firefox.zip --firefox-sources-zip files/*-sources.zip \
+            --firefox-amo-metadata-file files/metadata.json

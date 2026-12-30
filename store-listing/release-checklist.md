@@ -39,7 +39,6 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Publish the extension in the Chrome Web Store within 30 days of the approval
 - [x] Upload `promo-tile.png` in the Chrome Web Store as small promo tile. Without it, search results show the small icon
       on a grey area
-- [ ] Offer the Firefox file signed by Mozilla on GitHub
 - [x] Add the link to the Chrome Web Store to the README
 - [x] Add the link to Mozilla's store to the README
 - [x] Upload 3.2.1 to the Chrome Web Store by hand, with the new descriptions, icon and screenshots

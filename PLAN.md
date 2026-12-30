@@ -229,14 +229,17 @@ The licences of all packages that the extension contains are in its `licenses/` 
 Build workflow, store listings, privacy policy, links to the stores in the README, and a small beta with a few users.
 
 - **Chrome, Edge, Opera:** Chrome Web Store
-- **Firefox:** Mozilla's add-on store, plus the signed `.xpi` file on GitHub. Mozilla signs it, so no certificate is
-  needed. Check that the file signed for the store can be reused on GitHub and still updates through the store
+- **Firefox:** Mozilla's add-on store. Mozilla signs the extension, so no certificate is needed. The signed file is not
+  on GitHub, because Mozilla only signs it after the release there is published
 - **GitHub:** the "Extension" workflow releases every new version on `main` automatically, with the files for Chrome and
   Firefox and the list of changes. Published releases cannot be changed (immutable releases), so the version number is
   set last
-- **Uploads to the stores:** the same workflow submits every new version to the Chrome Web Store. If that fails, use
-  "Re-run failed jobs", because "Re-run all jobs" finds the finished release and uploads nothing. Texts and images are
-  still changed by hand. Mozilla follows after its first approval
+- **Uploads to the stores:** the same workflow submits every new version to the Chrome Web Store and Firefox Add-ons. Texts
+  and images are still changed by hand. If an upload fails, check the dashboard of the store first:
+  - The new version is not there: use "Re-run failed jobs". "Re-run all jobs" would find the finished release and upload
+    nothing
+  - The new version is there: finish it in the dashboard, because stores do not accept the same version twice. Mozilla
+    also needs the ZIP file with the sources
 - **Desktop app:** marked as no longer maintained, its workflows are removed. Existing downloads stay available
 - **Versions:** the extension starts with 3.0.0, because the desktop app ended with 2.27. Tags have to look like `v3.0.0`:
   the desktop app reads the latest release on GitHub when it starts, and does not get past its second page if it cannot

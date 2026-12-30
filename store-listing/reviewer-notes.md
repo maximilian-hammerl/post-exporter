@@ -1,11 +1,10 @@
 # Reviewer notes
 
-Check them against the finished extension before uploading. Enter the login details only in the store dashboards, never
-here.
+Everything from "Test instructions" on is sent to Mozilla with every new version, so write it for the reviewers. The
+"Extension" workflow fills in the login details, never enter them here. The Chrome Web Store only needs the test
+instructions, which are entered in its dashboard.
 
 ## Test instructions
-
-For the Chrome Web Store and Mozilla.
 
 The extension exports threads from Yooco forums (yooco.de), so it needs a forum account. Please use our demo forum. All its content is made up.
 
@@ -20,8 +19,6 @@ One image in the demo forum is hosted on another website. It is linked instead o
 
 ## Build instructions
 
-Only for Mozilla, together with the source code.
-
 Requirements: Ubuntu 24.04, Node.js 26 or newer (not the default version 24), pnpm 12.31.0.
 
 1. `npm install -g pnpm@12.31.0`
@@ -32,6 +29,4 @@ The result is in `.output/firefox-mv3`. The code is bundled by WXT and Vite.
 
 ## Validation warning
 
-Only for Mozilla. Check the version of Vue before uploading.
-
-The validation warning "Unsafe assignment to innerHTML" comes from the Vue runtime (@vue/runtime-dom 3.5.48), which is included unmodified. The extension's own code does not assign innerHTML and does not use v-html. Content from forum posts is never inserted into the extension's page as HTML.
+The validation warning "Unsafe assignment to innerHTML" comes from the Vue runtime (@vue/runtime-dom, part of vue in the version from package.json), which is included unmodified. The extension's own code does not assign innerHTML and does not use v-html. Content from forum posts is never inserted into the extension's page as HTML.
