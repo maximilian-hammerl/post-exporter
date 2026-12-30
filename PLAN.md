@@ -23,10 +23,10 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Export as DOCX, one file per thread. Off by default
 - List of changes in the footer. One text file per version and language, also for the version notes at Mozilla and GitHub
 - Problem report in the footer, which users can check, change and send themselves
+- Save the finished threads when cancelling an export
 
 **Planned**
 
-- Keep finished threads after cancelling, like the desktop app
 - Save images from other websites. Needs optional access to all websites, only requested when a user turns the option on,
   and changes to the privacy policies and store texts
 - Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
@@ -149,7 +149,7 @@ These changes are intended:
   stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames.
   Tables with more than 63 columns, which Word does not support, become lines of text
 - **Details:** names, dates, links and post numbers are always included. In the desktop app, they were off by default
-- **Cancelling** asks first, and then discards the export. The desktop app kept the threads it had already saved
+- **Cancelling** asks first whether to save the finished threads or discard the export. The desktop app always kept them
 
 Exported HTML contains posts written by other people. The extension page must never render it as live HTML.
 

@@ -73,7 +73,7 @@ const result = shallowRef<Omit<ExportResult, 'zip'>>();
 const fileName = ref<string>();
 /** Whether the user is asked if they really want to cancel. The export continues until they confirm */
 const isCancelling = ref<boolean>(false);
-const isCancelled = ref<boolean>(false);
+const isDiscarded = ref<boolean>(false);
 const isReportOpen = ref<boolean>(false);
 const isChangelogOpen = ref<boolean>(false);
 const outcome = useTemplateRef<HTMLElement>('outcome');
@@ -124,7 +124,7 @@ const status = computed<ProblemStatus>(() => ({
     failed: result.value.failed.length,
     skipped: result.value.stop?.threads.length,
   },
-  isCancelled: isCancelled.value,
+  isCancelled: isDiscarded.value || (result.value?.stop !== undefined && !result.value.stop.error),
 }));
 
 function openConnection(signal?: AbortSignal): Connection & { forumUrl: URL } {
@@ -207,7 +207,7 @@ async function startExport(): Promise<void> {
   result.value = undefined;
   fileName.value = undefined;
   isCancelling.value = false;
-  isCancelled.value = false;
+  isDiscarded.value = false;
   // The browser then asks before it closes the page, which would lose everything exported so far
   window.onbeforeunload = (event: BeforeUnloadEvent): void => event.preventDefault();
 
@@ -228,6 +228,11 @@ async function startExport(): Promise<void> {
       },
       signal,
     );
+
+    if (isDiscarded.value) {
+      return;
+    }
+
     result.value = rest;
 
     if (zip) {
@@ -235,12 +240,8 @@ async function startExport(): Promise<void> {
       saveFile(zip, fileName.value);
     }
   } catch (cause) {
-    if (signal.aborted) {
-      isCancelled.value = true;
-    } else {
-      logProblem(cause);
-      error.value = cause;
-    }
+    logProblem(cause);
+    error.value = cause;
   } finally {
     window.onbeforeunload = null;
     controller.value = undefined;
@@ -250,6 +251,17 @@ async function startExport(): Promise<void> {
     outcome.value?.focus();
     scrollTo({ top: 0 });
   }
+}
+
+/** Ends the export early, but keeps the threads that are finished */
+function saveFinished(): void {
+  isCancelling.value = false;
+  controller.value?.abort();
+}
+
+function discardExport(): void {
+  isDiscarded.value = true;
+  controller.value?.abort();
 }
 
 async function agree(): Promise<void> {
@@ -303,7 +315,7 @@ watchEffect(() => {
       >
         {{ describeError(error, labels) }}
       </p>
-      <p v-if="isCancelled" role="status">{{ uiText.cancelled }}</p>
+      <p v-if="isDiscarded" role="status">{{ labels.cancelled }}</p>
       <ExportSummary v-if="result" :result="result" :file-name="fileName" />
     </div>
 
@@ -391,15 +403,20 @@ watchEffect(() => {
             }}
           </p>
         </div>
-        <div class="flex gap-4">
-          <button
-            v-if="isCancelling"
-            type="button"
-            class="button"
-            @click="$event.detail > 1 || controller?.abort()"
-          >
-            {{ uiText.discardExport }}
-          </button>
+        <div class="flex flex-wrap gap-4">
+          <template v-if="isCancelling">
+            <button
+              type="button"
+              class="button button-primary"
+              :disabled="progress.finished === 0"
+              @click="$event.detail > 1 || saveFinished()"
+            >
+              {{ uiText.saveFinished }}
+            </button>
+            <button type="button" class="button" @click="$event.detail > 1 || discardExport()">
+              {{ uiText.discardExport }}
+            </button>
+          </template>
           <button
             type="button"
             class="button"

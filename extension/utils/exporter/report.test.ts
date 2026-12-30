@@ -42,7 +42,7 @@ describe('createReport', () => {
     expect(report?.split('\r\n')).toEqual([
       'Dieser Export ist unvollständig.',
       '',
-      `${LABELS.de.forumUnreachable} Der Export ist vorzeitig abgebrochen. Diese Themen fehlen:`,
+      `${LABELS.de.forumUnreachable} 1 Thema fehlt:`,
       '- Kochen: Torte (https://forum.example/4)',
       '',
       'Gruppen und Themen, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',

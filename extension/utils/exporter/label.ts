@@ -23,8 +23,10 @@ const EN = {
   /** Name of the file that lists what is missing */
   reportName: 'Incomplete',
   incompleteExport: 'This export is incomplete.',
+  cancelled: 'The export was cancelled.',
   /** Follows the reason, as in "Your forum cannot be reached." */
-  stopped: 'The export stopped early. These threads are missing:',
+  missingThreads: (count: number): string =>
+    count === 1 ? '1 thread is missing:' : `${count} threads are missing:`,
   unreadable: 'Groups and threads that could not be read, and could therefore not be selected:',
   failedThreads: 'Threads that could not be exported:',
   incompleteThreads: 'Threads that were exported, but not completely:',
@@ -69,7 +71,8 @@ const DE: Labels = {
   exportedWith: (program, date) => `Exportiert mit ${program} am ${date}`,
   reportName: 'Unvollständig',
   incompleteExport: 'Dieser Export ist unvollständig.',
-  stopped: 'Der Export ist vorzeitig abgebrochen. Diese Themen fehlen:',
+  cancelled: 'Der Export wurde abgebrochen.',
+  missingThreads: (count) => (count === 1 ? '1 Thema fehlt:' : `${count} Themen fehlen:`),
   unreadable: 'Gruppen und Themen, die nicht gelesen und deshalb nicht ausgewählt werden konnten:',
   failedThreads: 'Themen, die nicht exportiert werden konnten:',
   incompleteThreads: 'Themen, die exportiert wurden, aber nicht vollständig:',

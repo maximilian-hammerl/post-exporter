@@ -218,40 +218,22 @@ describe('exportThreads', () => {
     expect(failed).toHaveLength(3);
   });
 
-  it('can be cancelled, and then loads nothing more', async () => {
-    const reason = new Error('Cancelled');
+  it('can be cancelled, and then loads nothing more, but keeps finished threads', async () => {
     const controller = new AbortController();
     const onProgress = vi.fn<(progress: Progress) => void>(({ finished }) => {
       if (finished === 1) {
-        controller.abort(reason);
+        controller.abort();
       }
     });
 
-    await expect(run({ 12: FIRST_PAGE }, controller, onProgress)).rejects.toBe(reason);
+    const { zip, failed, stop } = await run({ 12: FIRST_PAGE }, controller, onProgress);
     await new Promise<void>((resolve) => setTimeout(resolve, 20));
+
+    expect(await getPaths(zip)).toEqual(['Kochen Gruppe/Suppe Thema.txt', 'Unvollständig.txt']);
+    expect(failed).toEqual([]);
+    expect(stop?.error).toBeUndefined();
+    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toEqual(['Brot', 'Torte']);
     expect(onProgress).toHaveBeenCalledTimes(2);
-  });
-
-  it('reports no more progress if a request fails because of cancelling', async () => {
-    const controller = new AbortController();
-    const onProgress = vi.fn<(progress: Progress) => void>();
-    const loadPage = async (): Promise<never> => {
-      controller.abort();
-      throw new Error('Failed');
-    };
-    const promise = exportThreads(
-      SELECTIONS,
-      [],
-      OPTIONS,
-      LABELS.de,
-      { loadPage, loadImage: loadPage },
-      onProgress,
-      controller.signal,
-    );
-
-    await expect(promise).rejects.toBe(controller.signal.reason);
-    await new Promise<void>((resolve) => setTimeout(resolve, 20));
-    expect(onProgress).toHaveBeenCalledOnce();
   });
 
   it('does not wait for running requests when it is cancelled', async () => {
@@ -267,6 +249,6 @@ describe('exportThreads', () => {
     );
     controller.abort();
 
-    await expect(promise).rejects.toBe(controller.signal.reason);
+    expect((await promise).stop?.threads).toHaveLength(3);
   });
 });

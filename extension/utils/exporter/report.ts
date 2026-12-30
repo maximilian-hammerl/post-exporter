@@ -22,7 +22,7 @@ export function createReport(
 ): string | undefined {
   const sections = [
     createSection(
-      stop ? `${describeError(stop.error, labels)} ${labels.stopped}` : '',
+      stop ? `${describeStop(stop, labels)} ${labels.missingThreads(stop.threads.length)}` : '',
       stop?.threads.map<string>(({ group, thread }) => `- ${describe(group, thread)}`) ?? [],
     ),
     createSection(
@@ -53,6 +53,11 @@ export function createReport(
   return sections.length > 0
     ? [labels.incompleteExport, '', ...sections].join(LINE_BREAK).trimEnd() + LINE_BREAK
     : undefined;
+}
+
+/** Explains why an export ended early */
+export function describeStop({ error }: NonNullable<ExportResult['stop']>, labels: Labels): string {
+  return error ? describeError(error, labels) : labels.cancelled;
 }
 
 export function describeUnreadable({ group, excerpt }: Unreadable, labels: Labels): string {

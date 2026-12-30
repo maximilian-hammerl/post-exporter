@@ -47,7 +47,8 @@ export type ExportResult = {
   unreadable: Unreadable[];
   /** Why the export ended early. The ZIP file then only contains the threads before that */
   stop?: {
-    error: FatalError;
+    /** Missing if the user cancelled the export */
+    error?: FatalError;
     /** Threads that were not exported because of it */
     threads: ThreadReport[];
   };
@@ -57,11 +58,11 @@ export type ExportResult = {
  * Exports threads one after another into a ZIP file.
  *
  * If something is missing, the ZIP file contains a list of it. A thread that fails does not stop the others. If all
- * further ones would fail as well, for example because the user is no longer logged in, the export ends early, but keeps
- * what it has.
+ * further ones would fail as well, for example because the user is no longer logged in, or if the user cancels the export,
+ * it ends early, but keeps what it has.
  *
  * @param unreadable What is missing as well, although nobody could select it
- * @param signal Cancels the export, which then fails with the reason of the signal
+ * @param signal Cancels the export. The thread that is being exported is then left out
  */
 export async function exportThreads(
   selections: Selection[],
@@ -78,26 +79,29 @@ export async function exportThreads(
   async function* createFiles(): AsyncGenerator<ExportFile> {
     for (const [index, path] of paths.entries()) {
       const { group, thread } = path;
-      let threadFiles: ThreadFiles;
+      let threadFiles: ThreadFiles & { warnings: Warning[] };
       let page = 0;
 
       try {
-        const posts = await loadPosts(thread, (url) => {
-          // The export has already failed, but this can still be running
-          signal.throwIfAborted();
-          page++;
-          onProgress({ finished: index, total: paths.length, current: thread, page });
+        threadFiles = await untilAborted<typeof threadFiles>(async () => {
+          const posts = await loadPosts(thread, (url) => {
+            // The export has already ended, but this can still be running
+            signal.throwIfAborted();
+            page++;
+            onProgress({ finished: index, total: paths.length, current: thread, page });
 
-          return loadPage(url);
-        });
-        threadFiles = await createThreadFiles(path, posts, options, labels, loadImage);
+            return loadPage(url);
+          });
+          const files = await createThreadFiles(path, posts, options, labels, loadImage);
 
-        if (posts.warnings.length > 0 || threadFiles.missingImages.length > 0) {
-          const { missingImages } = threadFiles;
-          result.incomplete.push({ group, thread, warnings: posts.warnings, missingImages });
-        }
+          return { ...files, warnings: posts.warnings };
+        }, signal);
       } catch (error) {
-        signal.throwIfAborted();
+        if (signal.aborted) {
+          result.stop = { threads: paths.slice(index) };
+          break;
+        }
+
         logProblem(error, thread.url);
 
         if (isFatalError(error)) {
@@ -109,13 +113,15 @@ export async function exportThreads(
         continue;
       }
 
-      // Cancelling makes images fail, which looks like missing images
-      signal.throwIfAborted();
-      result.exportedCount++;
-      yield* threadFiles.files;
-    }
+      const { files, missingImages, warnings } = threadFiles;
 
-    signal.throwIfAborted();
+      if (warnings.length > 0 || missingImages.length > 0) {
+        result.incomplete.push({ group, thread, warnings, missingImages });
+      }
+
+      result.exportedCount++;
+      yield* files;
+    }
 
     if (!result.stop) {
       onProgress({ finished: paths.length, total: paths.length });
@@ -128,7 +134,7 @@ export async function exportThreads(
     }
   }
 
-  const zip = await untilAborted<Blob>(() => createZip(createFiles()), signal);
+  const zip = await createZip(createFiles());
 
   return result.exportedCount > 0 ? { ...result, zip } : result;
 }

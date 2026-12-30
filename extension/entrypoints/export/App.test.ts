@@ -285,21 +285,33 @@ describe('export', () => {
     expect(document.activeElement?.textContent).not.toContain('.zip');
   });
 
-  it('can be cancelled, but asks first', async () => {
-    const { page, reject, onProgress, signal } = await start();
+  it.each([
+    ['Fertige Themen speichern', 1],
+    ['Export verwerfen', 0],
+  ])('can be cancelled, but asks first: %s', async (button, savedFiles) => {
+    const { page, resolve, onProgress, signal } = await start();
     onProgress({ finished: 1, total: 3 });
     await flushPromises();
 
     await findButton(page, 'Abbrechen').trigger('click');
     expect(signal.aborted).toBe(false);
 
-    await findButton(page, 'Export verwerfen').trigger('click');
-    reject(signal.reason);
+    await findButton(page, button).trigger('click');
+    expect(signal.aborted).toBe(true);
+
+    const stop = { threads: [{ group: GAMES, thread: CHESS }] };
+    resolve({
+      zip: new Blob(),
+      exportedCount: 1,
+      failed: [],
+      incomplete: [],
+      unreadable: [],
+      stop,
+    });
     await flushPromises();
 
-    expect(signal.aborted).toBe(true);
     expect(page.text()).toContain('Der Export wurde abgebrochen.');
-    expect(page.find('[role=alert]').exists()).toBe(false);
+    expect(saveFile).toHaveBeenCalledTimes(savedFiles);
   });
 
   it('shows unexpected errors', async () => {

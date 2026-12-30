@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { describeError } from '@/utils/describe-error';
 import type { ExportResult } from '@/utils/exporter/export';
-import { describeUnreadable } from '@/utils/exporter/report';
+import { describeStop, describeUnreadable } from '@/utils/exporter/report';
 import { labels, uiText } from '@/utils/ui-language';
 
 defineProps<{
@@ -21,13 +20,20 @@ defineProps<{
     <p class="text-xl font-semibold">{{ uiText.exported(result.exportedCount) }}</p>
     <p v-if="fileName" class="wrap-anywhere">{{ uiText.saved(fileName) }}</p>
     <template v-if="result.stop">
-      <p class="text-red-700 dark:text-red-400">{{ describeError(result.stop.error, labels) }}</p>
-      <h2 class="font-medium">{{ labels.stopped }}</h2>
-      <ul class="list-disc pl-5 wrap-anywhere">
-        <li v-for="{ group, thread } in result.stop.threads" :key="thread.id">
-          {{ group.title }}: {{ thread.title }}
-        </li>
-      </ul>
+      <p :class="{ 'text-red-700 dark:text-red-400': result.stop.error }">
+        {{ describeStop(result.stop, labels) }}
+      </p>
+      <!-- Can be hundreds -->
+      <details>
+        <summary class="font-medium">
+          {{ labels.missingThreads(result.stop.threads.length) }}
+        </summary>
+        <ul class="list-disc pl-5 wrap-anywhere">
+          <li v-for="{ group, thread } in result.stop.threads" :key="thread.id">
+            {{ group.title }}: {{ thread.title }}
+          </li>
+        </ul>
+      </details>
     </template>
     <template v-if="result.unreadable.length > 0">
       <h2 class="font-medium">{{ labels.unreadable }}</h2>
