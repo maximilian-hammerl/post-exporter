@@ -24,12 +24,12 @@ has in their browser, so Post Exporter no longer handles passwords.
 - List of changes in the footer. One text file per version and language, also for the version notes at Mozilla and GitHub
 - Problem report in the footer, which users can check, change and send themselves
 - Save the finished threads when cancelling an export
+- Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
 
 **Planned**
 
 - Save images from other websites. Needs optional access to all websites, only requested when a user turns the option on,
   and changes to the privacy policies and store texts
-- Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
 - Keep image links without downloading the images
 - Thank the helpers that the desktop app named, in the README or the footer. Ask them first whether they still want that
 
@@ -83,7 +83,8 @@ has in their browser, so Post Exporter no longer handles passwords.
 1. The user logs in to their forum as usual and clicks the extension icon.
 2. The extension injects a script into the forum tab and opens its own page in a new tab.
 3. The first time, the user has to agree to a privacy notice there. Chrome's rules require this before anything is read.
-   Then they select groups, threads and options.
+   Then they select groups and threads. All options are in a dialog that opens before every export, so that nobody
+   overlooks them, and so that each one can be explained.
 4. The forum tab fetches pages and images from the forum. The extension tab parses them, fetches images from Yooco,
    builds the files and saves the ZIP.
 
@@ -146,9 +147,11 @@ These changes are intended:
   are not saved, because they can contain code. Neither are addresses of Yooco's pages and actions, such as `/logout.do`
 - **Last line:** every file says when and with which version it was exported
 - **Word:** images that Word cannot show, such as WebP, become PNG. Images that were not downloaded become links, instead of
-  stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames.
+  stopping the export of the thread. Posts have headings, so that Word's navigation lists them, but no frames. If all
+  details of posts are left out, lines separate them.
   Tables with more than 63 columns, which Word does not support, become lines of text
-- **Details:** names, dates, links and post numbers are always included. In the desktop app, they were off by default
+- **Details:** five options for group, thread and posts together, all on by default. The desktop app had eleven, and names,
+  dates, links and post numbers were off by default
 - **Cancelling** asks first whether to save the finished threads or discard the export. The desktop app always kept them
 
 Exported HTML contains posts written by other people. The extension page must never render it as live HTML.

@@ -26,12 +26,16 @@ vi.mock('./zip', () => ({
 const FORUM_URL = 'https://forum.example';
 
 const OPTIONS: ExportOptions = {
-  post: { number: true, author: true, postedAt: true },
-  images: true,
-  newestFirst: false,
-  html: false,
-  docx: false,
-  txt: true,
+  includeGroupAndThreadTitles: true,
+  includeUsernames: true,
+  includeDates: true,
+  includeGroupAndThreadLinks: true,
+  includeNumbersAbovePosts: true,
+  includeImages: true,
+  showNewestPostsFirst: false,
+  createHtmlFiles: false,
+  createDocxFiles: false,
+  createTxtFiles: true,
   saveImages: true,
   useImageFolder: true,
   useGroupFolders: true,

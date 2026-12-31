@@ -122,7 +122,7 @@ function isChecked(event: Event): boolean {
           <span class="min-w-0 wrap-anywhere">
             {{ thread.title }}
             <span class="block text-sm text-neutral-600 dark:text-neutral-400">
-              {{ createSubtitle(thread, { author: true, postedAt: true }, labels) }}
+              {{ createSubtitle(thread, { includeUsernames: true, includeDates: true }, labels) }}
             </span>
           </span>
         </label>

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { LABELS } from './label';
 import { convertToLines } from './plain-text';
 
-function convert(html: string, images = true): string[] {
+function convert(html: string, includeImages = true): string[] {
   const page = new DOMParser().parseFromString(html, 'text/html');
 
   return convertToLines(page.body, {
     baseUrl: new URL('https://forum.example/forum/titel-1-t.html'),
-    images,
+    includeImages,
     labels: LABELS.de,
   });
 }

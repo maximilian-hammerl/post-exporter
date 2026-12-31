@@ -1,23 +1,23 @@
 import type { AuthorAndDate } from '../scraper/author-and-date';
 import type { Labels } from './label';
+import type { ContentOptions } from './option';
 
 /**
  * Creates for example `Von Anna am 18.08.2026 16:03` or `(1/3) von Anna`.
  *
- * @param include What to mention
  * @param number For example `(1/3)`
  * @returns Nothing if there is nothing to mention
  */
 export function createSubtitle(
   { author, postedAt }: AuthorAndDate,
-  include: { author: boolean; postedAt: boolean },
+  options: Pick<ContentOptions, 'includeUsernames' | 'includeDates'>,
   labels: Labels,
   number?: string,
 ): string | undefined {
   const parts = [
     number,
-    include.author && `${labels.from} ${author || labels.unknownAuthor}`,
-    include.postedAt && `${labels.on} ${formatDate(postedAt)}`,
+    options.includeUsernames && `${labels.from} ${author || labels.unknownAuthor}`,
+    options.includeDates && `${labels.on} ${formatDate(postedAt)}`,
   ].filter<string>((part) => typeof part === 'string');
 
   if (parts.length === 0) {

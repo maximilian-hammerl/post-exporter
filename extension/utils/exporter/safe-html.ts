@@ -52,7 +52,7 @@ type Options = {
   /** Address of the page with the content, because links and images can be relative to it */
   baseUrl: URL;
   /** Whether to keep images. Smileys are replaced by text, because they are part of a sentence */
-  images: boolean;
+  includeImages: boolean;
   savedImages: SavedImages;
   labels: Labels;
 };
@@ -65,7 +65,7 @@ type Options = {
  * @param page The page that the copy is for. Must not be a page that is open, as it would load the images
  */
 export function copySafely(content: Element, page: Document, options: Options): DocumentFragment {
-  const { baseUrl, images, savedImages, labels } = options;
+  const { baseUrl, includeImages, savedImages, labels } = options;
 
   function copyChildren(source: Node, target: Node): void {
     for (const child of source.childNodes) {
@@ -84,7 +84,7 @@ export function copySafely(content: Element, page: Document, options: Options): 
 
     if (isMedia(source)) {
       target.appendChild<DocumentFragment>(createMediaLink(source));
-    } else if (source.localName === 'img' && !images) {
+    } else if (source.localName === 'img' && !includeImages) {
       if (isSmiley(source)) {
         target.appendChild<Text>(page.createTextNode(describeSmiley(source, labels)));
       }

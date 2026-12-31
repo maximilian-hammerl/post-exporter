@@ -23,17 +23,23 @@ const THREAD = {
 };
 
 const EVERYTHING: ContentOptions = {
-  group: { author: true, postedAt: true, url: true },
-  thread: { author: true, postedAt: true, url: true },
-  post: { number: true, author: true, postedAt: true },
-  images: true,
-  newestFirst: false,
+  includeGroupAndThreadTitles: true,
+  includeUsernames: true,
+  includeDates: true,
+  includeGroupAndThreadLinks: true,
+  includeNumbersAbovePosts: true,
+  includeImages: true,
+  showNewestPostsFirst: false,
 };
 
 const NOTHING: ContentOptions = {
-  post: { number: false, author: false, postedAt: false },
-  images: false,
-  newestFirst: false,
+  includeGroupAndThreadTitles: false,
+  includeUsernames: false,
+  includeDates: false,
+  includeGroupAndThreadLinks: false,
+  includeNumbersAbovePosts: false,
+  includeImages: false,
+  showNewestPostsFirst: false,
 };
 
 function parse(html: string): Document {
@@ -94,18 +100,16 @@ describe('createHtml', () => {
     const page = create(NOTHING);
 
     expect(page.querySelectorAll<Element>('.post')).toHaveLength(4);
-    expect(page.querySelector<Element>('h2, h3, h4, body > p, img')).toBeNull();
+    expect(page.querySelector<Element>('title, h2, h3, h4, body > p, img')).toBeNull();
   });
 
   it('can start with the newest post, which keeps its number', () => {
-    const post = { number: true, author: false, postedAt: false };
-
-    expect(getTexts(create({ ...NOTHING, post, newestFirst: true }), 'h4')).toEqual([
-      '(4/4)',
-      '(3/4)',
-      '(2/4)',
-      '(1/4)',
-    ]);
+    expect(
+      getTexts(
+        create({ ...NOTHING, includeNumbersAbovePosts: true, showNewestPostsFirst: true }),
+        'h4',
+      ),
+    ).toEqual(['(4/4)', '(3/4)', '(2/4)', '(1/4)']);
   });
 
   it('starts with a note if posts are missing', () => {

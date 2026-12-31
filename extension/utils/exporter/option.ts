@@ -1,29 +1,20 @@
-export type HeadOptions = {
-  author: boolean;
-  postedAt: boolean;
-  url: boolean;
-};
-
 /** What exported files contain, regardless of their format */
 export type ContentOptions = {
-  /** Without it, files do not mention the group */
-  group?: HeadOptions;
-  /** Without it, files do not mention the thread */
-  thread?: HeadOptions;
-  post: {
-    number: boolean;
-    author: boolean;
-    postedAt: boolean;
-  };
-  images: boolean;
-  newestFirst: boolean;
+  /** Without them, files do not mention group and thread at all, not even their usernames, dates and links */
+  includeGroupAndThreadTitles: boolean;
+  includeUsernames: boolean;
+  includeDates: boolean;
+  includeGroupAndThreadLinks: boolean;
+  includeNumbersAbovePosts: boolean;
+  includeImages: boolean;
+  showNewestPostsFirst: boolean;
 };
 
 /** Which files an export contains. At least one of the formats is needed */
 export type FileOptions = {
-  html: boolean;
-  docx: boolean;
-  txt: boolean;
+  createHtmlFiles: boolean;
+  createDocxFiles: boolean;
+  createTxtFiles: boolean;
   /** Without it, HTML files load the images from the forum, and Word files link to them */
   saveImages: boolean;
   /** Whether the images of a thread get their own folder. Otherwise, they are next to its file */

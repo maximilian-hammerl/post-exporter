@@ -14,6 +14,7 @@ import { version } from '@/package.json';
 import ChangelogDialog from '@/components/ChangelogDialog.vue';
 import ExportSummary from '@/components/ExportSummary.vue';
 import GroupItem from '@/components/GroupItem.vue';
+import OptionDialog from '@/components/OptionDialog.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
 import ProblemReportDialog from '@/components/ProblemReportDialog.vue';
 import { agreementStorage } from '@/utils/agreement';
@@ -41,11 +42,7 @@ import {
 import { labels, language, languageStorage, uiText } from '@/utils/ui-language';
 
 // Users cannot change these yet
-const HEAD = { author: true, postedAt: true, url: true };
 const FIXED_OPTIONS: Omit<ExportOptions, keyof ChosenOptions> = {
-  group: HEAD,
-  thread: HEAD,
-  post: { number: true, author: true, postedAt: true },
   saveImages: true,
   useImageFolder: true,
   useGroupFolders: true,
@@ -74,15 +71,13 @@ const fileName = ref<string>();
 /** Whether the user is asked if they really want to cancel. The export continues until they confirm */
 const isCancelling = ref<boolean>(false);
 const isDiscarded = ref<boolean>(false);
+const isOptionDialogOpen = ref<boolean>(false);
 const isReportOpen = ref<boolean>(false);
 const isChangelogOpen = ref<boolean>(false);
 const outcome = useTemplateRef<HTMLElement>('outcome');
 
 const foundEntries = computed<GroupEntry[]>(() => searchThreads(entries.value, query.value));
 const isSearching = computed<boolean>(() => query.value.trim() !== '');
-const hasNoFormat = computed<boolean>(
-  () => !options.value.html && !options.value.docx && !options.value.txt,
-);
 const threadCount = computed<number>(() =>
   entries.value.reduce<number>((count, { threads }) => count + threads.length, 0),
 );
@@ -203,6 +198,7 @@ function selectFound(isSelected: boolean): void {
 
 async function startExport(): Promise<void> {
   const { signal } = (controller.value = new AbortController());
+  isOptionDialogOpen.value = false;
   error.value = undefined;
   result.value = undefined;
   fileName.value = undefined;
@@ -213,7 +209,7 @@ async function startExport(): Promise<void> {
 
   try {
     // Before anything else, because browsers only ask right after a click. If the user refuses, the result says so
-    if (options.value.images) {
+    if (options.value.includeImages) {
       await browser.permissions.request({ origins: ['https://*.yooco.de/*'] });
     }
 
@@ -336,16 +332,6 @@ watchEffect(() => {
 
     <!-- Changes during an export would have no effect -->
     <fieldset v-if="entries.length > 0" :disabled="controller !== undefined" class="space-y-4">
-      <div class="flex flex-wrap gap-x-6 gap-y-2">
-        <label
-          v-for="(text, option) in uiText.options"
-          :key="option"
-          class="flex items-center gap-2"
-        >
-          <input v-model="options[option]" type="checkbox" class="size-4 accent-turquoise" />
-          {{ text }}
-        </label>
-      </div>
       <div class="flex flex-wrap items-center gap-2">
         <input
           v-model="query"
@@ -427,22 +413,23 @@ watchEffect(() => {
         </div>
       </template>
       <template v-else>
-        <p class="grow" role="status">
-          {{
-            isLoading
-              ? uiText.loadingThreads(loadedCount, entries.length)
-              : hasNoFormat
-                ? uiText.missingFormat
+        <div class="min-w-0 grow basis-60">
+          <p role="status">
+            {{
+              isLoading
+                ? uiText.loadingThreads(loadedCount, entries.length)
                 : uiText.selected(selectedIds.size, threadCount, selectedGroupCount)
-          }}
-        </p>
+            }}
+          </p>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ uiText.nextStep }}</p>
+        </div>
         <button
           type="button"
           class="button button-primary"
-          :disabled="controller !== undefined || isLoading || hasNoFormat || selectedIds.size === 0"
-          @click="$event.detail > 1 || startExport()"
+          :disabled="controller !== undefined || isLoading || selectedIds.size === 0"
+          @click="$event.detail > 1 || (isOptionDialogOpen = true)"
         >
-          {{ uiText.startExport }}
+          {{ uiText.next }}
         </button>
       </template>
     </footer>
@@ -474,6 +461,12 @@ watchEffect(() => {
       </p>
     </div>
 
+    <OptionDialog
+      v-model:is-open="isOptionDialogOpen"
+      v-model:options="options"
+      :title="uiText.exportTitle(selectedIds.size, selectedGroupCount)"
+      @start="startExport"
+    />
     <ProblemReportDialog v-model:is-open="isReportOpen" :status="status" />
     <ChangelogDialog v-model:is-open="isChangelogOpen" />
   </main>

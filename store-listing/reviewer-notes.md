@@ -11,7 +11,7 @@ The extension exports threads from Yooco forums (yooco.de), so it needs a forum 
 1. Log in at https://post-exporter-test.yooco.de with the test account: [USERNAME] / [PASSWORD]
 2. Click the Post Exporter icon in the toolbar. A new tab opens. Keep the forum tab open.
 3. Choose "English" at the top right if needed, then click "Agree and continue".
-4. Check "HTML files" and "Images", then click "Select all" and "Start export".
+4. Click "Select all" and "Continue". Keep "HTML file (.html)" and "Save images from the forum" selected, then click "Start export".
 5. Allow access to yooco.de when the browser asks. It is only used to download images.
 6. A ZIP file with the exported threads is downloaded.
 

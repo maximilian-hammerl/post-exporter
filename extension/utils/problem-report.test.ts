@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
+import { optionStorage } from './chosen-option';
 import { createProblemReport, logProblem, type ProblemStatus } from './problem-report';
 
 const STATUS: ProblemStatus = {
   version: '3.0.1',
   browser: 'Testbrowser',
   language: 'de',
-  options: { html: true, docx: false, txt: false, images: true, newestFirst: false },
+  options: optionStorage.fallback,
   groups: { total: 1, loaded: 1, unreadable: 0 },
   threads: { total: 1, selected: 0, unreadable: 0 },
   isCancelled: false,

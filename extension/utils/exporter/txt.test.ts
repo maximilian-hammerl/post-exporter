@@ -23,17 +23,23 @@ const THREAD = {
 };
 
 const EVERYTHING: ContentOptions = {
-  group: { author: true, postedAt: true, url: true },
-  thread: { author: true, postedAt: true, url: true },
-  post: { number: true, author: true, postedAt: true },
-  images: true,
-  newestFirst: false,
+  includeGroupAndThreadTitles: true,
+  includeUsernames: true,
+  includeDates: true,
+  includeGroupAndThreadLinks: true,
+  includeNumbersAbovePosts: true,
+  includeImages: true,
+  showNewestPostsFirst: false,
 };
 
 const NOTHING: ContentOptions = {
-  post: { number: false, author: false, postedAt: false },
-  images: false,
-  newestFirst: false,
+  includeGroupAndThreadTitles: false,
+  includeUsernames: false,
+  includeDates: false,
+  includeGroupAndThreadLinks: false,
+  includeNumbersAbovePosts: false,
+  includeImages: false,
+  showNewestPostsFirst: false,
 };
 
 function create(options: ContentOptions, warnings: Warning[] = []): string[] {
@@ -90,9 +96,7 @@ describe('createTxt', () => {
   });
 
   it('can leave out author, date and address of group and thread', () => {
-    const head = { author: false, postedAt: false, url: false };
-
-    expect(create({ ...NOTHING, group: head, thread: head }).slice(0, 5)).toEqual([
+    expect(create({ ...NOTHING, includeGroupAndThreadTitles: true }).slice(0, 5)).toEqual([
       'Beispiel',
       '',
       'Das alte Haus',

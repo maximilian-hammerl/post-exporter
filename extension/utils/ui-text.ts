@@ -24,12 +24,48 @@ const EN = {
   unreadableThreads: (count: number): string =>
     count === 1 ? '1 thread could not be read' : `${count} threads could not be read`,
   failedGroup: 'The threads could not be loaded',
-  options: {
-    html: 'HTML files',
-    docx: 'Word files',
-    txt: 'Text files',
-    images: 'Images',
-    newestFirst: 'Newest posts first',
+  formats: {
+    question: 'Which files do you want?',
+    hint: 'Each thread becomes a file of its own. You can select several types.',
+    choices: {
+      createHtmlFiles: {
+        label: 'HTML file (.html)',
+        description: 'To read in your browser, with formatting and images',
+      },
+      createDocxFiles: {
+        label: 'Word document (.docx)',
+        description: 'To edit and print, with formatting and images',
+      },
+      createTxtFiles: {
+        label: 'Plain text (.txt)',
+        description: 'Only the text, without formatting. Images are replaced by their links',
+      },
+    },
+  },
+  images: {
+    question: 'What should happen to images?',
+    skip: { label: 'Leave out' },
+    save: {
+      label: 'Save images from the forum',
+      description: 'Images from other websites are only linked',
+    },
+  },
+  details: {
+    question: 'Which details should the files contain?',
+    choices: {
+      includeGroupAndThreadTitles: 'Titles of group and thread',
+      includeUsernames: 'Usernames',
+      includeDates: 'Dates',
+      includeGroupAndThreadLinks: 'Links to the forum',
+      includeNumbersAbovePosts: 'Post numbers',
+    },
+    example: (subtitle?: string): string =>
+      subtitle ? `Example: ${subtitle}` : 'There is nothing above the posts then.',
+  },
+  order: {
+    question: 'In which order?',
+    oldestToNewest: 'From the oldest to the newest posts',
+    newestToOldest: 'From the newest to the oldest posts',
   },
   missingFormat: 'Select at least one type of file.',
   search: 'Search groups and threads',
@@ -45,6 +81,11 @@ const EN = {
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} selected`,
   selected: (selected: number, total: number, groupCount: number): string =>
     `${selected} of ${total} ${total === 1 ? 'thread' : 'threads'} in ${groupCount} ${groupCount === 1 ? 'group' : 'groups'} selected`,
+  nextStep: 'You choose files and images in the next step.',
+  next: 'Continue',
+  exportTitle: (count: number, groupCount: number): string =>
+    `Export ${count} ${count === 1 ? 'thread' : 'threads'} in ${groupCount} ${groupCount === 1 ? 'group' : 'groups'}`,
+  back: 'Back',
   startExport: 'Start export',
   cancel: 'Cancel',
   confirmCancel: 'Really cancel?',
@@ -105,12 +146,48 @@ const DE: UiText = {
       ? '1 Thema konnte nicht gelesen werden'
       : `${count} Themen konnten nicht gelesen werden`,
   failedGroup: 'Die Themen konnten nicht geladen werden',
-  options: {
-    html: 'HTML-Dateien',
-    docx: 'Word-Dateien',
-    txt: 'Textdateien',
-    images: 'Bilder',
-    newestFirst: 'Neueste Beiträge zuerst',
+  formats: {
+    question: 'Welche Dateien möchtest du?',
+    hint: 'Jedes Thema wird eine eigene Datei. Du kannst mehrere Arten auswählen.',
+    choices: {
+      createHtmlFiles: {
+        label: 'HTML-Datei (.html)',
+        description: 'Zum Lesen im Browser, mit Formatierung und Bildern',
+      },
+      createDocxFiles: {
+        label: 'Word-Dokument (.docx)',
+        description: 'Zum Bearbeiten und Drucken, mit Formatierung und Bildern',
+      },
+      createTxtFiles: {
+        label: 'Einfacher Text (.txt)',
+        description: 'Nur der Text, ohne Formatierung. Statt Bildern steht dort ihr Link',
+      },
+    },
+  },
+  images: {
+    question: 'Was soll mit Bildern passieren?',
+    skip: { label: 'Weglassen' },
+    save: {
+      label: 'Bilder aus dem Forum speichern',
+      description: 'Bilder von anderen Webseiten werden nur verlinkt',
+    },
+  },
+  details: {
+    question: 'Welche Angaben sollen in den Dateien stehen?',
+    choices: {
+      includeGroupAndThreadTitles: 'Titel von Gruppe und Thema',
+      includeUsernames: 'Benutzernamen',
+      includeDates: 'Datumsangaben',
+      includeGroupAndThreadLinks: 'Links zum Forum',
+      includeNumbersAbovePosts: 'Nummern der Beiträge',
+    },
+    example: (subtitle) =>
+      subtitle ? `Beispiel: ${subtitle}` : 'Über den Beiträgen steht dann nichts.',
+  },
+  order: {
+    question: 'In welcher Reihenfolge?',
+    oldestToNewest: 'Von den ältesten zu den neuesten Beiträgen',
+    newestToOldest: 'Von den neuesten zu den ältesten Beiträgen',
   },
   missingFormat: 'Wähle mindestens eine Art von Dateien aus.',
   search: 'Gruppen und Themen suchen',
@@ -126,6 +203,11 @@ const DE: UiText = {
     `${selected} von ${total} ${total === 1 ? 'Thema' : 'Themen'} ausgewählt`,
   selected: (selected, total, groupCount) =>
     `${selected} von ${total} ${total === 1 ? 'Thema' : 'Themen'} in ${groupCount} ${groupCount === 1 ? 'Gruppe' : 'Gruppen'} ausgewählt`,
+  nextStep: 'Dateien und Bilder wählst du im nächsten Schritt.',
+  next: 'Weiter',
+  exportTitle: (count, groupCount) =>
+    `${count} ${count === 1 ? 'Thema' : 'Themen'} in ${groupCount} ${groupCount === 1 ? 'Gruppe' : 'Gruppen'} exportieren`,
+  back: 'Zurück',
   startExport: 'Export starten',
   cancel: 'Abbrechen',
   confirmCancel: 'Wirklich abbrechen?',

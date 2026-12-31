@@ -24,7 +24,7 @@ type Options = {
   /** Address of the page with the content, because images can be relative to it */
   baseUrl: URL;
   /** Whether to mention images. Smileys are always mentioned, because they are part of the text */
-  images: boolean;
+  includeImages: boolean;
   labels: Labels;
 };
 
@@ -104,7 +104,7 @@ export function convertToLines(content: Element, options: Options): string[] {
     } else if (isSmiley(element)) {
       append(describeSmiley(element, options.labels));
     } else if (name === 'img') {
-      if (options.images) {
+      if (options.includeImages) {
         appendBlock(describeImage(element, options));
         isAfterImage = true;
       }

@@ -44,7 +44,7 @@ export async function createThreadFiles(
   loadImage: LoadImage,
 ): Promise<ThreadFiles> {
   const images =
-    options.images && options.saveImages
+    options.includeImages && options.saveImages
       ? findImages(posts.items, thread.url, path, options.useImageFolder)
       : [];
   const files: ExportFile[] = [];
@@ -70,17 +70,17 @@ export async function createThreadFiles(
     }
   }
 
-  if (options.html) {
+  if (options.createHtmlFiles) {
     const content = createHtml(group, thread, posts, options, labels, savedImages);
     files.push({ path: `${path}.html`, content });
   }
 
-  if (options.docx) {
+  if (options.createDocxFiles) {
     const content = await createDocx(group, thread, posts, options, labels, downloadedImages);
     files.push({ path: `${path}.docx`, content });
   }
 
-  if (options.txt) {
+  if (options.createTxtFiles) {
     files.push({ path: `${path}.txt`, content: createTxt(group, thread, posts, options, labels) });
   }
 

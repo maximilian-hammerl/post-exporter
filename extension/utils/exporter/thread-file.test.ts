@@ -13,12 +13,16 @@ const ITEM = {
 };
 
 const OPTIONS: ContentOptions & FileOptions = {
-  post: { number: true, author: true, postedAt: true },
-  images: true,
-  newestFirst: false,
-  html: true,
-  docx: false,
-  txt: true,
+  includeGroupAndThreadTitles: true,
+  includeUsernames: true,
+  includeDates: true,
+  includeGroupAndThreadLinks: true,
+  includeNumbersAbovePosts: true,
+  includeImages: true,
+  showNewestPostsFirst: false,
+  createHtmlFiles: true,
+  createDocxFiles: false,
+  createTxtFiles: true,
   saveImages: true,
   useImageFolder: true,
 };
@@ -65,7 +69,10 @@ describe('createThreadFiles', () => {
   });
 
   it('can put images next to the file', async () => {
-    const result = await create('<img src="/a.png">', { useImageFolder: false, txt: false });
+    const result = await create('<img src="/a.png">', {
+      useImageFolder: false,
+      createTxtFiles: false,
+    });
 
     expect(getPaths(result)).toEqual([
       'A Gruppe/Suppe Thema-001-001.png',
@@ -74,7 +81,11 @@ describe('createThreadFiles', () => {
   });
 
   it('creates Word files and images', async () => {
-    const result = await create(html, { html: false, docx: true, txt: false });
+    const result = await create(html, {
+      createHtmlFiles: false,
+      createDocxFiles: true,
+      createTxtFiles: false,
+    });
 
     expect(getPaths(result)).toEqual([
       'A Gruppe/Suppe Thema/001-001-Topf.png',
@@ -84,11 +95,11 @@ describe('createThreadFiles', () => {
   });
 
   it.each([
-    ['images', { images: false }],
+    ['images', { includeImages: false }],
     ['saving images', { saveImages: false }],
   ])('downloads nothing without %s', async (_, options) => {
     const load = vi.fn<LoadImage>(loadPng);
-    const result = await create(html, { ...options, html: false }, load);
+    const result = await create(html, { ...options, createHtmlFiles: false }, load);
 
     expect(getPaths(result)).toEqual(['A Gruppe/Suppe Thema.txt']);
     expect(load).not.toHaveBeenCalled();
@@ -103,15 +114,19 @@ describe('createThreadFiles', () => {
     const images = ['/a.png', '/b.png', '/c.png', '/d.png'].map<string>(
       (path) => `<img src="${path}">`,
     );
-    const result = await create(images.join(''), { txt: false }, async ({ pathname }) => {
-      const answer = answers[pathname];
+    const result = await create(
+      images.join(''),
+      { createTxtFiles: false },
+      async ({ pathname }) => {
+        const answer = answers[pathname];
 
-      if (!answer) {
-        throw new Error('Not found');
-      }
+        if (!answer) {
+          throw new Error('Not found');
+        }
 
-      return answer;
-    });
+        return answer;
+      },
+    );
 
     expect(getPaths(result)).toEqual([
       'A Gruppe/Suppe Thema/001-004.gif',

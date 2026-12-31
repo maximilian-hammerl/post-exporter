@@ -71,6 +71,11 @@ export async function createDocx(
     }
   }
 
+  // Without headings and frames, nothing would show where a post ends
+  for (const post of page.querySelectorAll<Element>('.post + .post:not(:has(> h4))')) {
+    post.before(page.createElement<'hr'>('hr'));
+  }
+
   const content = htmlToContent(page.documentElement.outerHTML, {
     images: (source) => wordImages.get(source.slice(PREFIX.length)),
     styleMap: WORD_STYLES,

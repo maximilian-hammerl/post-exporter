@@ -5,7 +5,7 @@ import type { Thread } from '../scraper/thread';
 import { createFooter } from './footer';
 import styles from './html.css?raw';
 import type { Labels } from './label';
-import type { ContentOptions, HeadOptions } from './option';
+import type { ContentOptions } from './option';
 import { copySafely, type SavedImages } from './safe-html';
 import { createSections } from './section';
 import { createSubtitle } from './subtitle';
@@ -29,7 +29,9 @@ export function createHtml(
   savedImages: SavedImages,
 ): string {
   // Is never shown, so it neither loads images nor runs anything
-  const page = document.implementation.createHTMLDocument(thread.title);
+  const page = document.implementation.createHTMLDocument(
+    options.includeGroupAndThreadTitles ? thread.title : undefined,
+  );
 
   /** Titles and names were written by other people too, so they must only be added as text */
   function createElement(name: string, text = ''): HTMLElement {
@@ -39,23 +41,19 @@ export function createHtml(
     return element;
   }
 
-  function createHead(
-    item: Group | Thread,
-    heading: string,
-    include: HeadOptions | undefined,
-  ): HTMLElement[] {
-    if (!include) {
+  function createHead(item: Group | Thread, heading: string): HTMLElement[] {
+    if (!options.includeGroupAndThreadTitles) {
       return [];
     }
 
     const elements = [createElement(heading, item.title)];
-    const subtitle = createSubtitle(item, include, labels);
+    const subtitle = createSubtitle(item, options, labels);
 
     if (subtitle) {
       elements.push(createElement('p', subtitle));
     }
 
-    if (include.url) {
+    if (options.includeGroupAndThreadLinks) {
       const link = createElement('a', item.url.href);
       link.setAttribute('href', item.url.href);
       const line = createElement('p', 'URL: ');
@@ -78,8 +76,8 @@ export function createHtml(
 
   const elements = [
     ...(warnings.length > 0 ? [createElement('p', labels.missingPosts(warnings.length))] : []),
-    ...createHead(group, 'h3', options.group),
-    ...createHead(thread, 'h2', options.thread),
+    ...createHead(group, 'h3'),
+    ...createHead(thread, 'h2'),
   ];
 
   for (const { subtitle, content } of createSections(posts, options, labels)) {
@@ -95,7 +93,7 @@ export function createHtml(
     safeContent.append(
       copySafely(content, page, {
         baseUrl: thread.url,
-        images: options.images,
+        includeImages: options.includeImages,
         savedImages,
         labels,
       }),

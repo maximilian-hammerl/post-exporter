@@ -58,6 +58,12 @@ function isDisabled(page: VueWrapper, text: string): boolean {
   return findButton(page, text).element.disabled;
 }
 
+/** Continues from the list to the options, and starts the export there */
+async function clickThroughExport(page: VueWrapper): Promise<void> {
+  await findButton(page, 'Weiter').trigger('click');
+  await findButton(page, 'Export starten').trigger('click');
+}
+
 enableAutoUnmount(afterEach);
 
 beforeEach(async () => {
@@ -101,14 +107,14 @@ describe('list', () => {
 
     await page.get('li input').setValue(true);
     expect(isDisabled(page, 'Alle auswählen')).toBe(true);
-    expect(isDisabled(page, 'Export starten')).toBe(true);
+    expect(isDisabled(page, 'Weiter')).toBe(true);
 
     lastGroup.resolve({ items: [CHESS], warnings: [] });
     await flushPromises();
-    expect(isDisabled(page, 'Export starten')).toBe(false);
+    expect(isDisabled(page, 'Weiter')).toBe(false);
 
     await findButton(page, 'Alle abwählen').trigger('click');
-    expect(isDisabled(page, 'Export starten')).toBe(true);
+    expect(isDisabled(page, 'Weiter')).toBe(true);
   });
 
   it('exports everything, and passes on what could not be read', async () => {
@@ -116,7 +122,7 @@ describe('list', () => {
     const page = await open();
 
     await findButton(page, 'Alle auswählen').trigger('click');
-    await findButton(page, 'Export starten').trigger('click');
+    await clickThroughExport(page);
 
     const [selections, unreadable] = vi.mocked(exportThreads).mock.lastCall!;
     expect(selections).toEqual([
@@ -137,7 +143,7 @@ describe('list', () => {
 
     expect(page.text()).toContain('2 von 3 Themen in 2 Gruppen ausgewählt');
 
-    await findButton(page, 'Export starten').trigger('click');
+    await clickThroughExport(page);
 
     expect(vi.mocked(exportThreads).mock.lastCall![0]).toEqual([
       { group: COOKING, threads: [CAKE] },
@@ -197,6 +203,7 @@ describe('language', () => {
     const page = await open();
     await page.get('select').setValue('en');
     await findButton(page, 'Select all').trigger('click');
+    await findButton(page, 'Continue').trigger('click');
     await findButton(page, 'Start export').trigger('click');
 
     expect(vi.mocked(exportThreads).mock.lastCall![3]).toBe(LABELS.en);
@@ -204,18 +211,30 @@ describe('language', () => {
   });
 });
 
+/** Opens the dialog with the options */
+async function openOptions(): Promise<VueWrapper> {
+  const page = await open();
+  await findButton(page, 'Alle auswählen').trigger('click');
+  await findButton(page, 'Weiter').trigger('click');
+
+  return page;
+}
+
 describe('options', () => {
   it('are used for the export and remembered', async () => {
-    await (await open()).get('input[type=checkbox]').setValue(false);
-    const page = await open();
-    await findButton(page, 'Alle auswählen').trigger('click');
+    const first = await openOptions();
+    await first.get('dialog input').setValue(false);
+    const page = await openOptions();
     expect(page.text()).toContain('Wähle mindestens eine Art von Dateien aus.');
     expect(isDisabled(page, 'Export starten')).toBe(true);
 
-    await page.findAll('input[type=checkbox]')[1]!.setValue(true);
+    await page.findAll('dialog input')[1]!.setValue(true);
     await findButton(page, 'Export starten').trigger('click');
 
-    expect(vi.mocked(exportThreads).mock.lastCall![2]).toMatchObject({ html: false, docx: true });
+    expect(vi.mocked(exportThreads).mock.lastCall![2]).toMatchObject({
+      createHtmlFiles: false,
+      createDocxFiles: true,
+    });
   });
 });
 
@@ -226,7 +245,7 @@ describe('export', () => {
     vi.mocked(exportThreads).mockReturnValue(promise);
     const page = await open();
     await findButton(page, 'Alle auswählen').trigger('click');
-    await findButton(page, 'Export starten').trigger('click');
+    await clickThroughExport(page);
     const [, , , , , onProgress, signal] = vi.mocked(exportThreads).mock.lastCall!;
 
     return { page, resolve, reject, onProgress, signal };
@@ -238,9 +257,8 @@ describe('export', () => {
   }
 
   it.each([true, false])('asks for access to images if they are exported: %s', async (images) => {
-    const page = await open();
-    await page.findAll('input[type=checkbox]')[3]!.setValue(images);
-    await findButton(page, 'Alle auswählen').trigger('click');
+    const page = await openOptions();
+    await page.findAll('input[name=images]')[images ? 1 : 0]!.setValue(true);
 
     // Without waiting, because browsers only ask right after the click
     findButton(page, 'Export starten').element.click();
@@ -250,7 +268,7 @@ describe('export', () => {
 
   it('shows the progress, and locks the list', async () => {
     const { page, onProgress } = await start();
-    expect(isDisabled(page, 'Export starten')).toBe(true);
+    expect(isDisabled(page, 'Weiter')).toBe(true);
 
     onProgress({ finished: 1, total: 3, current: CAKE, page: 4 });
     await flushPromises();

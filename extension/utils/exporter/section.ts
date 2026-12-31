@@ -16,13 +16,13 @@ export type Section = {
  */
 export function createSections(posts: Post[], options: ContentOptions, labels: Labels): Section[] {
   const sections = posts.map<Section>((post, index) => {
-    const number = options.post.number ? `(${index + 1}/${posts.length})` : undefined;
+    const number = options.includeNumbersAbovePosts ? `(${index + 1}/${posts.length})` : undefined;
 
     return {
-      subtitle: createSubtitle(post, options.post, labels, number),
+      subtitle: createSubtitle(post, options, labels, number),
       content: post.content,
     };
   });
 
-  return options.newestFirst ? sections.toReversed() : sections;
+  return options.showNewestPostsFirst ? sections.toReversed() : sections;
 }

@@ -1,17 +1,18 @@
 import { readDocument } from 'docx/editor';
 import { describe, expect, it } from 'vitest';
 import { createDocx } from './docx';
+import type { Post } from '../scraper/post';
 import { LABELS } from './label';
 import type { ContentOptions } from './option';
 
-const HEAD = { author: false, postedAt: false, url: false };
-
 const OPTIONS: ContentOptions = {
-  group: HEAD,
-  thread: HEAD,
-  post: { number: true, author: true, postedAt: false },
-  images: true,
-  newestFirst: false,
+  includeGroupAndThreadTitles: true,
+  includeUsernames: false,
+  includeDates: false,
+  includeGroupAndThreadLinks: false,
+  includeNumbersAbovePosts: true,
+  includeImages: true,
+  showNewestPostsFirst: false,
 };
 
 const ITEM = {
@@ -25,8 +26,12 @@ const ITEM = {
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
 
-/** Creates the Word file of a thread with one post */
-async function create(html: string): Promise<ArrayBuffer> {
+/** Creates the Word file of a thread, in which all posts are the same */
+async function create(
+  html: string,
+  options: ContentOptions = OPTIONS,
+  count: number = 1,
+): Promise<ArrayBuffer> {
   const content = new DOMParser().parseFromString(html, 'text/html').body;
   const images = new Map<string, Blob>([
     [
@@ -35,8 +40,8 @@ async function create(html: string): Promise<ArrayBuffer> {
     ],
     ['https://forum.example/broken.webp', new Blob(['RIFF'])],
   ]);
-  const posts = { items: [{ ...ITEM, content }], warnings: [] };
-  const file = await createDocx(ITEM, ITEM, posts, OPTIONS, LABELS.de, images);
+  const posts = { items: Array<Post>(count).fill({ ...ITEM, content }), warnings: [] };
+  const file = await createDocx(ITEM, ITEM, posts, options, LABELS.de, images);
 
   return file.arrayBuffer();
 }
@@ -67,12 +72,23 @@ describe('createDocx', () => {
     ).toEqual([
       ['Heading3', 'Suppe'],
       ['Title', 'Suppe'],
-      ['Heading1', '(1/1) von Anna'],
+      ['Heading1', '(1/1)'],
       ['Heading2', 'Null'],
       [undefined, 'Eins zwei'],
       ['ListParagraph', 'Drei'],
       ['table'],
       [undefined, expect.stringContaining('Exportiert mit Post Exporter')],
+    ]);
+  });
+
+  it('shows where a post ends, even without headings', async () => {
+    const options = { ...OPTIONS, includeNumbersAbovePosts: false };
+    const { blocks } = await readDocument(await create('Eins', options, 2));
+
+    expect(blocks.slice(2, -1)).toEqual([
+      expect.objectContaining({ text: 'Eins' }),
+      expect.objectContaining({ text: '' }),
+      expect.objectContaining({ text: 'Eins' }),
     ]);
   });
 

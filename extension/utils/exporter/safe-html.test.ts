@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { LABELS } from './label';
 import { copySafely } from './safe-html';
 
-function copy(html: string, images = true): string {
+function copy(html: string, includeImages = true): string {
   const source = new DOMParser().parseFromString(html, 'text/html');
   const page = document.implementation.createHTMLDocument();
   page.body.append(
     copySafely(source.body, page, {
       baseUrl: new URL('https://forum.example/forum/titel-1-t.html'),
-      images,
+      includeImages,
       savedImages: new Map<string, string>([
         ['https://static2.yooco.de/Topf.jpg', './Suppe/001-001.jpg'],
         ['https://forum.example/images/smilies/cry.gif', './Suppe/001-002.gif'],

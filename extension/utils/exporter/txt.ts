@@ -4,7 +4,7 @@ import type { Post } from '../scraper/post';
 import type { Thread } from '../scraper/thread';
 import { createFooter } from './footer';
 import type { Labels } from './label';
-import type { ContentOptions, HeadOptions } from './option';
+import type { ContentOptions } from './option';
 import { convertToLines } from './plain-text';
 import { createSections } from './section';
 import { createSubtitle } from './subtitle';
@@ -26,7 +26,11 @@ export function createTxt(
 ): string {
   const postLines = createSections(posts, options, labels).map<string[]>(
     ({ subtitle, content }) => {
-      const text = convertToLines(content, { baseUrl: thread.url, images: options.images, labels });
+      const text = convertToLines(content, {
+        baseUrl: thread.url,
+        includeImages: options.includeImages,
+        labels,
+      });
 
       // Two empty lines separate the posts
       return [...(subtitle ? [subtitle] : []), ...text, '', ''];
@@ -35,8 +39,8 @@ export function createTxt(
 
   const lines = [
     ...(warnings.length > 0 ? [labels.missingPosts(warnings.length), ''] : []),
-    ...createHead(group, options.group, labels),
-    ...createHead(thread, options.thread, labels),
+    ...createHead(group, options, labels),
+    ...createHead(thread, options, labels),
     ...postLines.flat<string[][]>(),
     createFooter(labels),
     '',
@@ -45,12 +49,8 @@ export function createTxt(
   return lines.join(LINE_BREAK);
 }
 
-function createHead(
-  item: Group | Thread,
-  options: HeadOptions | undefined,
-  labels: Labels,
-): string[] {
-  if (!options) {
+function createHead(item: Group | Thread, options: ContentOptions, labels: Labels): string[] {
+  if (!options.includeGroupAndThreadTitles) {
     return [];
   }
 
@@ -59,7 +59,7 @@ function createHead(
   return [
     item.title,
     ...(subtitle ? [subtitle] : []),
-    ...(options.url ? [`URL: ${item.url}`] : []),
+    ...(options.includeGroupAndThreadLinks ? [`URL: ${item.url}`] : []),
     '',
   ];
 }
