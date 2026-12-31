@@ -9,6 +9,7 @@ So funktioniert es:
 Du kannst zum Beispiel einstellen:
 - ob Bilder heruntergeladen werden
 - ob HTML-, Word- oder Textdateien erstellt werden
+- welche Angaben in den Dateien stehen, zum Beispiel Benutzernamen und Datumsangaben
 - ob die neuesten oder die ältesten Beiträge zuerst kommen
 
 Deine Daten bleiben bei dir:

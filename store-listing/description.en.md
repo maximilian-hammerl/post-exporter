@@ -9,6 +9,7 @@ How it works:
 For example, you can choose:
 - whether images are downloaded
 - whether HTML, Word or text files are created
+- which details the files contain, such as usernames and dates
 - whether the newest or oldest posts come first
 
 Your data stays with you:
