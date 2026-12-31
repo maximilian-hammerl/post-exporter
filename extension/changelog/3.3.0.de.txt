@@ -1,0 +1,3 @@
+- Neu: Alle Einstellungen stehen jetzt in einem eigenen Schritt vor dem Export, mit Erklärungen. Was du vorher eingestellt hattest, musst du einmal neu auswählen
+- Neu: Titel, Benutzernamen, Datumsangaben, Links und Nummern der Beiträge lassen sich weglassen
+- Neu: Wenn du einen Export abbrichst, kannst du die fertigen Themen speichern
