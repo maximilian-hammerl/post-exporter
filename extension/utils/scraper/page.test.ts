@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, openPage, type Page, parseElements, type Result } from './page';
+import { loadItems, type LoadPage, openPage, type Page, parseElements, type Result } from './page';
 import { loadGroups } from './group';
 import { loadPosts } from './post';
 import { loadThreads } from './thread';
@@ -37,7 +37,7 @@ describe('openPage', () => {
   it('returns public pages, although their header contains a login form', async () => {
     const page = await open(`${HEADER_LOGIN}<div id="content"><h1>Forum</h1></div>`);
 
-    expect(page.url).toEqual(url);
+    expect(page.url).toStrictEqual(url);
   });
 
   it('recognises that the user is not logged in', async () => {
@@ -89,7 +89,7 @@ describe('loadItems', () => {
   it('loads a single page', async () => {
     const items = await load({ '/list.html': '<li>1</li><li>2</li>' });
 
-    expect(getIds(items)).toEqual([1, 2]);
+    expect(getIds(items)).toStrictEqual([1, 2]);
   });
 
   it('follows the links to all pages', async () => {
@@ -102,13 +102,13 @@ describe('loadItems', () => {
         '<li>3</li><nav><a href="list.html?p=2">«</a><a href="list.html?p=1">1</a></nav>',
     });
 
-    expect(getIds(items)).toEqual([1, 2, 3]);
+    expect(getIds(items)).toStrictEqual([1, 2, 3]);
   });
 
   it('ignores "»" outside the navigation', async () => {
     const items = await load({ '/list.html': '<li>1</li><p><a href="other.html">»</a></p>' });
 
-    expect(getIds(items)).toEqual([1]);
+    expect(getIds(items)).toStrictEqual([1]);
   });
 
   it('finds an item that moves to the first page while loading, and returns no item twice', async () => {
@@ -121,7 +121,7 @@ describe('loadItems', () => {
       '/list.html?p=2': '<li>2</li><li>3</li>',
     });
 
-    expect(getIds(items)).toEqual([1, 2, 3, 4]);
+    expect(getIds(items)).toStrictEqual([1, 2, 3, 4]);
   });
 
   it('collects the warnings of all pages', async () => {
@@ -130,8 +130,8 @@ describe('loadItems', () => {
       '/list.html?p=2': `<li>${'x'.repeat(500)}</li><li>2</li>`,
     });
 
-    expect(items).toEqual([{ id: 1 }, { id: 2 }]);
-    expect(warnings).toEqual([
+    expect(items).toStrictEqual([{ id: 1 }, { id: 2 }]);
+    expect(warnings).toStrictEqual([
       {
         reason: 'Not a number',
         excerpt: 'Eins zu viel',
@@ -160,7 +160,7 @@ describe('loadItems', () => {
       '/list.html?p=2': '<div id="content"><nav><a href="list.html?p=3">»</a></nav></div>',
     });
 
-    expect(getIds(items)).toEqual([1]);
+    expect(getIds(items)).toStrictEqual([1]);
   });
 
   it('continues after a page on which nothing could be read', async () => {
@@ -169,7 +169,7 @@ describe('loadItems', () => {
       '/list.html?p=2': '<li>2</li>',
     });
 
-    expect(items).toEqual([{ id: 2 }]);
+    expect(items).toStrictEqual([{ id: 2 }]);
     expect(warnings).toHaveLength(1);
   });
 
@@ -215,7 +215,7 @@ describe('loadGroups', () => {
       '/groups/mygroups.html?p=2': createGroupList(17, '<a href="mygroups.html?p=1">1</a> | 2'),
     });
 
-    expect(getIds(await loadGroups(FORUM_URL, loadPage))).toEqual([5, 17]);
+    expect(getIds(await loadGroups(FORUM_URL, loadPage))).toStrictEqual([5, 17]);
   });
 });
 
@@ -255,7 +255,7 @@ describe('loadThreads', () => {
       ),
     });
 
-    expect(getIds(await loadThreads(group, loadPage))).toEqual([1001, 980]);
+    expect(getIds(await loadThreads(group, loadPage))).toStrictEqual([1001, 980]);
   });
 
   it('recognises on the group page that the user is not logged in', async () => {
@@ -305,7 +305,7 @@ describe('loadPosts', () => {
       ),
     });
 
-    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005, 1009]);
+    expect(getIds(await loadPosts(thread, loadPage))).toStrictEqual([1001, 1005, 1009]);
   });
 
   it('keeps the posts if the last page disappears while loading', async () => {
@@ -320,7 +320,7 @@ describe('loadPosts', () => {
       ),
     });
 
-    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001]);
+    expect(getIds(await loadPosts(thread, loadPage))).toStrictEqual([1001]);
   });
 
   it('rejects a thread without posts', async () => {
@@ -351,7 +351,7 @@ describe('loadPosts', () => {
       '/forum/show_thread.html?id=1001&p=2': createThreadPage([1005], ''),
     });
 
-    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005]);
+    expect(getIds(await loadPosts(thread, loadPage))).toStrictEqual([1001, 1005]);
   });
 
   it('ignores page links that are part of a post', async () => {
@@ -365,7 +365,7 @@ describe('loadPosts', () => {
       '/forum/show_thread.html?id=1001&p=2': createThreadPage([1005], '2', link),
     });
 
-    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005]);
+    expect(getIds(await loadPosts(thread, loadPage))).toStrictEqual([1001, 1005]);
   });
 
   it('returns the oldest post first, even if the forum shows the newest first', async () => {
@@ -377,6 +377,6 @@ describe('loadPosts', () => {
       '/forum/show_thread.html?id=1001&p=2': createThreadPage([1001], '2'),
     });
 
-    expect(getIds(await loadPosts(thread, loadPage))).toEqual([1001, 1005, 1009]);
+    expect(getIds(await loadPosts(thread, loadPage))).toStrictEqual([1001, 1005, 1009]);
   });
 });

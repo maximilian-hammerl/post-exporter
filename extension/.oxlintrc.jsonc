@@ -1,0 +1,183 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "vue", "vitest", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+  },
+  "rules": {
+    "typescript/consistent-type-definitions": ["error", "type"],
+    // `{ id: 1 } as Thread` would hide missing fields
+    "typescript/consistent-type-assertions": [
+      "error",
+      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" },
+    ],
+    // Posts are written by other people and could contain code
+    "eslint/no-restricted-properties": [
+      "error",
+      { "property": "innerHTML", "message": "Use `textContent` or `copySafely`" },
+      { "property": "insertAdjacentHTML", "message": "Use `textContent` or `copySafely`" },
+    ],
+
+    // Contradicts our rule to write all type arguments. Would only run with type-aware linting
+    "typescript/no-unnecessary-type-arguments": "off",
+    // Small error classes belong together
+    "eslint/max-classes-per-file": "off",
+    // Length alone says little. Most long functions here consist of small ones that share variables
+    "eslint/max-lines": "off",
+    "eslint/max-lines-per-function": "off",
+    "eslint/max-statements": "off",
+    // Would change nothing: our expressions contain no characters that need the flag
+    "eslint/require-unicode-regexp": "off",
+    // Some functions require the argument, for example those of mocks
+    "unicorn/no-useless-undefined": ["error", { "checkArguments": false }],
+    // `onbeforeunload` only holds one function, so none can be left behind
+    "unicorn/prefer-add-event-listener": "off",
+    // Each step needs the result of the one before, or goes easy on the forum and on memory
+    "eslint/no-await-in-loop": "off",
+    // Our arrays are small, and changing them in place is harder to follow
+    "oxc/no-map-spread": "off",
+    // Matches how the code is already written
+    "eslint/capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
+    "eslint/func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "eslint/one-var": ["error", "never"],
+    "typescript/parameter-properties": ["error", { "prefer": "parameter-property" }],
+    "unicorn/filename-case": ["error", { "cases": { "kebabCase": true, "pascalCase": true } }],
+    "unicorn/switch-case-braces": ["error", "avoid"],
+    "vitest/consistent-test-it": ["error", { "fn": "it" }],
+    "vue/define-props-destructuring": ["error", { "destructure": "never" }],
+    // These names are common for unused parameters and for sorting
+    "eslint/id-length": ["error", { "exceptions": ["_", "a", "b"] }],
+    // The rule can only sort declarations by the first name they import, not by path
+    "eslint/sort-imports": ["error", { "ignoreCase": true, "ignoreDeclarationSort": true }],
+    // `typeof import()` is the only way to get the type of a module that is loaded later
+    "typescript/consistent-type-imports": ["error", { "disallowTypeAnnotations": false }],
+    // We write all parameter types
+    "typescript/no-inferrable-types": ["error", { "ignoreParameters": true }],
+    // `App.vue` already has an `error`
+    "unicorn/catch-error-name": ["error", { "ignore": ["^cause$"] }],
+    // The official name, which HTML requires
+    "unicorn/text-encoding-identifier-case": ["error", { "withDash": true }],
+    // Components keep their names
+    "vitest/prefer-lowercase-title": ["error", { "ignore": ["describe"] }],
+    // TypeScript already makes sure that variables have a value before they are used
+    "eslint/init-declarations": "off",
+    // Objects that only exist to hold arguments would not make calls easier to read
+    "eslint/max-params": "off",
+    // Avoids nested blocks
+    "eslint/no-continue": "off",
+    // Most are clear where they are, such as 0, 1 or 2. The others already have names
+    "eslint/no-magic-numbers": "off",
+    // Shorter than `if` for simple values
+    "eslint/no-ternary": "off",
+    // Our expressions are short, and those with several values already use names
+    "eslint/prefer-named-capture-group": "off",
+    // The order has a meaning, for example ID and title first
+    "eslint/sort-keys": "off",
+    // Extra variables would make short calls longer
+    "unicorn/no-await-expression-member": "off",
+    // Contradicts Oxfmt
+    "unicorn/number-literal-case": "off",
+    // Contradicts `prefer-importing-vitest-globals`
+    "vitest/no-importing-vitest-globals": "off",
+    // Contradicts `prefer-called-once`
+    "vitest/prefer-called-times": "off",
+    // Less strict than `toBe(true)` and `toBe(false)`
+    "vitest/prefer-to-be-falsy": "off",
+    "vitest/prefer-to-be-truthy": "off",
+    // `expect-expect` already finds tests without assertions
+    "vitest/prefer-expect-assertions": "off",
+    // As clear as `resolves`, and shorter
+    "vitest/prefer-expect-resolves": "off",
+    // Mistakes the setup of Vue components for tests
+    "vitest/require-hook": "off",
+    // Hooks avoid repeating the same setup in every test
+    "vitest/no-hooks": "off",
+    // Some behavior needs several assertions, and empty lines separate steps instead of kinds of calls
+    "vitest/max-expects": "off",
+    "vitest/padding-around-all": "off",
+    "vitest/padding-around-expect-groups": "off",
+    // Files that test a single function or component do not need it
+    "vitest/require-top-level-describe": "off",
+    // WXT chose this name
+    "eslint/new-cap": ["error", { "capIsNewExceptions": ["WxtVitest"] }],
+    // Contradicts `valid-title`, and components would appear as "[object Object]"
+    "vitest/prefer-describe-function-title": "off",
+    // Matches how the code is already written
+    "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
+    // Functions can be used before they are defined, so that files start with the most important one
+    "eslint/no-use-before-define": ["error", { "functions": false }],
+    // Only forgotten messages for debugging are a problem
+    "eslint/no-console": ["error", { "allow": ["warn", "error"] }],
+    // These forbid parts of the language that we use on purpose
+    "eslint/no-plusplus": "off",
+    "eslint/no-undefined": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    // Editors highlight regular expressions, so nobody confuses them with a division
+    "eslint/no-div-regex": "off",
+    // `void` shows that a promise is not awaited on purpose
+    "eslint/no-void": "off",
+    // TypeScript cannot know everything, for example that a list has an item after its length was checked. A fallback that
+    // is never used would be more confusing
+    "typescript/no-non-null-assertion": "off",
+    // Also reports `Promise.all<void>()`, although we write all type arguments
+    "typescript/no-invalid-void-type": "off",
+    // Named imports show what a file needs from a module
+    "unicorn/import-style": "off",
+    // The limit of Vitest is enough
+    "vitest/require-test-timeout": "off",
+    // Allows a single one by default. How many make sense depends on the component
+    "vue/max-props": "off",
+    // Styles have nothing to assign
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    // We use named exports, directly where something is defined. Only WXT and Vitest need default exports
+    "import/exports-last": "off",
+    "import/group-exports": "off",
+    "import/no-default-export": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    // One import per module is shorter. Only those without any values are type imports
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
+    // The export needs many small modules
+    "import/max-dependencies": "off",
+    // Modules in `utils` import each other with relative paths
+    "import/no-relative-parent-imports": "off",
+    // Also reports components without imports
+    "import/unambiguous": "off",
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        // Helpers are easier to find next to the tests that use them
+        "unicorn/consistent-function-scoping": "off",
+        // Fake functions are only async to return a promise
+        "eslint/require-await": "off",
+        // Binary data has no code points. `codePointAt` can also return nothing, which does not fit the types
+        "unicorn/prefer-code-point": "off",
+        // Also counts conditions in fake functions, which decide how to answer
+        "vitest/no-conditional-in-test": "off",
+        // Test data is often created right where it is used
+        "unicorn/max-nested-calls": "off",
+        // Some fake functions have to do nothing
+        "eslint/no-empty-function": "off",
+        // Only reads or writes HTML that the tests contain themselves
+        "eslint/no-restricted-properties": "off",
+        // Tests run in Node.js, but the extension does not
+        "import/no-nodejs-modules": "off",
+      },
+    },
+  ],
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+  },
+  "env": {
+    "builtin": true,
+  },
+}

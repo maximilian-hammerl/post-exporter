@@ -25,7 +25,7 @@ function createPage(...rows: string[][]): Document {
 
 describe('parseGroups', () => {
   it('reads all groups', () => {
-    expect(parseGroups(parse(groupListPage), PAGE_URL)).toEqual({
+    expect(parseGroups(parse(groupListPage), PAGE_URL)).toStrictEqual({
       warnings: [],
       items: [
         {
@@ -69,7 +69,7 @@ describe('parseGroups', () => {
       '<div id="tab-pane-1"><div class="tab-page"><p>Keine Gruppen</p></div></div>',
     );
 
-    expect(parseGroups(page, PAGE_URL)).toEqual({ items: [], warnings: [] });
+    expect(parseGroups(page, PAGE_URL)).toStrictEqual({ items: [], warnings: [] });
   });
 
   it('rejects a page without group list', () => {
@@ -83,8 +83,8 @@ describe('parseGroups', () => {
   ])('skips a group without %s and warns', (_, rows) => {
     const { items, warnings } = parseGroups(createPage(...rows), PAGE_URL);
 
-    expect(items).toEqual([]);
-    expect(warnings).toEqual([
+    expect(items).toStrictEqual([]);
+    expect(warnings).toStrictEqual([
       {
         reason: 'Cannot read a group without title, founder or date',
         excerpt: expect.stringMatching(/Beispiel|Anna/),
@@ -102,7 +102,7 @@ describe('parseGroups', () => {
       warnings: [warning],
     } = parseGroups(page, PAGE_URL);
 
-    expect(items).toEqual([]);
+    expect(items).toStrictEqual([]);
     expect(warning?.reason).toBe('Cannot read the ID of a group from "/groups/group.html"');
   });
 });

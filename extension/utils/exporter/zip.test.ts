@@ -25,7 +25,7 @@ async function unzip(zip: Blob): Promise<UnzippedFile[]> {
     const content = bytes.subarray(start, start + size);
 
     files.push({
-      path: bytes.toString('utf8', entry + 46, pathEnd),
+      path: bytes.toString('utf-8', entry + 46, pathEnd),
       content: (method === COMPRESSED ? inflateRawSync(content) : content).toString(),
       isCompressed: method === COMPRESSED,
     });
@@ -51,7 +51,7 @@ describe('createZip', () => {
     const zip = await createZip(createFiles());
 
     expect(zip.type).toBe('application/zip');
-    expect(await unzip(zip)).toEqual([
+    expect(await unzip(zip)).toStrictEqual([
       { path: 'Für 😀 Gruppe/Suppe #1 Thema.html', content: text, isCompressed: true },
       { path: 'Für 😀 Gruppe/001-001.png', content: 'PNG', isCompressed: false },
       { path: 'leer.txt', content: '', isCompressed: expect.any(Boolean) },

@@ -12,5 +12,5 @@ it('opens, and can be opened again after the browser closed it', async () => {
   // For example with the Escape key
   await dialog.get('dialog').trigger('close');
 
-  expect(dialog.emitted('update:isOpen')).toEqual([[false]]);
+  expect(dialog.emitted('update:isOpen')).toStrictEqual([[false]]);
 });

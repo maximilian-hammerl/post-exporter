@@ -120,5 +120,7 @@ function pad(number: number): string {
 
 /** Characters such as "#" have a special meaning in addresses */
 function createSource(path: string): string {
-  return `./${path.split('/').map<string>(encodeURIComponent).join('/')}`;
+  const names = path.split('/').map<string>((name) => encodeURIComponent(name));
+
+  return `./${names.join('/')}`;
 }

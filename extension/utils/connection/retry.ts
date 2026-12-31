@@ -3,7 +3,7 @@ import { ConnectionLostError, ForumUnreachableError, TemporaryError } from './er
 export type Retry = <Value>(run: () => Promise<Value>) => Promise<Value>;
 
 /** In milliseconds. How long to wait before each attempt to reach the forum */
-const DELAYS = [2_000, 10_000, 30_000];
+const DELAYS = [2000, 10_000, 30_000];
 
 /**
  * Creates a function that repeats a request once after a temporary error, as soon as the forum can be reached again.
@@ -20,7 +20,9 @@ export function createRetry(checkForum: () => Promise<unknown>, signal?: AbortSi
 
   async function waitForForum(): Promise<void> {
     for (const delay of DELAYS) {
-      await new Promise<void>((resolve) => setTimeout(resolve, delay));
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, delay);
+      });
       signal?.throwIfAborted();
 
       if (await isReachable(checkForum)) {

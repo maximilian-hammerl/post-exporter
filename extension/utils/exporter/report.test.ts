@@ -39,7 +39,7 @@ describe('createReport', () => {
       LABELS.de,
     );
 
-    expect(report?.split('\r\n')).toEqual([
+    expect(report?.split('\r\n')).toStrictEqual([
       'Dieser Export ist unvollständig.',
       '',
       `${LABELS.de.forumUnreachable} 1 Thema fehlt:`,

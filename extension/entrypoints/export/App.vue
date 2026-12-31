@@ -24,7 +24,7 @@ import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/e
 import { parseForumUrl } from '@/utils/connection/forum-url';
 import { describeError } from '@/utils/describe-error';
 import { getErrorMessage } from '@/utils/error-message';
-import { exportThreads, type ExportResult, type Progress } from '@/utils/exporter/export';
+import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
 import type { ExportOptions } from '@/utils/exporter/option';
 import { withImageAccess } from '@/utils/image-access';
 import type { Language } from '@/utils/language';
@@ -197,7 +197,8 @@ function selectFound(isSelected: boolean): void {
 }
 
 async function startExport(): Promise<void> {
-  const { signal } = (controller.value = new AbortController());
+  controller.value = new AbortController();
+  const { signal } = controller.value;
   isOptionDialogOpen.value = false;
   error.value = undefined;
   result.value = undefined;
@@ -237,6 +238,7 @@ async function startExport(): Promise<void> {
     logProblem(cause);
     error.value = cause;
   } finally {
+    // oxlint-disable-next-line unicorn/no-null -- Browsers do not accept `undefined` here
     window.onbeforeunload = null;
     controller.value = undefined;
     progress.value = undefined;

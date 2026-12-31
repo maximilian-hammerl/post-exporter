@@ -51,7 +51,7 @@ function create(options: ContentOptions, warnings: Warning[] = []): string[] {
 
 describe('createTxt', () => {
   it('contains everything', () => {
-    expect(create(EVERYTHING)).toEqual([
+    expect(create(EVERYTHING)).toStrictEqual([
       'Beispiel',
       'Von Anna Beispiel am 01.08.2026',
       'URL: https://forum.example/groups/group.html?id=5',
@@ -85,7 +85,7 @@ describe('createTxt', () => {
   });
 
   it('contains only the text of the posts', () => {
-    expect(create(NOTHING).filter((line) => line !== '')).toEqual([
+    expect(create(NOTHING).filter((line) => line !== '')).toStrictEqual([
       'Es war einmal ein altes Haus.',
       'Darin wohnte niemand.',
       '> Darin wohnte niemand.',
@@ -96,7 +96,7 @@ describe('createTxt', () => {
   });
 
   it('can leave out author, date and address of group and thread', () => {
-    expect(create({ ...NOTHING, includeGroupAndThreadTitles: true }).slice(0, 5)).toEqual([
+    expect(create({ ...NOTHING, includeGroupAndThreadTitles: true }).slice(0, 5)).toStrictEqual([
       'Beispiel',
       '',
       'Das alte Haus',
@@ -109,13 +109,13 @@ describe('createTxt', () => {
     [1, 'Hinweis: 1 Beitrag konnte nicht gelesen werden'],
     [2, 'Hinweis: 2 Beiträge konnten nicht gelesen werden'],
   ])('starts with a note if %i posts are missing', (count, note) => {
-    const warning = { reason: 'Test', excerpt: 'Test', pageUrl: THREAD.url };
+    const warnings = Array.from<unknown, Warning>({ length: count }, () => ({
+      reason: 'Test',
+      excerpt: 'Test',
+      pageUrl: THREAD.url,
+    }));
 
-    expect(create(EVERYTHING, Array(count).fill(warning)).slice(0, 3)).toEqual([
-      note,
-      '',
-      'Beispiel',
-    ]);
+    expect(create(EVERYTHING, warnings).slice(0, 3)).toStrictEqual([note, '', 'Beispiel']);
   });
 
   it('supports extremely long threads', () => {

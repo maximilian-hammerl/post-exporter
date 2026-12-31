@@ -68,7 +68,7 @@ export function findUnreadable(
 ): Unreadable[] {
   const isSelected = ({ threads }: GroupEntry): boolean =>
     threads.every(({ id }) => selectedIds.has(id));
-  const isEverythingSelected = entries.every(isSelected);
+  const isEverythingSelected = entries.every((entry) => isSelected(entry));
   const unreadable = entries.flatMap<Unreadable>((entry) => {
     const { group, threads, warnings, error } = entry;
 

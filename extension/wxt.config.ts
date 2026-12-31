@@ -1,3 +1,4 @@
+// oxlint-disable-next-line import/no-nodejs-modules -- Only runs during the build
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';

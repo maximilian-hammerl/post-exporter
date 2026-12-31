@@ -32,28 +32,30 @@ describe('findImages', () => {
   it('puts images into a folder that is named like the thread', () => {
     const images = findImages(posts, THREAD_URL, 'A Gruppe/Suppe #1 Thema', true);
 
-    expect(images.map<string[]>(({ url, path, source }) => [url.href, path, source])).toEqual([
+    expect(images.map<string[]>(({ url, path, source }) => [url.href, path, source])).toStrictEqual(
       [
-        'https://forum.example/a.png',
-        'A Gruppe/Suppe #1 Thema/002-001-Topf',
-        './Suppe%20%231%20Thema/002-001-Topf',
+        [
+          'https://forum.example/a.png',
+          'A Gruppe/Suppe #1 Thema/002-001-Topf',
+          './Suppe%20%231%20Thema/002-001-Topf',
+        ],
+        [
+          'https://static2.yooco.de/b.jpg',
+          'A Gruppe/Suppe #1 Thema/002-002',
+          './Suppe%20%231%20Thema/002-002',
+        ],
+        [
+          'https://a.example/c.png',
+          'A Gruppe/Suppe #1 Thema/003-001',
+          './Suppe%20%231%20Thema/003-001',
+        ],
+        [
+          'https://forum.example/d.png',
+          'A Gruppe/Suppe #1 Thema/003-002',
+          './Suppe%20%231%20Thema/003-002',
+        ],
       ],
-      [
-        'https://static2.yooco.de/b.jpg',
-        'A Gruppe/Suppe #1 Thema/002-002',
-        './Suppe%20%231%20Thema/002-002',
-      ],
-      [
-        'https://a.example/c.png',
-        'A Gruppe/Suppe #1 Thema/003-001',
-        './Suppe%20%231%20Thema/003-001',
-      ],
-      [
-        'https://forum.example/d.png',
-        'A Gruppe/Suppe #1 Thema/003-002',
-        './Suppe%20%231%20Thema/003-002',
-      ],
-    ]);
+    );
   });
 
   it('can put images next to the file of the thread', () => {
@@ -69,9 +71,9 @@ describe('findImages', () => {
       createPost('<img src="/a.png#b"><img src="/a.png?b">'),
     ];
 
-    expect(findImages(repeated, THREAD_URL, 'Suppe', true).map<string>(({ path }) => path)).toEqual(
-      ['Suppe/001-001', 'Suppe/002-002'],
-    );
+    expect(
+      findImages(repeated, THREAD_URL, 'Suppe', true).map<string>(({ path }) => path),
+    ).toStrictEqual(['Suppe/001-001', 'Suppe/002-002']);
   });
 
   it.each([

@@ -28,10 +28,10 @@ it('keeps the access until the last export has ended', async () => {
   const longExport = withImageAccess<void>('downloadFromForum', () => promise);
 
   await withImageAccess<void>('link', () => Promise.resolve());
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledOnce();
   expect(remove).not.toHaveBeenCalled();
 
   resolve();
   await longExport;
-  expect(remove).toHaveBeenCalledTimes(1);
+  expect(remove).toHaveBeenCalledOnce();
 });

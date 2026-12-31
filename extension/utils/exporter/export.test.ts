@@ -10,8 +10,8 @@ import type { ExportOptions } from './option';
 import type { Selection } from './path';
 import type { ExportFile } from './zip';
 
-// jsdom cannot create ZIP files. This contains the paths of the files instead
-vi.mock('./zip', () => ({
+// Contains the paths of the files instead, because jsdom cannot create ZIP files
+vi.mock(import('./zip'), () => ({
   createZip: async (files: AsyncIterable<ExportFile>): Promise<Blob> => {
     const paths: string[] = [];
 
@@ -101,7 +101,7 @@ describe('exportThreads', () => {
     const progress: Progress[] = [];
     const result = await run({}, undefined, (value) => progress.push(value));
 
-    expect(await getPaths(result.zip)).toEqual([
+    expect(await getPaths(result.zip)).toStrictEqual([
       'Kochen Gruppe/Suppe Thema.txt',
       'Kochen Gruppe/Brot Thema.txt',
       'Backen Gruppe/Torte Thema.txt',
@@ -115,7 +115,7 @@ describe('exportThreads', () => {
         current?.title,
         page,
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       [0, 3, 'Suppe', 1],
       [1, 3, 'Brot', 1],
       [2, 3, 'Torte', 1],
@@ -129,7 +129,7 @@ describe('exportThreads', () => {
       pages.push([current?.title, page]),
     );
 
-    expect(pages.slice(0, 3)).toEqual([
+    expect(pages.slice(0, 3)).toStrictEqual([
       ['Suppe', 1],
       ['Suppe', 2],
       ['Brot', 1],
@@ -145,7 +145,7 @@ describe('exportThreads', () => {
   it('continues after a thread that fails', async () => {
     const { zip, exportedCount, failed } = await run({ 11: new Error('Broken') });
 
-    expect(await getPaths(zip)).toEqual([
+    expect(await getPaths(zip)).toStrictEqual([
       'Kochen Gruppe/Brot Thema.txt',
       'Backen Gruppe/Torte Thema.txt',
       'Unvollständig.txt',
@@ -153,7 +153,7 @@ describe('exportThreads', () => {
     expect(exportedCount).toBe(2);
     expect(
       failed.map<string[]>(({ group, thread, reason }) => [group.title, thread.title, reason]),
-    ).toEqual([['Kochen', 'Suppe', 'Broken']]);
+    ).toStrictEqual([['Kochen', 'Suppe', 'Broken']]);
   });
 
   it('lists threads with unreadable posts or missing images', async () => {
@@ -171,7 +171,7 @@ describe('exportThreads', () => {
         warnings.length,
         missingImages.map<string>(({ reason }) => reason),
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       ['Suppe', 1, []],
       ['Torte', 0, ['Not found']],
     ]);
@@ -184,12 +184,18 @@ describe('exportThreads', () => {
   ])('stops if %s, but keeps finished threads', async (_, error) => {
     const { zip, exportedCount, failed, stop, loaded } = await run({ 12: error });
 
-    expect(await getPaths(zip)).toEqual(['Kochen Gruppe/Suppe Thema.txt', 'Unvollständig.txt']);
+    expect(await getPaths(zip)).toStrictEqual([
+      'Kochen Gruppe/Suppe Thema.txt',
+      'Unvollständig.txt',
+    ]);
     expect(exportedCount).toBe(1);
-    expect(failed).toEqual([]);
+    expect(failed).toStrictEqual([]);
     expect(stop?.error).toBe(error);
-    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toEqual(['Brot', 'Torte']);
-    expect(loaded).toEqual([11, 12]);
+    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toStrictEqual([
+      'Brot',
+      'Torte',
+    ]);
+    expect(loaded).toStrictEqual([11, 12]);
   });
 
   it('lists what could not be selected', async () => {
@@ -209,7 +215,7 @@ describe('exportThreads', () => {
       new AbortController().signal,
     );
 
-    expect(incomplete).toEqual([]);
+    expect(incomplete).toStrictEqual([]);
     expect(await getPaths(zip)).toContain('Unvollständig.txt');
   });
 
@@ -230,12 +236,20 @@ describe('exportThreads', () => {
     });
 
     const { zip, failed, stop } = await run({ 12: FIRST_PAGE }, controller, onProgress);
-    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
-    expect(await getPaths(zip)).toEqual(['Kochen Gruppe/Suppe Thema.txt', 'Unvollständig.txt']);
-    expect(failed).toEqual([]);
+    expect(await getPaths(zip)).toStrictEqual([
+      'Kochen Gruppe/Suppe Thema.txt',
+      'Unvollständig.txt',
+    ]);
+    expect(failed).toStrictEqual([]);
     expect(stop?.error).toBeUndefined();
-    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toEqual(['Brot', 'Torte']);
+    expect(stop?.threads.map<string>(({ thread }) => thread.title)).toStrictEqual([
+      'Brot',
+      'Torte',
+    ]);
     expect(onProgress).toHaveBeenCalledTimes(2);
   });
 
