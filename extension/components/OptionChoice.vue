@@ -1,15 +1,15 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 defineProps<{
   type: 'checkbox' | 'radio';
   /** Only one choice of a group can be selected */
   group?: string;
   /** What selecting this choice of a group means */
-  value?: boolean;
+  value?: T;
   label: string;
   description?: string;
   disabled?: boolean;
 }>();
-const model = defineModel<boolean>({ required: true });
+const model = defineModel<T>({ required: true });
 </script>
 
 <template>

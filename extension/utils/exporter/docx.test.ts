@@ -11,7 +11,7 @@ const OPTIONS: ContentOptions = {
   includeDates: false,
   includeGroupAndThreadLinks: false,
   includeNumbersAbovePosts: true,
-  includeImages: true,
+  imageHandling: 'downloadFromForum',
   showNewestPostsFirst: false,
 };
 

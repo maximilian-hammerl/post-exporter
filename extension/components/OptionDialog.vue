@@ -46,18 +46,13 @@ const example = computed<string | undefined>(() =>
       <fieldset class="space-y-2">
         <legend class="font-medium">{{ uiText.images.question }}</legend>
         <OptionChoice
-          v-model="options.includeImages"
+          v-for="(text, handling) in uiText.images.choices"
+          :key="handling"
+          v-model="options.imageHandling"
           type="radio"
           group="images"
-          :value="false"
-          v-bind="uiText.images.skip"
-        />
-        <OptionChoice
-          v-model="options.includeImages"
-          type="radio"
-          group="images"
-          :value="true"
-          v-bind="uiText.images.save"
+          :value="handling"
+          v-bind="text"
         />
       </fieldset>
       <fieldset class="space-y-2">

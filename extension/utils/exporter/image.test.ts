@@ -94,7 +94,7 @@ describe('findImages', () => {
         includeDates: true,
         includeGroupAndThreadLinks: true,
         includeNumbersAbovePosts: true,
-        includeImages: true,
+        imageHandling: 'downloadFromForum',
         showNewestPostsFirst: true,
       },
       LABELS.de,

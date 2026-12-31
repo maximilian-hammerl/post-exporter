@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ForumTabError } from '../connection/error';
 import { LABELS } from './label';
-import type { ContentOptions, FileOptions } from './option';
+import type { ContentOptions, FileOptions, ImageHandling } from './option';
 import { createThreadFiles, type LoadImage, type ThreadFiles } from './thread-file';
 
 const ITEM = {
@@ -18,12 +18,11 @@ const OPTIONS: ContentOptions & FileOptions = {
   includeDates: true,
   includeGroupAndThreadLinks: true,
   includeNumbersAbovePosts: true,
-  includeImages: true,
+  imageHandling: 'downloadFromForum',
   showNewestPostsFirst: false,
   createHtmlFiles: true,
   createDocxFiles: false,
   createTxtFiles: true,
-  saveImages: true,
   useImageFolder: true,
 };
 
@@ -94,16 +93,16 @@ describe('createThreadFiles', () => {
     ]);
   });
 
-  it.each([
-    ['images', { includeImages: false }],
-    ['saving images', { saveImages: false }],
-  ])('downloads nothing without %s', async (_, options) => {
-    const load = vi.fn<LoadImage>(loadPng);
-    const result = await create(html, { ...options, createHtmlFiles: false }, load);
+  it.each<ImageHandling>(['leaveOut', 'link'])(
+    'downloads nothing for %s',
+    async (imageHandling) => {
+      const load = vi.fn<LoadImage>(loadPng);
+      const result = await create(html, { imageHandling, createHtmlFiles: false }, load);
 
-    expect(getPaths(result)).toEqual(['A Gruppe/Suppe Thema.txt']);
-    expect(load).not.toHaveBeenCalled();
-  });
+      expect(getPaths(result)).toEqual(['A Gruppe/Suppe Thema.txt']);
+      expect(load).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps the original address of images that cannot be saved, and says why', async () => {
     const answers: Record<string, Blob> = {

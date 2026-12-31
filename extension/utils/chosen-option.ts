@@ -11,7 +11,7 @@ export const optionStorage = storage.defineItem<ChosenOptions>('local:exportOpti
     createHtmlFiles: true,
     createDocxFiles: false,
     createTxtFiles: false,
-    includeImages: true,
+    imageHandling: 'downloadFromForum',
     includeGroupAndThreadTitles: true,
     includeUsernames: true,
     includeDates: true,

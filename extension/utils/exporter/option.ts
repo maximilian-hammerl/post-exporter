@@ -1,3 +1,10 @@
+/**
+ * - `leaveOut`: files do not mention images
+ * - `link`: HTML files load images from their original address, and other files contain a link
+ * - `downloadFromForum`: images of the forum and of Yooco are downloaded. All others are linked
+ */
+export type ImageHandling = 'leaveOut' | 'link' | 'downloadFromForum';
+
 /** What exported files contain, regardless of their format */
 export type ContentOptions = {
   /** Without them, files do not mention group and thread at all, not even their usernames, dates and links */
@@ -6,7 +13,7 @@ export type ContentOptions = {
   includeDates: boolean;
   includeGroupAndThreadLinks: boolean;
   includeNumbersAbovePosts: boolean;
-  includeImages: boolean;
+  imageHandling: ImageHandling;
   showNewestPostsFirst: boolean;
 };
 
@@ -15,8 +22,6 @@ export type FileOptions = {
   createHtmlFiles: boolean;
   createDocxFiles: boolean;
   createTxtFiles: boolean;
-  /** Without it, HTML files load the images from the forum, and Word files link to them */
-  saveImages: boolean;
   /** Whether the images of a thread get their own folder. Otherwise, they are next to its file */
   useImageFolder: boolean;
 };

@@ -31,12 +31,11 @@ const OPTIONS: ExportOptions = {
   includeDates: true,
   includeGroupAndThreadLinks: true,
   includeNumbersAbovePosts: true,
-  includeImages: true,
+  imageHandling: 'downloadFromForum',
   showNewestPostsFirst: false,
   createHtmlFiles: false,
   createDocxFiles: false,
   createTxtFiles: true,
-  saveImages: true,
   useImageFolder: true,
   useGroupFolders: true,
 };

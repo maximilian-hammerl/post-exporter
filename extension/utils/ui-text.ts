@@ -44,10 +44,16 @@ const EN = {
   },
   images: {
     question: 'What should happen to images?',
-    skip: { label: 'Leave out' },
-    save: {
-      label: 'Save images from the forum',
-      description: 'Images from other websites are only linked',
+    choices: {
+      leaveOut: { label: 'Leave out' },
+      link: {
+        label: 'Only link',
+        description: 'You can only see them as long as they still exist on the internet',
+      },
+      downloadFromForum: {
+        label: 'Save images from the forum',
+        description: 'Images from other websites are only linked',
+      },
     },
   },
   details: {
@@ -166,10 +172,16 @@ const DE: UiText = {
   },
   images: {
     question: 'Was soll mit Bildern passieren?',
-    skip: { label: 'Weglassen' },
-    save: {
-      label: 'Bilder aus dem Forum speichern',
-      description: 'Bilder von anderen Webseiten werden nur verlinkt',
+    choices: {
+      leaveOut: { label: 'Weglassen' },
+      link: {
+        label: 'Nur verlinken',
+        description: 'Du siehst sie nur, solange es sie im Internet noch gibt',
+      },
+      downloadFromForum: {
+        label: 'Bilder aus dem Forum speichern',
+        description: 'Bilder von anderen Webseiten werden nur verlinkt',
+      },
     },
   },
   details: {

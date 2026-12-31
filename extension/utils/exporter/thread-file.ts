@@ -44,7 +44,7 @@ export async function createThreadFiles(
   loadImage: LoadImage,
 ): Promise<ThreadFiles> {
   const images =
-    options.includeImages && options.saveImages
+    options.imageHandling === 'downloadFromForum'
       ? findImages(posts.items, thread.url, path, options.useImageFolder)
       : [];
   const files: ExportFile[] = [];

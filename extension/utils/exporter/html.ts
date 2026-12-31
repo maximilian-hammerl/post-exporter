@@ -93,7 +93,7 @@ export function createHtml(
     safeContent.append(
       copySafely(content, page, {
         baseUrl: thread.url,
-        includeImages: options.includeImages,
+        includeImages: options.imageHandling !== 'leaveOut',
         savedImages,
         labels,
       }),

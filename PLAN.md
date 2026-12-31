@@ -25,12 +25,12 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Problem report in the footer, which users can check, change and send themselves
 - Save the finished threads when cancelling an export
 - Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
+- Only link images, without downloading them
 
 **Planned**
 
 - Save images from other websites. Needs optional access to all websites, only requested when a user turns the option on,
   and changes to the privacy policies and store texts
-- Keep image links without downloading the images
 - Thank the helpers that the desktop app named, in the README or the footer. Ask them first whether they still want that
 
 **Open, if users ask for it**

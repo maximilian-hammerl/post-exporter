@@ -256,14 +256,17 @@ describe('export', () => {
     return !dispatchEvent(new Event('beforeunload', { cancelable: true }));
   }
 
-  it.each([true, false])('asks for access to images if they are exported: %s', async (images) => {
+  it.each([
+    ['downloadFromForum', 1],
+    ['link', 0],
+  ])('only asks for access to images if they are downloaded: %s', async (handling, requests) => {
     const page = await openOptions();
-    await page.findAll('input[name=images]')[images ? 1 : 0]!.setValue(true);
+    await page.get(`input[value=${handling}]`).setValue(true);
 
     // Without waiting, because browsers only ask right after the click
     findButton(page, 'Export starten').element.click();
 
-    expect(requestPermission).toHaveBeenCalledTimes(images ? 1 : 0);
+    expect(requestPermission).toHaveBeenCalledTimes(requests);
   });
 
   it('shows the progress, and locks the list', async () => {

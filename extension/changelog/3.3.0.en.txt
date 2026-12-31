@@ -1,3 +1,4 @@
 - New: all settings are now in a separate step before the export, with explanations. You have to select your previous settings again once
 - New: titles, usernames, dates, links and post numbers can be left out
+- New: images can be linked without saving them
 - New: if you cancel an export, you can save the threads that are finished

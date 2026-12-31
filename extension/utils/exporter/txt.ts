@@ -28,7 +28,7 @@ export function createTxt(
     ({ subtitle, content }) => {
       const text = convertToLines(content, {
         baseUrl: thread.url,
-        includeImages: options.includeImages,
+        includeImages: options.imageHandling !== 'leaveOut',
         labels,
       });
 

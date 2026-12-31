@@ -43,7 +43,6 @@ import { labels, language, languageStorage, uiText } from '@/utils/ui-language';
 
 // Users cannot change these yet
 const FIXED_OPTIONS: Omit<ExportOptions, keyof ChosenOptions> = {
-  saveImages: true,
   useImageFolder: true,
   useGroupFolders: true,
 };
@@ -209,7 +208,7 @@ async function startExport(): Promise<void> {
 
   try {
     // Before anything else, because browsers only ask right after a click. If the user refuses, the result says so
-    if (options.value.includeImages) {
+    if (options.value.imageHandling === 'downloadFromForum') {
       await browser.permissions.request({ origins: ['https://*.yooco.de/*'] });
     }
 

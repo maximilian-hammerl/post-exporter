@@ -28,7 +28,7 @@ const EVERYTHING: ContentOptions = {
   includeDates: true,
   includeGroupAndThreadLinks: true,
   includeNumbersAbovePosts: true,
-  includeImages: true,
+  imageHandling: 'downloadFromForum',
   showNewestPostsFirst: false,
 };
 
@@ -38,7 +38,7 @@ const NOTHING: ContentOptions = {
   includeDates: false,
   includeGroupAndThreadLinks: false,
   includeNumbersAbovePosts: false,
-  includeImages: false,
+  imageHandling: 'leaveOut',
   showNewestPostsFirst: false,
 };
 
