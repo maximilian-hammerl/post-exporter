@@ -36,7 +36,8 @@ You get a ZIP file. Extract it, and open the HTML files in your browser or the W
 
 - **Formats:** HTML and Word files, which keep the formatting of posts, and plain text files. Word files contain their
   images.
-- **Images:** Those of the forum and of Yooco are downloaded. Images on other websites are only linked.
+- **Images:** Those of the forum and of Yooco are downloaded, and those of other websites are linked. You can also
+  choose to save all images, to only link them, or to leave them out.
 - **Missing content:** If something could not be exported, the ZIP file contains a list of it.
 - **Limits:** You can only export what you can see in your forum yourself. Exports cannot be imported into a forum.
 - **Languages:** The extension speaks English and German, and supports forums in both languages.

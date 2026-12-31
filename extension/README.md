@@ -36,7 +36,7 @@ To try a build:
   The letters are shapes from the font Solway, as in `../screenshots/logo.svg`
 - `components/`: parts of the extension's page
 - `changelog/`: what is new for users, as plain text. Every version needs a file for each language, otherwise a test fails
-- `utils/connection/`: loads pages and images through the forum tab, and images from Yooco
+- `utils/connection/`: loads pages and images through the forum tab, and images from Yooco and other websites
 - `utils/scraper/`: reads groups, threads and posts from pages of the forum
 - `utils/exporter/`: creates HTML, Word and TXT files, their names and those of images, and the ZIP file
 

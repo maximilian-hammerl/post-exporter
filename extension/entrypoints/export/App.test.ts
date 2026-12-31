@@ -10,6 +10,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { agreementStorage } from '@/utils/agreement';
 import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
 import { LABELS } from '@/utils/exporter/label';
+import { withImageAccess } from '@/utils/image-access';
 import { logProblem } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
 import { NotLoggedInError } from '@/utils/scraper/error';
@@ -20,6 +21,7 @@ import App from './App.vue';
 
 // These have tests of their own
 vi.mock('@/utils/exporter/export');
+vi.mock('@/utils/image-access');
 vi.mock('@/utils/save');
 vi.mock('@/utils/scraper/group');
 vi.mock('@/utils/scraper/thread');
@@ -40,8 +42,6 @@ type RunningExport = {
   onProgress: (progress: Progress) => void;
   signal: AbortSignal;
 };
-
-const requestPermission = vi.fn<() => Promise<boolean>>();
 
 async function open(): Promise<VueWrapper> {
   const page = mount(App, { attachTo: document.body });
@@ -71,7 +71,7 @@ beforeEach(async () => {
   fakeBrowser.reset();
   await languageStorage.setValue('de');
   await agreementStorage.setValue(true);
-  Object.assign(fakeBrowser, { permissions: { request: requestPermission } });
+  vi.mocked(withImageAccess).mockImplementation((_, run) => run());
   vi.stubGlobal('scrollTo', vi.fn<() => void>());
   // Do not exist in jsdom
   Object.assign(HTMLDialogElement.prototype, { showModal() {}, close() {} });
@@ -256,17 +256,14 @@ describe('export', () => {
     return !dispatchEvent(new Event('beforeunload', { cancelable: true }));
   }
 
-  it.each([
-    ['downloadFromForum', 1],
-    ['link', 0],
-  ])('only asks for access to images if they are downloaded: %s', async (handling, requests) => {
+  it('asks for the access that the chosen images need', async () => {
     const page = await openOptions();
-    await page.get(`input[value=${handling}]`).setValue(true);
+    await page.get('input[value=downloadAll]').setValue(true);
 
     // Without waiting, because browsers only ask right after the click
     findButton(page, 'Export starten').element.click();
 
-    expect(requestPermission).toHaveBeenCalledTimes(requests);
+    expect(withImageAccess).toHaveBeenCalledExactlyOnceWith('downloadAll', expect.any(Function));
   });
 
   it('shows the progress, and locks the list', async () => {

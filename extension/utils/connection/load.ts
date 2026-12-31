@@ -11,16 +11,30 @@ type LoadedFile = {
   content: Blob;
 };
 
-/** Loads a file. Fails if the server reports an error or takes too long */
-export async function load(url: URL | string, options: RequestInit): Promise<LoadedFile> {
+/**
+ * Loads a file. Fails if the server reports an error or takes too long.
+ *
+ * @param answerTimeout How long to wait until the server starts to answer. The download itself can take longer
+ */
+export async function load(
+  url: URL | string,
+  options: RequestInit,
+  answerTimeout: number = TIMEOUT,
+): Promise<LoadedFile> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error('No answer')), answerTimeout);
   let response: Response;
   let content: Blob;
 
   try {
-    response = await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT) });
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TIMEOUT)]);
+    response = await fetch(url, { ...options, signal });
+    clearTimeout(timer);
     content = await response.blob();
   } catch (error) {
     throw new TemporaryError(getErrorMessage(error));
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!response.ok) {

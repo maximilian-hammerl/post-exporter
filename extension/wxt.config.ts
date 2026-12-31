@@ -51,8 +51,8 @@ export default defineConfig({
     action: { default_title: 'Post Exporter' },
     // The first two only allow access to the forum tab, and only after a click on the icon. The last one saves settings
     permissions: ['activeTab', 'scripting', 'storage'],
-    // Yooco's image servers. Requested when exporting, not when installing
-    optional_host_permissions: ['https://*.yooco.de/*'],
+    // Yooco's image servers, and all websites for images from there. Requested when exporting, not when installing
+    optional_host_permissions: ['https://*.yooco.de/*', 'https://*/*'],
     browser_specific_settings: {
       gecko: {
         // Cannot be changed after publishing

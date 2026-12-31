@@ -24,6 +24,12 @@ To load pages and images, the extension connects only to your forum and to Yooco
 As with any visit to the forum, they receive your IP address, and your forum receives your login
 cookies. The privacy policy of your forum applies.
 
+The extension only connects to other websites if you choose to save all images, also those from other
+websites. Your browser first asks whether you allow access to all websites. Some browsers, such as Chrome,
+only ask the first time. The extension only uses this access to download the images in the threads you
+selected, and gives it back after the export. The websites receive your IP address, but no cookies and
+nothing about your forum.
+
 ## What is stored in your browser
 
 The extension stores your settings, such as the language, and that you agreed to its privacy notice.
@@ -32,9 +38,10 @@ them.
 
 ## Images that are not in your export
 
-Images hosted on other websites are not downloaded. Images from your forum or Yooco can also be missing,
-for example because downloading them failed. When you open an exported file, your browser may load all of
-these images from their original address. The servers there then receive your IP address.
+Images hosted on other websites are not downloaded, unless you choose to save all images. Images can also
+be missing for other reasons, for example because downloading them failed. When you open an exported
+file, your browser may load all of these images from their original address. The servers there then
+receive your IP address.
 
 ## If you contact the developer
 

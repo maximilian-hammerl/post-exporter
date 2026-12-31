@@ -104,6 +104,19 @@ describe('createThreadFiles', () => {
     },
   );
 
+  it.each<[ImageHandling, string[]]>([
+    ['downloadFromForum', ['forum.example', 'static.yooco.de']],
+    ['downloadAll', ['forum.example', 'static.yooco.de', 'notyooco.de', 'yooco.de.a.example']],
+  ])('downloads for %s the images of %j', async (imageHandling, hosts) => {
+    const load = vi.fn<LoadImage>(loadPng);
+    const images = ['forum.example', 'static.yooco.de', 'notyooco.de', 'yooco.de.a.example']
+      .map<string>((host) => `<img src="https://${host}/a.png">`)
+      .join('');
+    await create(images, { imageHandling }, load);
+
+    expect(load.mock.calls.map<string>(([{ hostname }]) => hostname)).toEqual(hosts);
+  });
+
   it('keeps the original address of images that cannot be saved, and says why', async () => {
     const answers: Record<string, Blob> = {
       '/b.png': new Blob(['<h1>'], { type: 'text/html' }),

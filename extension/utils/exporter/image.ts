@@ -1,8 +1,8 @@
 import type { Post } from '../scraper/post';
 import { cleanTitle } from './path';
 
-/** An image that can be saved. Neither path has a file extension, because only the download tells the type */
-export type ForumImage = {
+/** An image of a thread. Neither path has a file extension, because only the download tells the type */
+export type ThreadImage = {
   url: URL;
   /** For example `Kochen Gruppe/Suppe Thema/001-002-Topf` */
   path: string;
@@ -27,7 +27,7 @@ const EXTENSIONS = new Map<string, string>([
 ]);
 
 /**
- * Finds all images of a thread that can be saved. Images that appear several times, such as smileys, are only
+ * Finds all images of a thread, also those of other websites. Images that appear several times, such as smileys, are only
  * returned once.
  *
  * @param posts Oldest first. The names contain their numbers
@@ -39,8 +39,8 @@ export function findImages(
   threadUrl: URL,
   threadPath: string,
   useFolder: boolean,
-): ForumImage[] {
-  const images = new Map<string, ForumImage>();
+): ThreadImage[] {
+  const images = new Map<string, ThreadImage>();
   const start = `${threadPath}${useFolder ? '/' : '-'}`;
   const folder = threadPath.slice(0, threadPath.lastIndexOf('/') + 1);
 
@@ -48,7 +48,7 @@ export function findImages(
     for (const [imageIndex, image] of [
       ...content.querySelectorAll<HTMLImageElement>('img'),
     ].entries()) {
-      const url = findForumImageUrl(image, threadUrl);
+      const url = findImageUrl(image, threadUrl);
 
       if (url && !images.has(url.href)) {
         const description = describe(image);
@@ -66,10 +66,13 @@ export function findImages(
 /** Yooco's pages and actions, for example `/logout.do`. Loading them as an image could change something in the forum */
 const PAGE_OR_ACTION = /\.(do|html)(;|$)/i;
 
-/**
- * Finds the address of an image that is hosted by the forum or Yooco. The extension has no access to other websites.
- */
-export function findForumImageUrl(image: Element, baseUrl: URL): URL | undefined {
+/** Whether an image is hosted by the forum or Yooco */
+export function isFromForum(imageUrl: URL, forumUrl: URL): boolean {
+  return imageUrl.hostname === forumUrl.hostname || /(^|\.)yooco\.de$/.test(imageUrl.hostname);
+}
+
+/** Finds the address from which an image can be downloaded */
+export function findImageUrl(image: Element, baseUrl: URL): URL | undefined {
   const source = image.getAttribute('src')?.trim();
 
   if (!source || !URL.canParse(source, baseUrl)) {
@@ -81,27 +84,16 @@ export function findForumImageUrl(image: Element, baseUrl: URL): URL | undefined
   // "%2Edo" means the same as ".do"
   const path = url.pathname.replaceAll(/%[0-7][\da-f]/gi, (code) => decodeURIComponent(code));
 
-  if (!/^https?:$/.test(url.protocol) || PAGE_OR_ACTION.test(path)) {
+  if (!/^https?:$/.test(url.protocol) || (isFromForum(url, baseUrl) && PAGE_OR_ACTION.test(path))) {
     return undefined;
   }
 
   // Does not change which image it is, so this finds more that are the same
   url.hash = '';
+  // Old posts still use http. The extension only has access to https, except for the forum itself
+  url.protocol = url.hostname === baseUrl.hostname ? baseUrl.protocol : 'https:';
 
-  if (url.hostname === baseUrl.hostname) {
-    url.protocol = baseUrl.protocol;
-
-    return url;
-  }
-
-  if (/(^|\.)yooco\.de$/.test(url.hostname)) {
-    // Old posts still use http
-    url.protocol = 'https:';
-
-    return url;
-  }
-
-  return undefined;
+  return url;
 }
 
 /**

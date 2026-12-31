@@ -5,7 +5,7 @@ import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createDocx } from './docx';
 import { createHtml } from './html';
-import { findImageExtension, findImages } from './image';
+import { findImageExtension, findImages, isFromForum } from './image';
 import type { Labels } from './label';
 import type { ContentOptions, FileOptions } from './option';
 import type { ThreadPath } from './path';
@@ -43,10 +43,11 @@ export async function createThreadFiles(
   labels: Labels,
   loadImage: LoadImage,
 ): Promise<ThreadFiles> {
-  const images =
-    options.imageHandling === 'downloadFromForum'
-      ? findImages(posts.items, thread.url, path, options.useImageFolder)
-      : [];
+  const images = findImages(posts.items, thread.url, path, options.useImageFolder).filter(
+    ({ url }) =>
+      options.imageHandling === 'downloadAll' ||
+      (options.imageHandling === 'downloadFromForum' && isFromForum(url, thread.url)),
+  );
   const files: ExportFile[] = [];
   // Leads from their original address to the saved copy, for HTML files
   const savedImages = new Map<string, string>();

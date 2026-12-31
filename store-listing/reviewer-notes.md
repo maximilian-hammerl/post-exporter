@@ -12,10 +12,10 @@ The extension exports threads from Yooco forums (yooco.de), so it needs a forum 
 2. Click the Post Exporter icon in the toolbar. A new tab opens. Keep the forum tab open.
 3. Choose "English" at the top right if needed, then click "Agree and continue".
 4. Click "Select all" and "Continue". Keep "HTML file (.html)" and "Save images from the forum" selected, then click "Start export".
-5. Allow access to yooco.de when the browser asks. It is only used to download images.
+5. Allow access to yooco.de when the browser asks. It is only used to download images, and removed when the export ends.
 6. A ZIP file with the exported threads is downloaded.
 
-One image in the demo forum is hosted on another website. It is linked instead of downloaded, which is intended.
+One image in the demo forum is hosted on another website. It is linked instead of downloaded, which is intended. To download it as well, choose "Save all images" in step 4. The browser then asks for access to all websites, because posts can contain images from any website. This access is removed in the same way.
 
 ## Build instructions
 
