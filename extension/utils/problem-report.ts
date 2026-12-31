@@ -67,7 +67,7 @@ export function logProblem(error: unknown, url?: URL): void {
 /** Creates a text that users can send to the developer. In English, because it is for developers */
 export function createProblemReport(status: ProblemStatus): string {
   const descriptions = [...problems].map<string>(([description, { count, url }]) =>
-    [`${count}x ${description}`, ...(url ? [`First at: ${url}`] : [])].join('\n'),
+    [`${count}x ${description}`, ...(url ? [`First at: ${url.href}`] : [])].join('\n'),
   );
 
   if (descriptions.length > 2 * MAX_PROBLEMS) {
@@ -90,5 +90,5 @@ function describe(error: unknown): string {
   // Only Chrome repeats the message there
   const description = stack.includes(error.message) ? stack : `${error}\n${stack}`;
 
-  return cause ? `${description}\nCause: ${cause}` : description;
+  return 'cause' in error ? `${description}\nCause: ${String(cause)}` : description;
 }

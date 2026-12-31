@@ -177,7 +177,7 @@ describe('exportThreads', () => {
     ]);
   });
 
-  it.each([
+  it.each<[string, Error]>([
     ['the forum tab is lost', new ForumTabError()],
     ['the forum cannot be reached', new ForumUnreachableError()],
     ['the user is logged out', new NotLoggedInError(new URL(FORUM_URL))],

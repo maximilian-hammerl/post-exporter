@@ -1,4 +1,5 @@
 export default defineBackground(() => {
+  // oxlint-disable-next-line typescript/no-misused-promises -- The browser shows errors in the console of the extension
   browser.action.onClicked.addListener(async (tab) => {
     if (tab.id === undefined) {
       return;
