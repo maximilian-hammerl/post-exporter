@@ -1,7 +1,7 @@
 import type { AuthorAndDate } from './author-and-date';
 import { parseDate } from './date';
 import { UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, type Navigation, parseElements, type Result } from './page';
+import { loadItems, type LoadPage, type Navigation, parseElements, type Result } from './page';
 import { normalizeSpaces } from './text';
 
 /** The author is the founder of the group */

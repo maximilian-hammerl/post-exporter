@@ -18,7 +18,7 @@ function createList(row: string): string {
 
 describe('parseThreads', () => {
   it('reads normal, unread and sticky threads', () => {
-    expect(parseThreads(parse(threadListPage), PAGE_URL)).toEqual({
+    expect(parseThreads(parse(threadListPage), PAGE_URL)).toStrictEqual({
       warnings: [],
       items: [
         {
@@ -56,7 +56,10 @@ describe('parseThreads', () => {
   it('returns nothing for a group without threads', () => {
     const row = '<tr><td>Dieses Forum ist noch leer.</td><td>-</td><td>-</td></tr>';
 
-    expect(parseThreads(parse(createList(row)), PAGE_URL)).toEqual({ items: [], warnings: [] });
+    expect(parseThreads(parse(createList(row)), PAGE_URL)).toStrictEqual({
+      items: [],
+      warnings: [],
+    });
   });
 
   it('rejects a page without thread list', () => {
@@ -70,8 +73,8 @@ describe('parseThreads', () => {
     const page = parse(createList(`<tr><td>${cell}</td></tr>${READABLE}`));
     const { items, warnings } = parseThreads(page, PAGE_URL);
 
-    expect(items.map<number>(({ id }) => id)).toEqual([2]);
-    expect(warnings).toEqual([
+    expect(items.map<number>(({ id }) => id)).toStrictEqual([2]);
+    expect(warnings).toStrictEqual([
       {
         reason: 'Cannot read a thread without title or author',
         excerpt: expect.stringMatching(/Titel|Anna/),
@@ -90,7 +93,7 @@ describe('parseThreads', () => {
       warnings: [warning],
     } = parseThreads(page, PAGE_URL);
 
-    expect(items).toEqual([]);
+    expect(items).toStrictEqual([]);
     expect(warning?.reason).toContain('Cannot read the ID');
   });
 });

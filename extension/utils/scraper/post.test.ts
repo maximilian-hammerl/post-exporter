@@ -16,10 +16,11 @@ function createPost(content: string): string {
 }
 
 describe('parsePosts', () => {
-  const { items: posts, warnings } = parsePosts(parse(threadPage), PAGE_URL);
+  const fixture = parsePosts(parse(threadPage), PAGE_URL);
+  const posts = fixture.items;
 
   it('reads the page without warnings', () => {
-    expect(warnings).toEqual([]);
+    expect(fixture.warnings).toStrictEqual([]);
   });
 
   it('reads ID, author and date of every post', () => {
@@ -29,7 +30,7 @@ describe('parsePosts', () => {
         author,
         postedAt,
       })),
-    ).toEqual([
+    ).toStrictEqual([
       { id: 1001, author: 'Anna Beispiel', postedAt: '2026-08-18T16:03' },
       { id: 1005, author: 'Ben am Meer', postedAt: '2026-08-19T09:15' },
       { id: 1009, author: 'Anna Beispiel', postedAt: '2026-08-20T20:30' },
@@ -69,8 +70,8 @@ describe('parsePosts', () => {
     const page = parse(createPost(content) + createPost(READABLE));
     const result = parsePosts(page, PAGE_URL);
 
-    expect(result.items.map<number>(({ id }) => id)).toEqual([2]);
-    expect(result.warnings).toEqual([
+    expect(result.items.map<number>(({ id }) => id)).toStrictEqual([2]);
+    expect(result.warnings).toStrictEqual([
       {
         reason: 'Cannot read a post without heading or author',
         excerpt: expect.stringContaining('Text'),
@@ -88,7 +89,7 @@ describe('parsePosts', () => {
       warnings: [warning],
     } = parsePosts(parse(createPost(content)), PAGE_URL);
 
-    expect(items).toEqual([]);
+    expect(items).toStrictEqual([]);
     expect(warning?.reason).toContain('Cannot read the ID');
   });
 
@@ -98,7 +99,7 @@ describe('parsePosts', () => {
     const { items, warnings } = parsePosts(parse(createPost(content)), PAGE_URL);
 
     expect(items).toMatchObject([{ id: 1, author: '', postedAt: '2026-08-18T16:03' }]);
-    expect(warnings).toEqual([]);
+    expect(warnings).toStrictEqual([]);
   });
 
   it('removes a signature that is inside a tag that was not closed', () => {
@@ -124,9 +125,9 @@ describe('parsePosts', () => {
     const page = parse(createPost(`${READABLE}Vorher${copy}Nachher<p class="signature">Ben</p>`));
     const { items, warnings } = parsePosts(page, PAGE_URL);
 
-    expect(items.map<number>(({ id }) => id)).toEqual([2]);
+    expect(items.map<number>(({ id }) => id)).toStrictEqual([2]);
     expect(items[0]?.content.innerHTML).toBe(`Vorher${copy}Nachher`);
-    expect(warnings).toEqual([
+    expect(warnings).toStrictEqual([
       {
         reason: 'Cannot tell if a post inside another post is real',
         excerpt: 'Titelvon Anna am 18.08.2026 16:03FalschAnna',

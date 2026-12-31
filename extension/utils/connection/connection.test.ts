@@ -147,7 +147,7 @@ describe('loadImage', () => {
     const image = await connect(7, FORUM_URL).loadImage(new URL('/a.png', FORUM_URL));
 
     expect(image.type).toBe('image/png');
-    expect([...new Uint8Array(await image.arrayBuffer())]).toEqual(bytes);
+    expect([...new Uint8Array(await image.arrayBuffer())]).toStrictEqual(bytes);
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 

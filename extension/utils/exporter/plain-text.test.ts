@@ -76,7 +76,7 @@ describe('convertToLines', () => {
     ['preformatted text in other elements', '<pre>Eins<b>\n  Zwei</b></pre>', ['Eins', '  Zwei']],
     ['nothing for empty content', '<p>&nbsp;</p><p><br></p>', []],
   ])('creates %s', (_, html, lines) => {
-    expect(convert(html)).toEqual(lines);
+    expect(convert(html)).toStrictEqual(lines);
   });
 
   it.each([
@@ -89,7 +89,7 @@ describe('convertToLines', () => {
     ['<img src="data:image/png;base64,AAAA">', '[Bild]'],
     ['<img alt="Haus">', '[Haus]'],
   ])('describes %s', (html, description) => {
-    expect(convert(`<p><b>Vorher</b> ${html} nachher</p>`)).toEqual([
+    expect(convert(`<p><b>Vorher</b> ${html} nachher</p>`)).toStrictEqual([
       'Vorher',
       description,
       'nachher',
@@ -110,15 +110,15 @@ describe('convertToLines', () => {
     ['<a name="oben">hier</a>', 'hier'],
     ['<a href="https://a.example/x"></a>hier', 'hier'],
   ])('shows hidden addresses of links in %s', (html, text) => {
-    expect(convert(`<p>Lest ${html} weiter</p>`)).toEqual([`Lest ${text} weiter`]);
+    expect(convert(`<p>Lest ${html} weiter</p>`)).toStrictEqual([`Lest ${text} weiter`]);
   });
 
   it('shows where linked images lead to', () => {
-    expect(convert('<a href="https://a.example/x"><img src="/a.png" alt="A"></a>')).toEqual([
+    expect(convert('<a href="https://a.example/x"><img src="/a.png" alt="A"></a>')).toStrictEqual([
       '[A unter https://forum.example/a.png]',
       '(https://a.example/x)',
     ]);
-    expect(convert('<a href="/a.png"><img src="/a.png" alt="A"></a>')).toEqual([
+    expect(convert('<a href="/a.png"><img src="/a.png" alt="A"></a>')).toStrictEqual([
       '[A unter https://forum.example/a.png]',
     ]);
   });
@@ -131,7 +131,7 @@ describe('convertToLines', () => {
     ['<video src="/a.mp4">Alt</video>', 'https://forum.example/a.mp4'],
     ['<video><source src="/a.mp4"></video>', 'https://forum.example/a.mp4'],
   ])('shows the address of the video in %s', (html, url) => {
-    expect(convert(`Vorher ${html} nachher`)).toEqual([
+    expect(convert(`Vorher ${html} nachher`)).toStrictEqual([
       'Vorher',
       `[Video unter ${url}]`,
       'nachher',
@@ -151,7 +151,7 @@ describe('convertToLines', () => {
       '[Datei unter https://forum.example/a.swf]',
     ],
   ])('mentions the file in %s', (html, text) => {
-    expect(convert(html)).toEqual([text]);
+    expect(convert(html)).toStrictEqual([text]);
   });
 
   it.each([
@@ -161,8 +161,8 @@ describe('convertToLines', () => {
   ])('keeps the smiley %s with name "%s" within the sentence', (source, name, text) => {
     const html = `Hallo <img src="${source}" alt="${name}"> du`;
 
-    expect(convert(html)).toEqual([`Hallo ${text} du`]);
-    expect(convert(html, false)).toEqual([`Hallo ${text} du`]);
+    expect(convert(html)).toStrictEqual([`Hallo ${text} du`]);
+    expect(convert(html, false)).toStrictEqual([`Hallo ${text} du`]);
   });
 
   it.each([
@@ -172,10 +172,12 @@ describe('convertToLines', () => {
     ['<p><img alt="A"></p><p>Text</p>', ['[A]', 'Text']],
     ['<pre><img alt="A">Text</pre>', ['[A]', 'Text']],
   ])('adds no empty lines around images in %s', (html, lines) => {
-    expect(convert(html)).toEqual(lines);
+    expect(convert(html)).toStrictEqual(lines);
   });
 
   it('leaves out images on request', () => {
-    expect(convert('<p>Vorher <img src="/a.png"> nachher</p>', false)).toEqual(['Vorher nachher']);
+    expect(convert('<p>Vorher <img src="/a.png"> nachher</p>', false)).toStrictEqual([
+      'Vorher nachher',
+    ]);
   });
 });

@@ -36,11 +36,12 @@ async function create(
   const images = new Map<string, Blob>([
     [
       'https://forum.example/a.png',
-      new Blob([Uint8Array.from<string>(atob(PNG), (c) => c.charCodeAt(0))]),
+      new Blob([Uint8Array.from<string>(atob(PNG), (character) => character.charCodeAt(0))]),
     ],
     ['https://forum.example/broken.webp', new Blob(['RIFF'])],
   ]);
-  const posts = { items: Array<Post>(count).fill({ ...ITEM, content }), warnings: [] };
+  const items = Array.from<unknown, Post>({ length: count }, () => ({ ...ITEM, content }));
+  const posts = { items, warnings: [] };
   const file = await createDocx(ITEM, ITEM, posts, options, LABELS.de, images);
 
   return file.arrayBuffer();
@@ -69,7 +70,7 @@ describe('createDocx', () => {
       await read(
         '<h1>Null</h1><p>Eins <b>zwei</b></p><ol><li>Drei</li></ol><table><tr><td>Vier</td></tr></table>',
       ),
-    ).toEqual([
+    ).toStrictEqual([
       ['Heading3', 'Suppe'],
       ['Title', 'Suppe'],
       ['Heading1', '(1/1)'],
@@ -85,7 +86,7 @@ describe('createDocx', () => {
     const options = { ...OPTIONS, includeNumbersAbovePosts: false };
     const { blocks } = await readDocument(await create('Eins', options, 2));
 
-    expect(blocks.slice(2, -1)).toEqual([
+    expect(blocks.slice(2, -1)).toStrictEqual([
       expect.objectContaining({ text: 'Eins' }),
       expect.objectContaining({ text: '' }),
       expect.objectContaining({ text: 'Eins' }),
@@ -96,7 +97,7 @@ describe('createDocx', () => {
     const table =
       '<table><caption>Null</caption><tr><td colspan="64">Eins</td></tr><tr><td>Zwei</td></tr></table>';
 
-    expect((await read(table)).slice(3, -1)).toEqual([
+    expect((await read(table)).slice(3, -1)).toStrictEqual([
       [undefined, 'Null'],
       [undefined, 'Eins'],
       [undefined, 'Zwei'],
@@ -114,7 +115,7 @@ describe('createDocx', () => {
     ['<img src="data:image/webp;base64,UklGRg==" alt="Topf">', '[Topf]'],
     ['Hallo <img src="/images/smilies/cry.gif">', 'Hallo [Smiley: cry]'],
   ])('replaces %s, which it cannot contain, by text', async (html, text) => {
-    expect((await read(html)).at(-2)).toEqual([undefined, text]);
+    expect((await read(html)).at(-2)).toStrictEqual([undefined, text]);
     expect(await countImages(html)).toBe(0);
   });
 });

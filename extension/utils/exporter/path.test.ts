@@ -28,12 +28,12 @@ describe('createPaths', () => {
   it('creates a folder for every group', () => {
     const paths = createPaths(selections, true, LABELS.de);
 
-    expect(paths.map<string>(({ path }) => path)).toEqual([
+    expect(paths.map<string>(({ path }) => path)).toStrictEqual([
       'Kochen Gruppe/Suppe Thema',
       'Kochen Gruppe/Kuchen Thema',
       'Spiele Gruppe/Suppe Thema',
     ]);
-    expect(paths.map<number[]>(({ group, thread }) => [group.id, thread.id])).toEqual([
+    expect(paths.map<number[]>(({ group, thread }) => [group.id, thread.id])).toStrictEqual([
       [5, 1],
       [5, 2],
       [6, 3],
@@ -41,11 +41,9 @@ describe('createPaths', () => {
   });
 
   it('can start file names with the group instead', () => {
-    expect(createPaths(selections, false, LABELS.en).map<string>(({ path }) => path)).toEqual([
-      'Kochen Group-Suppe Thread',
-      'Kochen Group-Kuchen Thread',
-      'Spiele Group-Suppe Thread',
-    ]);
+    expect(createPaths(selections, false, LABELS.en).map<string>(({ path }) => path)).toStrictEqual(
+      ['Kochen Group-Suppe Thread', 'Kochen Group-Kuchen Thread', 'Spiele Group-Suppe Thread'],
+    );
   });
 
   it('adds the ID if file names of different groups are the same', () => {
@@ -56,7 +54,7 @@ describe('createPaths', () => {
 
     expect(
       createPaths(similarSelections, false, LABELS.de).map<string>(({ path }) => path),
-    ).toEqual(['A Gruppe-B Gruppe-C (1) Thema', 'A Gruppe-B Gruppe-C (2) Thema']);
+    ).toStrictEqual(['A Gruppe-B Gruppe-C (1) Thema', 'A Gruppe-B Gruppe-C (2) Thema']);
   });
 
   it('adds the ID to groups with the same title', () => {
@@ -69,7 +67,7 @@ describe('createPaths', () => {
         true,
         LABELS.de,
       ).map<string>(({ path }) => path),
-    ).toEqual(['Test (5) Gruppe/Suppe Thema', 'Test (6) Gruppe/Suppe Thema']);
+    ).toStrictEqual(['Test (5) Gruppe/Suppe Thema', 'Test (6) Gruppe/Suppe Thema']);
   });
 
   it.each([
@@ -79,13 +77,13 @@ describe('createPaths', () => {
     ['the same without forbidden characters', ['Haus?', 'Haus'], ['Haus (1)', 'Haus (2)']],
     ['already like an ID', ['Haus', 'Haus', 'Haus (1)'], ['Haus (1)', 'Haus (2)', 'Haus (1) (3)']],
   ])('adds the ID if titles are %s', (_, titles, names) => {
-    expect(createNames(...titles)).toEqual(names.map<string>((name) => `${name} Thema`));
+    expect(createNames(...titles)).toStrictEqual(names.map<string>((name) => `${name} Thema`));
   });
 
   it('adds the ID if long titles only differ at the end', () => {
     const start = 'a'.repeat(60);
 
-    expect(createNames(`${start}b`, `${start}c`)).toEqual([
+    expect(createNames(`${start}b`, `${start}c`)).toStrictEqual([
       `${start} (1) Thema`,
       `${start} (2) Thema`,
     ]);
@@ -95,7 +93,7 @@ describe('createPaths', () => {
     ['Kapitel #2: Wer/Was?', 'Kapitel #2 Wer Was Thema'],
     ['Kapitel 1.5', 'Kapitel 1.5 Thema'],
     ['Grüße 😀 100%', 'Grüße 😀 100% Thema'],
-    ['..\\..\\Haus', 'Haus Thema'],
+    [String.raw`..\..\Haus`, 'Haus Thema'],
     ['.versteckt', 'versteckt Thema'],
     ['Haus\u202Elmth\u0000\n', 'Haus lmth Thema'],
     ['CON', 'CON Thema'],
@@ -103,6 +101,6 @@ describe('createPaths', () => {
     ['', '(1) Thema'],
     ['😀'.repeat(70), `${'😀'.repeat(60)} Thema`],
   ])('creates from "%s" the name "%s"', (title, name) => {
-    expect(createNames(title)).toEqual([name]);
+    expect(createNames(title)).toStrictEqual([name]);
   });
 });

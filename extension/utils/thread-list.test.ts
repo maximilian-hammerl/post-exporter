@@ -34,14 +34,14 @@ function getTitles(entries: GroupEntry[]): [string, string[]][] {
 
 describe('searchThreads', () => {
   it('finds threads in all groups, regardless of upper and lower case', () => {
-    expect(getTitles(searchThreads(ENTRIES, ' KUCHEN '))).toEqual([
+    expect(getTitles(searchThreads(ENTRIES, ' KUCHEN '))).toStrictEqual([
       ['Kochen', ['Käsekuchen']],
       ['Spiele', ['Kuchen backen']],
     ]);
   });
 
   it('finds all threads of a group by its title', () => {
-    expect(getTitles(searchThreads(ENTRIES, 'koch'))).toEqual([
+    expect(getTitles(searchThreads(ENTRIES, 'koch'))).toStrictEqual([
       ['Kochen', ['Suppe', 'Käsekuchen']],
     ]);
   });
@@ -56,7 +56,7 @@ describe('createSelections', () => {
         group.id,
         threads.map<number>(({ id }) => id),
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       [1, [101]],
       [2, [200]],
     ]);
@@ -74,7 +74,7 @@ describe('findUnreadable', () => {
   it('finds everything if everything else is selected', () => {
     const selectedIds = new Set<number>([100, 101, 200, 201]);
 
-    expect(findUnreadable(entries, [groupWarning], selectedIds, LABELS.de)).toEqual([
+    expect(findUnreadable(entries, [groupWarning], selectedIds, LABELS.de)).toStrictEqual([
       { excerpt: 'Alte Gruppe', url: pageUrl, reason: 'Ohne Titel' },
       { group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' },
       { group: locked.group, url: locked.group.url, reason: 'Keine Rechte' },
@@ -82,14 +82,16 @@ describe('findUnreadable', () => {
   });
 
   it('only finds threads of a group if just that group is selected', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set<number>([100, 101]), LABELS.de)).toEqual(
-      [{ group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' }],
-    );
+    expect(
+      findUnreadable(entries, [groupWarning], new Set<number>([100, 101]), LABELS.de),
+    ).toStrictEqual([
+      { group: cooking.group, excerpt: 'Pudding', url: pageUrl, reason: 'Ohne Autor' },
+    ]);
   });
 
   it('finds nothing if someone selects single threads', () => {
-    expect(findUnreadable(entries, [groupWarning], new Set<number>([100, 200]), LABELS.de)).toEqual(
-      [],
-    );
+    expect(
+      findUnreadable(entries, [groupWarning], new Set<number>([100, 200]), LABELS.de),
+    ).toStrictEqual([]);
   });
 });

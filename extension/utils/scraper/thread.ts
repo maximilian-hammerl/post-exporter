@@ -2,8 +2,8 @@ import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
 import { UnexpectedPageError } from './error';
 import type { Group } from './group';
 import {
-  type LoadPage,
   loadItems,
+  type LoadPage,
   type Navigation,
   openPage,
   type Page,

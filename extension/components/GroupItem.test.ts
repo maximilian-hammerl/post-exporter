@@ -39,7 +39,7 @@ describe('GroupItem', () => {
 
     await group.get('input').setValue(false);
 
-    expect(group.emitted('select')).toEqual([[THREADS, false]]);
+    expect(group.emitted('select')).toStrictEqual([[THREADS, false]]);
   });
 
   it('shows its threads after a click, where single ones can be selected', async () => {
@@ -48,7 +48,7 @@ describe('GroupItem', () => {
     await group.get('button').trigger('click');
     await group.findAll('input')[2]!.setValue(true);
 
-    expect(group.emitted('select')).toEqual([[[THREADS[1]], true]]);
+    expect(group.emitted('select')).toStrictEqual([[[THREADS[1]], true]]);
   });
 
   it('does not look empty if no thread could be read', () => {

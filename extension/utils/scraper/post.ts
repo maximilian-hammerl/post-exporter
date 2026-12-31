@@ -1,6 +1,6 @@
 import { type AuthorAndDate, parseAuthorAndDate } from './author-and-date';
 import { UnexpectedPageError } from './error';
-import { type LoadPage, loadItems, type Navigation, parseElements, type Result } from './page';
+import { loadItems, type LoadPage, type Navigation, parseElements, type Result } from './page';
 import type { Thread } from './thread';
 
 export type Post = AuthorAndDate & {

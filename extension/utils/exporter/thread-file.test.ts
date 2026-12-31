@@ -55,7 +55,7 @@ describe('createThreadFiles', () => {
   it('creates HTML, TXT and images', async () => {
     const result = await create(html, {});
 
-    expect(getPaths(result)).toEqual([
+    expect(getPaths(result)).toStrictEqual([
       'A Gruppe/Suppe Thema/001-001-Topf.png',
       'A Gruppe/Suppe Thema/001-002.png',
       'A Gruppe/Suppe Thema.html',
@@ -64,7 +64,7 @@ describe('createThreadFiles', () => {
     expect(result.files[2]?.content).toContain('src="./Suppe%20Thema/001-001-Topf.png"');
     expect(result.files[2]?.content).toContain('src="https://a.example/c.png"');
     expect(result.files[3]?.content).toContain('[Topf unter https://forum.example/a.png]');
-    expect(result.missingImages).toEqual([]);
+    expect(result.missingImages).toStrictEqual([]);
   });
 
   it('can put images next to the file', async () => {
@@ -73,7 +73,7 @@ describe('createThreadFiles', () => {
       createTxtFiles: false,
     });
 
-    expect(getPaths(result)).toEqual([
+    expect(getPaths(result)).toStrictEqual([
       'A Gruppe/Suppe Thema-001-001.png',
       'A Gruppe/Suppe Thema.html',
     ]);
@@ -86,7 +86,7 @@ describe('createThreadFiles', () => {
       createTxtFiles: false,
     });
 
-    expect(getPaths(result)).toEqual([
+    expect(getPaths(result)).toStrictEqual([
       'A Gruppe/Suppe Thema/001-001-Topf.png',
       'A Gruppe/Suppe Thema/001-002.png',
       'A Gruppe/Suppe Thema.docx',
@@ -99,7 +99,7 @@ describe('createThreadFiles', () => {
       const load = vi.fn<LoadImage>(loadPng);
       const result = await create(html, { imageHandling, createHtmlFiles: false }, load);
 
-      expect(getPaths(result)).toEqual(['A Gruppe/Suppe Thema.txt']);
+      expect(getPaths(result)).toStrictEqual(['A Gruppe/Suppe Thema.txt']);
       expect(load).not.toHaveBeenCalled();
     },
   );
@@ -127,19 +127,19 @@ describe('createThreadFiles', () => {
       },
     );
 
-    expect(getPaths(result)).toEqual([
+    expect(getPaths(result)).toStrictEqual([
       'A Gruppe/Suppe Thema/001-004.gif',
       'A Gruppe/Suppe Thema.html',
     ]);
     expect(result.files[1]?.content).toContain('src="https://forum.example/a.png"');
     expect(result.files[1]?.content).toContain('src="https://forum.example/c.png"');
-    expect(result.missingImages.map<string[]>(({ url, reason }) => [url.pathname, reason])).toEqual(
-      [
-        ['/a.png', 'Not found'],
-        ['/b.png', 'Die Datei ist kein Bild, sondern „text/html“'],
-        ['/c.png', 'Das Bild ist leer'],
-      ],
-    );
+    expect(
+      result.missingImages.map<string[]>(({ url, reason }) => [url.pathname, reason]),
+    ).toStrictEqual([
+      ['/a.png', 'Not found'],
+      ['/b.png', 'Die Datei ist kein Bild, sondern „text/html“'],
+      ['/c.png', 'Das Bild ist leer'],
+    ]);
   });
 
   it('stops if the forum tab is lost, instead of leaving out the remaining images', async () => {

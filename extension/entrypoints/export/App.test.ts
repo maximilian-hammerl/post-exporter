@@ -19,10 +19,10 @@ import { languageStorage } from '@/utils/ui-language';
 import App from './App.vue';
 
 // These have tests of their own
-vi.mock('@/utils/exporter/export');
-vi.mock('@/utils/save');
-vi.mock('@/utils/scraper/group');
-vi.mock('@/utils/scraper/thread');
+vi.mock(import('@/utils/exporter/export'));
+vi.mock(import('@/utils/save'));
+vi.mock(import('@/utils/scraper/group'));
+vi.mock(import('@/utils/scraper/thread'));
 
 const FORUM_URL = new URL('https://forum.test/');
 const INFO = { author: 'Anna', postedAt: '2026-08-18T16:03', url: FORUM_URL };
@@ -125,7 +125,7 @@ describe('list', () => {
     await clickThroughExport(page);
 
     const [selections, unreadable] = vi.mocked(exportThreads).mock.lastCall!;
-    expect(selections).toEqual([
+    expect(selections).toStrictEqual([
       { group: COOKING, threads: [SOUP, CAKE] },
       { group: GAMES, threads: [CHESS] },
     ]);
@@ -145,7 +145,7 @@ describe('list', () => {
 
     await clickThroughExport(page);
 
-    expect(vi.mocked(exportThreads).mock.lastCall![0]).toEqual([
+    expect(vi.mocked(exportThreads).mock.lastCall![0]).toStrictEqual([
       { group: COOKING, threads: [CAKE] },
       { group: GAMES, threads: [CHESS] },
     ]);
@@ -246,9 +246,9 @@ describe('export', () => {
     const page = await open();
     await findButton(page, 'Alle auswählen').trigger('click');
     await clickThroughExport(page);
-    const [, , , , , onProgress, signal] = vi.mocked(exportThreads).mock.lastCall!;
+    const parameters = vi.mocked(exportThreads).mock.lastCall!;
 
-    return { page, resolve, reject, onProgress, signal };
+    return { page, resolve, reject, onProgress: parameters[5], signal: parameters[6] };
   }
 
   /** Whether the browser would ask before it closes the page */
@@ -292,7 +292,7 @@ describe('export', () => {
       /3 Themen wurden exportiert\..*„Post Exporter .*\.zip“/,
     );
     expect(saveFile).toHaveBeenCalledExactlyOnceWith(zip, expect.stringMatching(/\.zip$/));
-    expect(scrollTo).toHaveBeenCalled();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
     expect(isClosingPrevented()).toBe(false);
   });
 

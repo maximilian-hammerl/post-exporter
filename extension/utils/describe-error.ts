@@ -11,6 +11,7 @@ import { getErrorMessage } from './error-message';
 import type { Labels } from './exporter/label';
 import { ForumError, NotLoggedInError, UnexpectedPageError } from './scraper/error';
 
+/* oxlint-disable eslint/curly -- One line per error is easier to compare */
 /** Explains an error to users. Technical details stay in English, because they are for developers */
 export function describeError(error: unknown, labels: Labels): string {
   const message = getErrorMessage(error);

@@ -66,7 +66,7 @@ describe('createHtml', () => {
     const page = create(EVERYTHING);
 
     expect(page.title).toBe(THREAD.title);
-    expect(getTexts(page, 'body > h3, body > h2, body > p')).toEqual([
+    expect(getTexts(page, 'body > h3, body > h2, body > p')).toStrictEqual([
       GROUP.title,
       `Von ${GROUP.author} am 01.08.2026`,
       `URL: ${GROUP.url}`,
@@ -82,18 +82,20 @@ describe('createHtml', () => {
   it('contains the posts with their formatting', () => {
     const page = create(EVERYTHING);
 
-    expect(getTexts(page, '.post > h4')).toEqual([
+    expect(getTexts(page, '.post > h4')).toStrictEqual([
       '(1/4) von Anna Beispiel am 18.08.2026 16:03',
       '(2/4) von Ben am Meer am 19.08.2026 09:15',
       '(3/4) von Anna Beispiel am 20.08.2026 20:30',
       '(4/4) von Ben am Meer am 21.08.2026 07:00',
     ]);
-    expect(getTexts(page, '.post > .content em')).toEqual(['niemand']);
-    expect(getTexts(page, '.quote')).toEqual(['Darin wohnte niemand.']);
-    expect([...page.images].map<string | null>((image) => image.getAttribute('src'))).toEqual([
-      'http://static2.yooco.de/n/1/1/u/1/102/storage/Haus.jpg',
-      'https://forum.example/images/gespenst.png',
-    ]);
+    expect(getTexts(page, '.post > .content em')).toStrictEqual(['niemand']);
+    expect(getTexts(page, '.quote')).toStrictEqual(['Darin wohnte niemand.']);
+    expect([...page.images].map<string | null>((image) => image.getAttribute('src'))).toStrictEqual(
+      [
+        'http://static2.yooco.de/n/1/1/u/1/102/storage/Haus.jpg',
+        'https://forum.example/images/gespenst.png',
+      ],
+    );
   });
 
   it('contains only the posts', () => {
@@ -109,7 +111,7 @@ describe('createHtml', () => {
         create({ ...NOTHING, includeNumbersAbovePosts: true, showNewestPostsFirst: true }),
         'h4',
       ),
-    ).toEqual(['(4/4)', '(3/4)', '(2/4)', '(1/4)']);
+    ).toStrictEqual(['(4/4)', '(3/4)', '(2/4)', '(1/4)']);
   });
 
   it('starts with a note if posts are missing', () => {

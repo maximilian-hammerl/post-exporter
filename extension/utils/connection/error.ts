@@ -20,6 +20,7 @@ export class TemporaryError extends Error {
 }
 
 /** Nothing more can be loaded from the forum */
+// oxlint-disable-next-line unicorn/custom-error-definition -- Only the classes below are thrown, and have names
 export abstract class ConnectionLostError extends Error {}
 
 /** The forum tab was closed, reloaded, frozen or left the forum, or the browser does not allow access to it */

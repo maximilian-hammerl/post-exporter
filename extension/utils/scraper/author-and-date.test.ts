@@ -3,21 +3,21 @@ import { parseAuthorAndDate } from './author-and-date';
 
 describe('parseAuthorAndDate', () => {
   it('reads author, date and time', () => {
-    expect(parseAuthorAndDate('von Maxi am 18.08.2026 16:03')).toEqual({
+    expect(parseAuthorAndDate('von Maxi am 18.08.2026 16:03')).toStrictEqual({
       author: 'Maxi',
       postedAt: '2026-08-18T16:03',
     });
   });
 
   it.each(['by', 'from'])('reads the English "%s"', (word) => {
-    expect(parseAuthorAndDate(`${word} Maxi on 08/18/2026 04:03 PM`)).toEqual({
+    expect(parseAuthorAndDate(`${word} Maxi on 08/18/2026 04:03 PM`)).toStrictEqual({
       author: 'Maxi',
       postedAt: '2026-08-18T16:03',
     });
   });
 
   it('reads a date without time', () => {
-    expect(parseAuthorAndDate('von Maxi am 18.08.2026')).toEqual({
+    expect(parseAuthorAndDate('von Maxi am 18.08.2026')).toStrictEqual({
       author: 'Maxi',
       postedAt: '2026-08-18',
     });
@@ -36,12 +36,12 @@ describe('parseAuthorAndDate', () => {
   it.each(['von am 18.08.2026 16:03', 'von  am 18.08.2026 16:03'])(
     'reads "%s" without a name',
     (text) => {
-      expect(parseAuthorAndDate(text)).toEqual({ author: '', postedAt: '2026-08-18T16:03' });
+      expect(parseAuthorAndDate(text)).toStrictEqual({ author: '', postedAt: '2026-08-18T16:03' });
     },
   );
 
   it('ignores line breaks and additional spaces', () => {
-    expect(parseAuthorAndDate('\n  von\u00A0Maxi\n    am 18.08.2026  16:03 \n')).toEqual({
+    expect(parseAuthorAndDate('\n  von\u00A0Maxi\n    am 18.08.2026  16:03 \n')).toStrictEqual({
       author: 'Maxi',
       postedAt: '2026-08-18T16:03',
     });

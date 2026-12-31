@@ -67,26 +67,26 @@ type Options = {
 export function copySafely(content: Element, page: Document, options: Options): DocumentFragment {
   const { baseUrl, includeImages, savedImages, labels } = options;
 
-  function copyChildren(source: Node, target: Node): void {
+  function copyChildren(source: Element, target: ParentNode): void {
     for (const child of source.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
-        target.appendChild<Text>(page.createTextNode(child.nodeValue ?? ''));
+        target.append(child.nodeValue ?? '');
       } else if (child.nodeType === Node.ELEMENT_NODE) {
         copyElement(child as Element, target);
       }
     }
   }
 
-  function copyElement(source: Element, target: Node): void {
+  function copyElement(source: Element, target: ParentNode): void {
     if (isInvisible(source)) {
       return;
     }
 
     if (isMedia(source)) {
-      target.appendChild<DocumentFragment>(createMediaLink(source));
+      target.append(createMediaLink(source));
     } else if (source.localName === 'img' && !includeImages) {
       if (isSmiley(source)) {
-        target.appendChild<Text>(page.createTextNode(describeSmiley(source, labels)));
+        target.append(describeSmiley(source, labels));
       }
     } else if (ELEMENTS.has(source.localName)) {
       const copy = page.createElement(source.localName);
@@ -103,7 +103,7 @@ export function copySafely(content: Element, page: Document, options: Options): 
         copy.textContent = findHiddenAddress(source, baseUrl) ?? '';
       }
 
-      target.appendChild<HTMLElement>(copy);
+      target.append(copy);
     } else {
       copyChildren(source, target);
     }
