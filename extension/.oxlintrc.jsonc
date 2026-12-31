@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "vue", "vitest"],
+  "plugins": ["typescript", "unicorn", "oxc", "vue", "vitest", "import"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -11,6 +11,17 @@
   },
   "rules": {
     "typescript/consistent-type-definitions": ["error", "type"],
+    // `{ id: 1 } as Thread` would hide missing fields
+    "typescript/consistent-type-assertions": [
+      "error",
+      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" },
+    ],
+    // Posts are written by other people and could contain code
+    "eslint/no-restricted-properties": [
+      "error",
+      { "property": "innerHTML", "message": "Use `textContent` or `copySafely`" },
+      { "property": "insertAdjacentHTML", "message": "Use `textContent` or `copySafely`" },
+    ],
 
     // Contradicts our rule to write all type arguments. Would only run with type-aware linting
     "typescript/no-unnecessary-type-arguments": "off",
@@ -123,6 +134,22 @@
     "vitest/require-test-timeout": "off",
     // Allows a single one by default. How many make sense depends on the component
     "vue/max-props": "off",
+    // Styles have nothing to assign
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    // We use named exports, directly where something is defined. Only WXT and Vitest need default exports
+    "import/exports-last": "off",
+    "import/group-exports": "off",
+    "import/no-default-export": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    // One import per module is shorter. Only those without any values are type imports
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
+    // The export needs many small modules
+    "import/max-dependencies": "off",
+    // Modules in `utils` import each other with relative paths
+    "import/no-relative-parent-imports": "off",
+    // Also reports components without imports
+    "import/unambiguous": "off",
   },
   "overrides": [
     {
@@ -140,6 +167,10 @@
         "unicorn/max-nested-calls": "off",
         // Some fake functions have to do nothing
         "eslint/no-empty-function": "off",
+        // Only reads or writes HTML that the tests contain themselves
+        "eslint/no-restricted-properties": "off",
+        // Tests run in Node.js, but the extension does not
+        "import/no-nodejs-modules": "off",
       },
     },
   ],
