@@ -23,7 +23,7 @@
       { "property": "insertAdjacentHTML", "message": "Use `textContent` or `copySafely`" },
     ],
 
-    // Contradicts our rule to write all type arguments. Would only run with type-aware linting
+    // Contradicts our rule to write all type arguments
     "typescript/no-unnecessary-type-arguments": "off",
     // Small error classes belong together
     "eslint/max-classes-per-file": "off",
@@ -126,6 +126,7 @@
     // TypeScript cannot know everything, for example that a list has an item after its length was checked. A fallback that
     // is never used would be more confusing
     "typescript/no-non-null-assertion": "off",
+    "typescript/no-unsafe-type-assertion": "off",
     // Also reports `Promise.all<void>()`, although we write all type arguments
     "typescript/no-invalid-void-type": "off",
     // Named imports show what a file needs from a module
@@ -134,6 +135,20 @@
     "vitest/require-test-timeout": "off",
     // Allows a single one by default. How many make sense depends on the component
     "vue/max-props": "off",
+    // Most parameters are objects of the browser, like `URL` and `Element`, which are never read-only
+    "typescript/prefer-readonly-parameter-types": "off",
+    // Functions that only pass on a promise are shorter without `async`. Also contradicts `eslint/require-await`
+    "typescript/promise-function-async": "off",
+    // Reports nearly the same as `no-misused-promises`, but also harmless values like the result of `push`
+    "typescript/strict-void-return": "off",
+    // Empty texts usually mean the same as missing ones. Numbers are still checked, because 0 is often a normal value
+    "typescript/strict-boolean-expressions": [
+      "error",
+      { "allowAny": true, "allowNullableBoolean": true, "allowNullableString": true },
+    ],
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true } }],
+    // Matches how the code is already written
+    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
     // Styles have nothing to assign
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     // We use named exports, directly where something is defined. Only WXT and Vitest need default exports
@@ -159,6 +174,10 @@
         "unicorn/consistent-function-scoping": "off",
         // Fake functions are only async to return a promise
         "eslint/require-await": "off",
+        "typescript/require-await": "off",
+        // The types of components and of matchers like `expect.any` are not known here
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-return": "off",
         // Binary data has no code points. `codePointAt` can also return nothing, which does not fit the types
         "unicorn/prefer-code-point": "off",
         // Also counts conditions in fake functions, which decide how to answer
@@ -175,6 +194,8 @@
     },
   ],
   "options": {
+    // Finds a forgotten `await`, for example. Does not check `.vue` files yet
+    "typeAware": true,
     "reportUnusedDisableDirectives": "error",
   },
   "env": {

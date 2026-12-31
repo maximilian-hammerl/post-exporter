@@ -101,5 +101,6 @@ export function cleanTitle(title: string, maxLength: number = MAX_TITLE_LENGTH):
   const allowedTitle = normalizeSpaces(title.replaceAll(FORBIDDEN, ' '));
 
   // Names that start with a dot are hidden on macOS and Linux. Counts characters, so that emojis are not cut in half
+  // oxlint-disable-next-line typescript/no-misused-spread -- Complete characters are enough here
   return [...allowedTitle.replace(/^[. ]+/, '')].slice(0, maxLength).join('').trim();
 }
