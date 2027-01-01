@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { expect, it } from 'vitest';
-import { ForumUnreachableError } from '@/utils/connection/error';
-import type { ThreadReport } from '@/utils/exporter/export';
+import { ForumUnreachableError } from '@/core/connection/error';
+import type { ThreadReport } from '@/core/exporter/export';
 import { language } from '@/utils/ui-language';
 import ExportSummary from './ExportSummary.vue';
 

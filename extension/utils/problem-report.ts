@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
+import { onProblem } from '../core/problem';
+import type { Language } from '../core/language';
 import type { ChosenOptions } from './chosen-option';
-import type { Language } from './language';
 
 /** What else helps to understand a problem. Must not contain anything from the forum */
 export type ProblemStatus = {
@@ -63,6 +64,8 @@ export function logProblem(error: unknown, url?: URL): void {
     problems.set(description, { count: 1, url });
   }
 }
+
+onProblem(logProblem);
 
 /** Creates a text that users can send to the developer. In English, because it is for developers */
 export function createProblemReport(status: ProblemStatus): string {

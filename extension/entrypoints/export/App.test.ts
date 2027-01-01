@@ -7,24 +7,24 @@ import {
 } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { type ExportResult, exportThreads, type Progress } from '@/core/exporter/export';
+import { LABELS } from '@/core/exporter/label';
+import { NotLoggedInError } from '@/core/scraper/error';
+import { loadGroups } from '@/core/scraper/group';
+import { loadThreads } from '@/core/scraper/thread';
 import { agreementStorage } from '@/utils/agreement';
-import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
-import { LABELS } from '@/utils/exporter/label';
 import { withImageAccess } from '@/utils/image-access';
 import { logProblem } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
-import { NotLoggedInError } from '@/utils/scraper/error';
-import { loadGroups } from '@/utils/scraper/group';
-import { loadThreads } from '@/utils/scraper/thread';
 import { languageStorage } from '@/utils/ui-language';
 import App from './App.vue';
 
 // These have tests of their own
-vi.mock(import('@/utils/exporter/export'));
+vi.mock(import('@/core/exporter/export'));
 vi.mock(import('@/utils/image-access'));
 vi.mock(import('@/utils/save'));
-vi.mock(import('@/utils/scraper/group'));
-vi.mock(import('@/utils/scraper/thread'));
+vi.mock(import('@/core/scraper/group'));
+vi.mock(import('@/core/scraper/thread'));
 
 const FORUM_URL = new URL('https://forum.test/');
 const INFO = { author: 'Anna', postedAt: '2026-08-18T16:03', url: FORUM_URL };

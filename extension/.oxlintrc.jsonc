@@ -168,6 +168,34 @@
   },
   "overrides": [
     {
+      // Has to work without the extension, for example in a command line program
+      "files": ["core/**/*.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "vue",
+                  "wxt",
+                  "wxt/*",
+                  "#imports",
+                  "@/*",
+                  "**/components/**",
+                  "**/entrypoints/**",
+                  "**/utils/**",
+                ],
+                "message": "`core` must not depend on the extension",
+              },
+            ],
+          },
+        ],
+        // Browsers also provide these without an import
+        "eslint/no-restricted-globals": ["error", "browser", "chrome"],
+      },
+    },
+    {
       "files": ["**/*.test.ts"],
       "rules": {
         // Helpers are easier to find next to the tests that use them

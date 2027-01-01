@@ -1,5 +1,5 @@
 import { getErrorMessage } from '../error-message';
-import { logProblem } from '../problem-report';
+import { reportProblem } from '../problem';
 import { ForumError, NotLoggedInError, UnexpectedPageError } from './error';
 import { normalizeSpaces } from './text';
 
@@ -121,7 +121,7 @@ export function parseElements<Item>(
     try {
       items.push(parse(element));
     } catch (error) {
-      logProblem(error, pageUrl);
+      reportProblem(error, pageUrl);
       warnings.push({
         reason: getErrorMessage(error),
         excerpt: normalizeSpaces(element.textContent).slice(0, EXCERPT_LENGTH),

@@ -1,11 +1,11 @@
-import { describeError } from './describe-error';
-import type { Labels } from './exporter/label';
-import type { Selection } from './exporter/path';
-import type { Unreadable } from './exporter/report';
-import type { Group } from './scraper/group';
-import type { Warning } from './scraper/page';
-import { normalizeSpaces } from './scraper/text';
-import type { Thread } from './scraper/thread';
+import { describeError } from '../core/describe-error';
+import type { Labels } from '../core/exporter/label';
+import type { Selection } from '../core/exporter/path';
+import type { Unreadable } from '../core/exporter/report';
+import type { Group } from '../core/scraper/group';
+import type { Warning } from '../core/scraper/page';
+import { normalizeSpaces } from '../core/scraper/text';
+import type { Thread } from '../core/scraper/thread';
 
 /** A group and what is known about its threads so far */
 export type GroupEntry = {

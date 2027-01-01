@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { storage } from 'wxt/utils/storage';
-import { type Labels, LABELS } from './exporter/label';
-import type { Language } from './language';
+import { type Labels, LABELS } from '../core/exporter/label';
+import type { Language } from '../core/language';
 import { UI_TEXTS, type UiText } from './ui-text';
 
 /** Follows the browser until the user chooses a language */

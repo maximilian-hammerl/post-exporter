@@ -2,8 +2,8 @@
 import { computed } from 'vue';
 import OptionChoice from '@/components/OptionChoice.vue';
 import PageDialog from '@/components/PageDialog.vue';
+import { createSubtitle } from '@/core/exporter/subtitle';
 import type { ChosenOptions } from '@/utils/chosen-option';
-import { createSubtitle } from '@/utils/exporter/subtitle';
 import { labels, uiText } from '@/utils/ui-language';
 
 defineProps<{ title: string }>();

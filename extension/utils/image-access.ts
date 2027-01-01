@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import type { ImageHandling } from './exporter/option';
+import type { ImageHandling } from '../core/exporter/option';
 
 /** Which websites the browser has to allow for downloading images */
 const ORIGINS: Partial<Record<ImageHandling, string>> = {

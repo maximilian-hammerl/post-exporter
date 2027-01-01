@@ -94,7 +94,8 @@ has in their browser, so Post Exporter no longer handles passwords.
 | Forum tab      | Fetches forum pages and images with the user's session. No parsing, no UI    |
 | Extension tab  | UI, scraper, exporters, ZIP. Fetches images from Yooco and other websites    |
 
-Scraper and exporters are plain TypeScript without browser extension APIs, so they can be tested on their own.
+Scraper and exporters are plain TypeScript without browser extension APIs, so they can be tested on their own. They are in
+`extension/core/`, and a lint rule keeps it independent of the extension.
 
 ### Decisions
 

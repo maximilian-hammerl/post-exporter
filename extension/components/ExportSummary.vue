@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ExportResult } from '@/utils/exporter/export';
-import { describeStop, describeUnreadable } from '@/utils/exporter/report';
+import type { ExportResult } from '@/core/exporter/export';
+import { describeStop, describeUnreadable } from '@/core/exporter/report';
 import { labels, uiText } from '@/utils/ui-language';
 
 defineProps<{

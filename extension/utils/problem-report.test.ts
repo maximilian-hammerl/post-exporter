@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { reportProblem } from '../core/problem';
 import { optionStorage } from './chosen-option';
 import { createProblemReport, logProblem, type ProblemStatus } from './problem-report';
 
@@ -17,7 +18,8 @@ it('lists every problem once, with the message even if the browser leaves it out
   // As in Firefox
   error.stack = 'parsePost@export.js:12:3';
 
-  logProblem(error, new URL('https://forum.test/1'));
+  // As the core does it
+  reportProblem(error, new URL('https://forum.test/1'));
   logProblem(error, new URL('https://forum.test/2'));
   logProblem(new DOMException('Cancelled by the user', 'AbortError'));
 

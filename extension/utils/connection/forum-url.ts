@@ -1,4 +1,4 @@
-import { NoForumError } from './error';
+import { NoForumError } from '../../core/connection/error';
 
 /**
  * Reads the address of the tab in which the user clicked the icon.

@@ -36,8 +36,11 @@ To try a build:
   The letters are shapes from the font Solway, as in `../screenshots/logo.svg`
 - `components/`: parts of the extension's page
 - `changelog/`: what is new for users, as plain text. Every version needs a file for each language, otherwise a test fails
-- `utils/connection/`: loads pages and images through the forum tab, and images from Yooco and other websites
-- `utils/scraper/`: reads groups, threads and posts from pages of the forum
-- `utils/exporter/`: creates HTML, Word and TXT files, their names and those of images, and the ZIP file
+- `utils/`: everything else that only the extension needs. `utils/connection/` loads pages and images through the forum tab
+- `core/`: everything that also works without the extension, for example in a command line program. A lint rule makes sure
+  that it does not use Vue, WXT or the rest of the extension. It needs the DOM of a browser, so Node.js needs jsdom
+  - `core/connection/`: limits and repeats requests, and loads images from Yooco and other websites
+  - `core/scraper/`: reads groups, threads and posts from pages of the forum
+  - `core/exporter/`: creates HTML, Word and TXT files, their names and those of images, and the ZIP file
 
-Test pages in `utils/scraper/fixtures/` must not contain real names, IDs or texts.
+Test pages in `core/scraper/fixtures/` must not contain real names, IDs or texts.

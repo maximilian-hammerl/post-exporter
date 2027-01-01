@@ -17,23 +17,24 @@ import GroupItem from '@/components/GroupItem.vue';
 import OptionDialog from '@/components/OptionDialog.vue';
 import PrivacyNotice from '@/components/PrivacyNotice.vue';
 import ProblemReportDialog from '@/components/ProblemReportDialog.vue';
+import type { Connection } from '@/core/connection/connection';
+import { GroupListError, isFatalError, NoForumError } from '@/core/connection/error';
+import { describeError } from '@/core/describe-error';
+import { getErrorMessage } from '@/core/error-message';
+import { type ExportResult, exportThreads, type Progress } from '@/core/exporter/export';
+import type { ExportOptions } from '@/core/exporter/option';
+import type { Language } from '@/core/language';
+import { loadGroups } from '@/core/scraper/group';
+import type { LoadPage, Warning } from '@/core/scraper/page';
+import { loadThreads, type Thread } from '@/core/scraper/thread';
 import { agreementStorage } from '@/utils/agreement';
 import { type ChosenOptions, optionStorage } from '@/utils/chosen-option';
-import { connect, type Connection } from '@/utils/connection/connection';
-import { GroupListError, isFatalError, NoForumError } from '@/utils/connection/error';
+import { connect } from '@/utils/connection/connection';
 import { parseForumUrl } from '@/utils/connection/forum-url';
-import { describeError } from '@/utils/describe-error';
-import { getErrorMessage } from '@/utils/error-message';
-import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
-import type { ExportOptions } from '@/utils/exporter/option';
 import { withImageAccess } from '@/utils/image-access';
-import type { Language } from '@/utils/language';
 import { CONTACT_EMAIL, REPOSITORY_URL } from '@/utils/link';
 import { logProblem, type ProblemStatus } from '@/utils/problem-report';
 import { saveFile } from '@/utils/save';
-import { loadGroups } from '@/utils/scraper/group';
-import type { LoadPage, Warning } from '@/utils/scraper/page';
-import { loadThreads, type Thread } from '@/utils/scraper/thread';
 import {
   createSelections,
   findUnreadable,
