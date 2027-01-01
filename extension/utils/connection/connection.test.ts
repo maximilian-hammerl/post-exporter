@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
-import type { Page } from '../scraper/page';
-import { connect } from './connection';
 import {
   ForumTabError,
   ForumUnreachableError,
   ImagePermissionError,
   ImageServerError,
-} from './error';
+} from '../../core/connection/error';
+import { TIMEOUT } from '../../core/connection/load';
+import type { Page } from '../../core/scraper/page';
+import { connect } from './connection';
 import { answer } from './forum-tab';
-import { TIMEOUT } from './load';
 import type { LoadRequest, LoadResponse } from './message';
 
 const FORUM_URL = new URL('https://forum.example/forum/suppe-1-t.html');

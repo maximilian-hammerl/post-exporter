@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NoForumError } from './error';
+import { NoForumError } from '../../core/connection/error';
 import { parseForumUrl } from './forum-url';
 
 describe('parseForumUrl', () => {

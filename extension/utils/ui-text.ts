@@ -1,4 +1,4 @@
-import type { Language } from './language';
+import type { Language } from '../core/language';
 import { REPOSITORY_URL } from './link';
 
 const EN = {

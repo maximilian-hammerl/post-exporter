@@ -1,6 +1,6 @@
-import { getErrorMessage } from '../error-message';
-import { TemporaryError } from './error';
-import { load } from './load';
+import { TemporaryError } from '../../core/connection/error';
+import { load } from '../../core/connection/load';
+import { getErrorMessage } from '../../core/error-message';
 import type { LoadRequest, LoadResponse } from './message';
 
 /** Chrome's limit for messages is 64 MiB, and Base64 needs a third more space. An answer above it would get lost */

@@ -1,4 +1,4 @@
-import { logProblem } from '../problem-report';
+import { reportProblem } from '../problem';
 import type { Group } from '../scraper/group';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
@@ -132,7 +132,7 @@ async function convertForWord(
     return await (await canvas.convertToBlob()).arrayBuffer();
   } catch (error) {
     // The address can also contain the whole image
-    logProblem(error, source.startsWith('data:') ? undefined : new URL(source));
+    reportProblem(error, source.startsWith('data:') ? undefined : new URL(source));
 
     return undefined;
   }

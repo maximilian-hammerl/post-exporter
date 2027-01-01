@@ -1,6 +1,6 @@
 import { ConnectionLostError } from '../connection/error';
 import { describeError } from '../describe-error';
-import { logProblem } from '../problem-report';
+import { reportProblem } from '../problem';
 import type { Result } from '../scraper/page';
 import type { Post } from '../scraper/post';
 import { createDocx } from './docx';
@@ -97,13 +97,13 @@ async function downloadImage(url: URL, loadImage: LoadImage, labels: Labels): Pr
     const extension = findImageExtension(content.type);
 
     if (!extension) {
-      logProblem(`Not an image, but "${content.type}"`, url);
+      reportProblem(`Not an image, but "${content.type}"`, url);
 
       return { reason: labels.noImage(content.type) };
     }
 
     if (content.size === 0) {
-      logProblem('Empty image', url);
+      reportProblem('Empty image', url);
 
       return { reason: labels.emptyImage };
     }
@@ -114,7 +114,7 @@ async function downloadImage(url: URL, loadImage: LoadImage, labels: Labels): Pr
       throw error;
     }
 
-    logProblem(error, url);
+    reportProblem(error, url);
 
     return { reason: describeError(error, labels) };
   }

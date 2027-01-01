@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LABELS } from './exporter/label';
-import type { Thread } from './scraper/thread';
+import { LABELS } from '../core/exporter/label';
+import type { Thread } from '../core/scraper/thread';
 import { createSelections, findUnreadable, type GroupEntry, searchThreads } from './thread-list';
 
 function createEntry(id: number, title: string, threadTitles: string[]): GroupEntry {

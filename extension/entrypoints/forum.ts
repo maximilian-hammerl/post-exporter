@@ -1,3 +1,5 @@
+import { browser } from 'wxt/browser';
+import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { answer } from '@/utils/connection/forum-tab';
 import type { LoadRequest } from '@/utils/connection/message';
 

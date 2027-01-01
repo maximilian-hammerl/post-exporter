@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { version } from '../package.json';
+import type { Language } from '../core/language';
 import { findChanges } from './changelog';
-import type { Language } from './language';
 import { UI_TEXTS } from './ui-text';
 
 describe('findChanges', () => {

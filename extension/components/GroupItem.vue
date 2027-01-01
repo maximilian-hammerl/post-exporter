@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { isFatalError } from '@/utils/connection/error';
-import { describeError } from '@/utils/describe-error';
-import { createSubtitle } from '@/utils/exporter/subtitle';
-import type { Thread } from '@/utils/scraper/thread';
+import { isFatalError } from '@/core/connection/error';
+import { describeError } from '@/core/describe-error';
+import { createSubtitle } from '@/core/exporter/subtitle';
+import type { Thread } from '@/core/scraper/thread';
 import type { GroupEntry } from '@/utils/thread-list';
 import { labels, uiText } from '@/utils/ui-language';
 

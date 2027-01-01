@@ -1,5 +1,5 @@
 import { storage } from 'wxt/utils/storage';
-import type { ContentOptions, FileOptions } from './exporter/option';
+import type { ContentOptions, FileOptions } from '../core/exporter/option';
 
 /** The options that users can change */
 export type ChosenOptions = ContentOptions &

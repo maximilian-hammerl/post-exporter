@@ -1,7 +1,7 @@
 import type { Connection } from '../connection/connection';
 import { type FatalError, isFatalError } from '../connection/error';
 import { describeError } from '../describe-error';
-import { logProblem } from '../problem-report';
+import { reportProblem } from '../problem';
 import type { Group } from '../scraper/group';
 import type { Warning } from '../scraper/page';
 import { loadPosts } from '../scraper/post';
@@ -102,7 +102,7 @@ export async function exportThreads(
           break;
         }
 
-        logProblem(error, thread.url);
+        reportProblem(error, thread.url);
 
         if (isFatalError(error)) {
           result.stop = { error, threads: paths.slice(index) };
