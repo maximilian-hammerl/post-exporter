@@ -51,4 +51,4 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Update descriptions and screenshots at Mozilla, once 3.3.0 is public there
 - [x] Before 3.4.0 is released: update descriptions, the image of the options, permission reasons and test instructions in
       the Chrome Web Store
-- [ ] Update descriptions, the image of the options and the privacy policies at Mozilla, once 3.4.0 is public there
+- [x] Update descriptions, the image of the options and the privacy policies at Mozilla, once 3.4.0 is public there
