@@ -10,7 +10,7 @@ const EN = {
     data: 'The Post Exporter reads your groups and their threads in this forum. For an export, it also reads the posts and images of the threads you selected, including usernames and dates.',
     use: 'The Post Exporter only uses this data for your export, and only saves it on your computer. Nobody else receives your data, not even the developer.',
     images:
-      'When you export images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without this access, they are not saved.',
+      'When you save images, your browser asks for access to yooco.de, because that is where Yooco stores uploaded images. Without this access, they are not saved. It only asks for access to all websites if you also want to save images from other websites. The Post Exporter gives the access back after each export.',
     agree: 'Agree and continue',
     policy: 'Privacy policy',
     policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.md`,
@@ -53,6 +53,11 @@ const EN = {
       downloadFromForum: {
         label: 'Save images from the forum',
         description: 'Images from other websites are only linked',
+      },
+      downloadAll: {
+        label: 'Save all images',
+        description:
+          'Also from other websites. For this, the Post Exporter needs access to all websites. It only uses it for these images, and gives it back after the export',
       },
     },
   },
@@ -134,7 +139,7 @@ const DE: UiText = {
     data: 'Der Post Exporter liest deine Gruppen und deren Themen in diesem Forum. Für einen Export liest er auch die Beiträge und Bilder der ausgewählten Themen, einschließlich Benutzernamen und Datum.',
     use: 'Der Post Exporter nutzt diese Daten nur für deinen Export und speichert sie nur auf deinem Computer. Niemand sonst erhält deine Daten, auch nicht der Entwickler.',
     images:
-      'Wenn du Bilder exportierst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne diesen Zugriff werden sie nicht gespeichert.',
+      'Wenn du Bilder speicherst, fragt dein Browser nach Zugriff auf yooco.de, weil Yooco hochgeladene Bilder dort speichert. Ohne diesen Zugriff werden sie nicht gespeichert. Nach Zugriff auf alle Webseiten fragt er nur, wenn du auch Bilder von anderen Webseiten speichern möchtest. Der Post Exporter gibt den Zugriff nach jedem Export wieder ab.',
     agree: 'Zustimmen und fortfahren',
     policy: 'Datenschutzerklärung',
     policyUrl: `${REPOSITORY_URL}/blob/main/PRIVACY.de.md`,
@@ -181,6 +186,11 @@ const DE: UiText = {
       downloadFromForum: {
         label: 'Bilder aus dem Forum speichern',
         description: 'Bilder von anderen Webseiten werden nur verlinkt',
+      },
+      downloadAll: {
+        label: 'Alle Bilder speichern',
+        description:
+          'Auch von anderen Webseiten. Dafür braucht der Post Exporter Zugriff auf alle Webseiten. Er nutzt ihn nur für diese Bilder und gibt ihn nach dem Export wieder ab',
       },
     },
   },

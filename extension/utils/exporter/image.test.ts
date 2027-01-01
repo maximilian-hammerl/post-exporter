@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Post } from '../scraper/post';
 import { createHtml } from './html';
-import { findForumImageUrl, findImageExtension, findImages } from './image';
+import { findImageExtension, findImages, findImageUrl } from './image';
 import { LABELS } from './label';
 
 const THREAD_URL = new URL('https://forum.example/forum/suppe-1-t.html');
@@ -43,6 +43,11 @@ describe('findImages', () => {
           'https://static2.yooco.de/b.jpg',
           'A Gruppe/Suppe #1 Thema/002-002',
           './Suppe%20%231%20Thema/002-002',
+        ],
+        [
+          'https://a.example/c.png',
+          'A Gruppe/Suppe #1 Thema/003-001',
+          './Suppe%20%231%20Thema/003-001',
         ],
         [
           'https://forum.example/d.png',
@@ -113,16 +118,15 @@ describe('findImages', () => {
   });
 });
 
-describe('findForumImageUrl', () => {
+describe('findImageUrl', () => {
   it.each([
     ['/a.png', 'https://forum.example/a.png'],
     ['a.png', 'https://forum.example/forum/a.png'],
     ['http://forum.example/a.png', 'https://forum.example/a.png'],
     ['http://static.yooco.de/a.png', 'https://static.yooco.de/a.png'],
     ['//static.yooco.de/a.png', 'https://static.yooco.de/a.png'],
-    ['https://a.example/a.png', undefined],
-    ['https://notyooco.de/a.png', undefined],
-    ['https://yooco.de.a.example/a.png', undefined],
+    ['http://a.example/a.png', 'https://a.example/a.png'],
+    ['https://a.example/a.html', 'https://a.example/a.html'],
     ['data:image/png;base64,AAAA', undefined],
     ['file:///a.png', undefined],
     ['/logout.do', undefined],
@@ -137,7 +141,7 @@ describe('findForumImageUrl', () => {
     const image = document.createElement<'img'>('img');
     image.setAttribute('src', source);
 
-    expect(findForumImageUrl(image, THREAD_URL)?.href).toBe(address);
+    expect(findImageUrl(image, THREAD_URL)?.href).toBe(address);
   });
 });
 

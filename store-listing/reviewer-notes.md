@@ -1,21 +1,22 @@
 # Reviewer notes
 
 Everything from "Test instructions" on is sent to Mozilla with every new version, so write it for the reviewers. The
-"Extension" workflow fills in the login details, never enter them here. The Chrome Web Store only needs the test
-instructions, which are entered in its dashboard.
+"Extension" workflow fills in the login details, never enter them here.
+
+For the Chrome Web Store, copy the test instructions into its dashboard by hand, without the line with the test account.
+It has its own fields for the login, and allows at most 500 characters.
 
 ## Test instructions
 
-The extension exports threads from Yooco forums (yooco.de), so it needs a forum account. Please use our demo forum. All its content is made up.
+Test account: [USERNAME] / [PASSWORD]
 
-1. Log in at https://post-exporter-test.yooco.de with the test account: [USERNAME] / [PASSWORD]
-2. Click the Post Exporter icon in the toolbar. A new tab opens. Keep the forum tab open.
-3. Choose "English" at the top right if needed, then click "Agree and continue".
-4. Click "Select all" and "Continue". Keep "HTML file (.html)" and "Save images from the forum" selected, then click "Start export".
-5. Allow access to yooco.de when the browser asks. It is only used to download images.
-6. A ZIP file with the exported threads is downloaded.
+1. Log in at https://post-exporter-test.yooco.de (all content is made up).
+2. Click the extension's icon. Keep the forum tab open.
+3. Choose "English", then "Agree and continue".
+4. Click "Select all", "Continue" and "Start export". Allow access to yooco.de, used only for images.
+5. A ZIP file is downloaded.
 
-One image in the demo forum is hosted on another website. It is linked instead of downloaded, which is intended.
+To test the optional access to all websites, choose "Save all images" in step 4. Posts can contain images from any website. All access is removed after each export.
 
 ## Build instructions
 

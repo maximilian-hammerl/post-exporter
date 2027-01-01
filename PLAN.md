@@ -26,11 +26,10 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Save the finished threads when cancelling an export
 - Leave out group and thread titles, usernames, dates, links or post numbers. File names keep the titles
 - Only link images, without downloading them
+- Save images from other websites. The access to all websites is only requested for this, and given back after the export
 
 **Planned**
 
-- Save images from other websites. Needs optional access to all websites, only requested when a user turns the option on,
-  and changes to the privacy policies and store texts
 - Thank the helpers that the desktop app named, in the README or the footer. Ask them first whether they still want that
 
 **Open, if users ask for it**
@@ -39,8 +38,9 @@ has in their browser, so Post Exporter no longer handles passwords.
 - Custom templates
 - Help dialog that explains the page step by step, because many users are not very technical
 - Open a thread in the forum from the result of an export
-- Save SVG images. They can contain code, so it has to be removed first. Until then, they are treated like images from
-  other websites
+- Skip other websites after 4 images in a row without an answer. Until then, each thread with such an image takes about 22
+  seconds longer, which adds up in old forums
+- Save SVG images. They can contain code, so it has to be removed first. Until then, they are only linked
 - Keep more of the original HTML of the posts, such as embedded videos, as far as it is safe
 - Sentry or other telemetry, if users prefer it over sending reports by email. It could also provide data for debugging
   and improving Post Exporter. Needs the consent of the users and changes to the privacy policies
@@ -92,7 +92,7 @@ has in their browser, so Post Exporter no longer handles passwords.
 |----------------|------------------------------------------------------------------------------|
 | Background     | Handles the icon click, injects the script, opens the extension tab          |
 | Forum tab      | Fetches forum pages and images with the user's session. No parsing, no UI    |
-| Extension tab  | UI, scraper, exporters, ZIP. Fetches images from Yooco's image servers       |
+| Extension tab  | UI, scraper, exporters, ZIP. Fetches images from Yooco and other websites    |
 
 Scraper and exporters are plain TypeScript without browser extension APIs, so they can be tested on their own.
 
@@ -102,7 +102,8 @@ Scraper and exporters are plain TypeScript without browser extension APIs, so th
 |-----------------------------------|-------------------------------------------------------------------------------|
 | `activeTab` and `scripting`       | No access to all websites, and forums on custom domains work without a list   |
 | `storage`                         | Remembers the options, the language and the agreement to the privacy notice    |
-| Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting |
+| Optional access to `*.yooco.de` | Uploaded images are on this domain, which blocks access from the forum. Requested when exporting and given back afterwards, like the access to all websites. All tabs share the access, so only the last running export gives it back |
+| Optional access to all websites | Posts link to images from any website. Only requested for "Save all images", and given back after the export. Chrome then allows it again without asking, Firefox asks before every export. Other websites get 10 seconds to answer, one retry, and 10 requests at once (5 per website), because many no longer exist |
 | Fetch from the forum tab          | Requests are same-origin and use the existing login                           |
 | Full tab instead of a popup       | Popups are small and close when they lose focus                               |
 | One ZIP file                      | Works in every supported browser; writing to a folder does not work in Firefox |

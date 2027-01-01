@@ -109,7 +109,7 @@ describe('loadPage', () => {
 
     expect(onError).toHaveBeenCalledTimes(6);
     expect(onError).toHaveBeenLastCalledWith(expect.any(ForumTabError));
-    expect(sendMessage).toHaveBeenCalledTimes(4);
+    expect(sendMessage).toHaveBeenCalledTimes(5);
   });
 
   it('sends no more requests after cancelling', async () => {
@@ -173,16 +173,19 @@ describe('loadImage', () => {
     expect(fetchFile).not.toHaveBeenCalled();
   });
 
-  it('loads at most four files at the same time', async () => {
-    fetchFile.mockReturnValue(new Promise<Partial<Response>>(() => {}));
-    const { loadImage } = connect(7, FORUM_URL);
+  it.each([YOOCO_IMAGE_URL, new URL('https://a.example/a.png')])(
+    'loads at most five files at the same time: %s',
+    async (url) => {
+      fetchFile.mockReturnValue(new Promise<Partial<Response>>(() => {}));
+      const { loadImage } = connect(7, FORUM_URL);
 
-    for (let number = 0; number < 10; number++) {
-      void loadImage(YOOCO_IMAGE_URL);
-    }
+      for (let number = 0; number < 10; number++) {
+        void loadImage(url);
+      }
 
-    await vi.waitFor(() => expect(fetchFile).toHaveBeenCalledTimes(4));
-  });
+      await vi.waitFor(() => expect(fetchFile).toHaveBeenCalledTimes(5));
+    },
+  );
 });
 
 describe('outages', () => {
@@ -265,6 +268,30 @@ describe('outages', () => {
 
     await expect(loadImage(YOOCO_IMAGE_URL)).rejects.toThrow(ImageServerError);
     expect(fetchFile).not.toHaveBeenCalled();
+  });
+
+  it('does not wait long for other websites, or let them hold up images of the forum', async () => {
+    const url = new URL('https://a.example/a.png');
+    const { loadImage } = connect(7, FORUM_URL);
+    fetchFile.mockImplementation((address, { signal }) =>
+      String(address) === url.href
+        ? new Promise<Partial<Response>>((_, reject) => {
+            signal!.addEventListener('abort', () => reject(signal!.reason as Error));
+          })
+        : Promise.resolve<Partial<Response>>(address === YOOCO_IMAGE_URL ? image : page),
+    );
+    const images = Promise.allSettled(Array.from({ length: 5 }, () => loadImage(url)));
+    await vi.waitFor(() => expect(fetchFile).toHaveBeenCalledTimes(5));
+
+    await expect(loadImage(YOOCO_IMAGE_URL)).resolves.toBeDefined();
+
+    // Two attempts, with a short break
+    await vi.advanceTimersByTimeAsync(23_000);
+
+    expect(await images).toContainEqual({
+      status: 'rejected',
+      reason: expect.objectContaining({ message: 'No answer' }),
+    });
   });
 
   it('reports that the forum cannot be reached, and then sends no more requests', async () => {

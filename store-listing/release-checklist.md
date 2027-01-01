@@ -46,6 +46,9 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Set up automatic uploads to Mozilla
 - [x] Upload 3.2.1 to Mozilla by hand, with the source code and the changes since 3.0.0
 - [x] Update description, icon, screenshots and privacy policy at Mozilla
-- [ ] Announce the extension in the forums, because the desktop app does not tell its users about it
+- [x] Announce the extension in the forums, because the desktop app does not tell its users about it
 - [x] After the first automatic upload: check what arrived in both stores, and the login in the notes for reviewers
 - [x] Update descriptions and screenshots at Mozilla, once 3.3.0 is public there
+- [x] Before 3.4.0 is released: update descriptions, the image of the options, permission reasons and test instructions in
+      the Chrome Web Store
+- [ ] Update descriptions, the image of the options and the privacy policies at Mozilla, once 3.4.0 is public there

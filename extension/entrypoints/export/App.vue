@@ -26,6 +26,7 @@ import { describeError } from '@/utils/describe-error';
 import { getErrorMessage } from '@/utils/error-message';
 import { type ExportResult, exportThreads, type Progress } from '@/utils/exporter/export';
 import type { ExportOptions } from '@/utils/exporter/option';
+import { withImageAccess } from '@/utils/image-access';
 import type { Language } from '@/utils/language';
 import { CONTACT_EMAIL, REPOSITORY_URL } from '@/utils/link';
 import { logProblem, type ProblemStatus } from '@/utils/problem-report';
@@ -48,7 +49,7 @@ const FIXED_OPTIONS: Omit<ExportOptions, keyof ChosenOptions> = {
 };
 
 /** All at once would only finish at the very end, without any progress until then */
-const MAX_LOADING_GROUPS = 4;
+const MAX_LOADING_GROUPS = 5;
 
 const parameters = new URLSearchParams(location.search);
 
@@ -209,20 +210,18 @@ async function startExport(): Promise<void> {
 
   try {
     // Before anything else, because browsers only ask right after a click. If the user refuses, the result says so
-    if (options.value.imageHandling === 'downloadFromForum') {
-      await browser.permissions.request({ origins: ['https://*.yooco.de/*'] });
-    }
-
-    const { zip, ...rest } = await exportThreads(
-      createSelections(entries.value, selectedIds.value),
-      findUnreadable(entries.value, groupWarnings.value, selectedIds.value, labels.value),
-      { ...FIXED_OPTIONS, ...options.value },
-      labels.value,
-      openConnection(signal),
-      (value) => {
-        progress.value = value;
-      },
-      signal,
+    const { zip, ...rest } = await withImageAccess<ExportResult>(options.value.imageHandling, () =>
+      exportThreads(
+        createSelections(entries.value, selectedIds.value),
+        findUnreadable(entries.value, groupWarnings.value, selectedIds.value, labels.value),
+        { ...FIXED_OPTIONS, ...options.value },
+        labels.value,
+        openConnection(signal),
+        (value) => {
+          progress.value = value;
+        },
+        signal,
+      ),
     );
 
     if (isDiscarded.value) {

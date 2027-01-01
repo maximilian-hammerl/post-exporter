@@ -26,6 +26,13 @@ Um Seiten und Bilder zu laden, verbindet sich die Erweiterung nur mit deinem For
 Yooco (`yooco.de`). Wie bei jedem Besuch des Forums erhalten sie deine IP-Adresse, und dein Forum erhält
 deine Login-Cookies. Es gilt die Datenschutzerklärung deines Forums.
 
+Mit anderen Websites verbindet sich die Erweiterung nur, wenn du auswählst, dass alle Bilder gespeichert
+werden, also auch die von anderen Websites. Dein Browser fragt dich vorher, ob du den Zugriff auf alle
+Websites erlaubst. Manche Browser, zum Beispiel Chrome, fragen nur beim ersten Mal. Die Erweiterung
+verwendet diesen Zugriff nur, um die Bilder in den ausgewählten Themen herunterzuladen, und gibt ihn nach
+dem Export wieder ab. Die Websites erhalten deine IP-Adresse, aber keine Cookies und keine Angaben zu
+deinem Forum.
+
 ## Was in deinem Browser gespeichert wird
 
 Die Erweiterung speichert deine Einstellungen, zum Beispiel die Sprache, und dass du ihrem
@@ -34,10 +41,10 @@ Exportierte Dateien bleiben auf deinem Computer, bis du sie löschst.
 
 ## Bilder, die nicht in deinem Export sind
 
-Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen. Auch Bilder aus deinem Forum oder
-von Yooco können fehlen, zum Beispiel weil das Herunterladen fehlgeschlagen ist. Wenn du eine exportierte
-Datei öffnest, kann dein Browser alle diese Bilder von ihrer ursprünglichen Adresse laden. Die Server dort
-erhalten dann deine IP-Adresse.
+Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen, außer du wählst aus, dass alle
+Bilder gespeichert werden. Bilder können auch aus anderen Gründen fehlen, zum Beispiel weil das
+Herunterladen fehlgeschlagen ist. Wenn du eine exportierte Datei öffnest, kann dein Browser alle diese
+Bilder von ihrer ursprünglichen Adresse laden. Die Server dort erhalten dann deine IP-Adresse.
 
 ## Wenn du den Entwickler kontaktierst
 

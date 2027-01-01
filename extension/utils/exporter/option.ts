@@ -2,8 +2,9 @@
  * - `leaveOut`: files do not mention images
  * - `link`: HTML files load images from their original address, and other files contain a link
  * - `downloadFromForum`: images of the forum and of Yooco are downloaded. All others are linked
+ * - `downloadAll`: images of other websites are downloaded as well
  */
-export type ImageHandling = 'leaveOut' | 'link' | 'downloadFromForum';
+export type ImageHandling = 'leaveOut' | 'link' | 'downloadFromForum' | 'downloadAll';
 
 /** What exported files contain, regardless of their format */
 export type ContentOptions = {

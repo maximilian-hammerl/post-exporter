@@ -19,7 +19,7 @@ Deine Daten bleiben bei dir:
 
 Gut zu wissen:
 - Du kannst nur exportieren, was du in deinem Forum selbst sehen kannst.
-- Bilder, die auf anderen Websites liegen, werden nicht heruntergeladen, sondern nur verlinkt.
+- Bilder, die auf anderen Websites liegen, werden nur verlinkt, außer du wählst aus, dass alle Bilder gespeichert werden.
 - Exportierte Beiträge können nicht wieder in ein Forum eingefügt werden.
 
 Post Exporter ist ein kostenloses Hobbyprojekt mit öffentlich einsehbarem Quellcode. Es ist kein Angebot von Yooco.

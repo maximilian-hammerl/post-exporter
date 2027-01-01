@@ -7,7 +7,7 @@ import {
   isMedia,
   isSmiley,
 } from './element';
-import { findForumImageUrl } from './image';
+import { findImageUrl } from './image';
 import type { Labels } from './label';
 
 /** Of all other elements, only the content is kept */
@@ -168,7 +168,7 @@ function findImageAddress(
     return undefined;
   }
 
-  const savedImage = savedImages.get(findForumImageUrl(image, baseUrl)?.href ?? '');
+  const savedImage = savedImages.get(findImageUrl(image, baseUrl)?.href ?? '');
 
   if (savedImage) {
     return savedImage;
