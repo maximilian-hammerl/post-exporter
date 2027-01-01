@@ -1,0 +1,2 @@
+- New: all images can be saved, including those from other websites. For this, your browser asks for access to all websites
+- The Post Exporter now gives the access for images back after each export. This is why Firefox asks for it before every export with images

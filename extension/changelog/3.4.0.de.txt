@@ -1,0 +1,2 @@
+- Neu: Alle Bilder lassen sich speichern, auch die von anderen Webseiten. Dafür fragt dein Browser nach Zugriff auf alle Webseiten
+- Der Post Exporter gibt den Zugriff für Bilder jetzt nach jedem Export wieder ab. Firefox fragt deshalb vor jedem Export mit Bildern danach
