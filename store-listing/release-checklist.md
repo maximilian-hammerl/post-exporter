@@ -52,3 +52,12 @@ For the first upload to the Chrome Web Store and Mozilla. The developer accounts
 - [x] Before 3.4.0 is released: update descriptions, the image of the options, permission reasons and test instructions in
       the Chrome Web Store
 - [x] Update descriptions, the image of the options and the privacy policies at Mozilla, once 3.4.0 is public there
+
+## How long reviews take
+
+On average, from submitting a new version to the approval:
+
+- **Chrome:** about 16 hours
+- **Mozilla:** about 5 minutes
+
+The first version took up to 3 days in both stores.
